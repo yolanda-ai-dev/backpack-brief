@@ -1,0 +1,68 @@
+# Files Git must never save or upload.
+# Lines starting with # are notes. A line starting with ! means "allow this one".
+
+# --- Secrets: keys, passwords, connection strings ---
+.env
+.env.*
+# An example file with fake values is safe to share.
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+credentials*
+*secret*
+*password*
+*apikey*
+*api-key*
+*api_key*
+
+# --- Sample data: only the four made-up files are allowed ---
+# Everything in data/ is ignored, so a real newsletter is never uploaded by mistake.
+data/*
+!data/README.md
+!data/maple-grove-elementary.txt
+!data/ridgeview-middle-school.txt
+!data/cedar-valley-district.txt
+
+# --- Packages and build output (re-created by tools, never edited by hand) ---
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+
+# --- Temporary files and logs ---
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+tmp/
+temp/
+.cache/
+
+# --- Large files, such as the demo video ---
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.zip
+*.tar
+*.gz
+*.dmg
+
+# --- Computer and editor files ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Personal tool settings ---
+.claude/settings.local.json
