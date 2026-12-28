@@ -181,3 +181,69 @@ Written by the Tester on December 28, 2026. Every command below was run in this 
 - **Answer:** PASS
 
 - **Reason:** All six Done-means checks were run in this job and each one passed. Nothing in the Done means is unchecked. Check 4, which the Builder reported as a no by the letter, is a yes now that the owner-approved `TEAM.md` line is committed in `92c364f`.
+
+## Task 2, try 1
+
+Written by the Tester on December 28, 2026.
+
+- **Handoff:** The entry "Task 2, try 1" exists in `work/build-notes.md`. Both files it names exist: `lib/item.ts` and `samples/expected-raw-items.json`. Task 2's Status line in `work/tasks.md` says "ready for testing". The Builder's own checking script was not used.
+
+- **The big question:** Yes. The task asked for a description of one item and a hand-written list of what the AI should return for the three newsletters. `lib/item.ts` describes the thirteen fields and nothing else. `samples/expected-raw-items.json` holds 27 items in that shape, and its dates, times, grades, and only-if values agree with the three newsletters and with all nine trap answers in `data/README.md`.
+
+- **Findings:** Each line was checked by tests in the new file `tests/expected-raw-items.test.mjs`, run with `npm test` in this job. The test names below are the real lines the command printed.
+  1. One file in `lib/` lists the fields of an item : **pass.** `✔ lib/item.ts names every field an item has`, `✔ lib/item.ts allows the three kinds: event, deadline, reminder`, `✔ lib/item.ts lets date, end date, start time, end time be none`. The fields found are `id`, `title`, `date`, `endDate`, `startTime`, `endTime`, `kind`, `actionNeeded`, `source`, `forWhom`, `onlyIf`, `onlyIfCondition`, `originalSentence`. `ls lib` shows one file, `item.ts`. The owner's extra point (only the shape, no dates or answers): `✔ lib/item.ts loads in a test and holds no values, only the shape` and `✔ the code in lib/item.ts (comments left out) holds no date, time, or school name`. `node -e "import('./lib/item.ts')..."` printed `["default","module.exports"] {}`, which means the file gives out nothing when it runs. See the note under "Not checked" about four example words inside comments.
+  2. Items from all three sources : **pass.** `✔ the file holds items from all three sources and from no other`. A count printed `27 {"Maple Grove Elementary":9,"Ridgeview Middle School":11,"Cedar Valley School District":7}`.
+  3. The 2027-01-13 early release is in the file twice, once from Maple Grove and once from the district : **pass.** `✔ the January 13 early release is in the file twice: once from Maple Grove, once from the district`. They are `maple-04` and `district-02`.
+  4. Spirit Day 2027-01-08, report cards 2027-01-22 : **pass.** `✔ Spirit Day is dated 2027-01-08`, `✔ Report cards are dated 2027-01-22`. Both dates are Fridays (`✔ when a sentence names a weekday, the item date falls on that weekday`).
+  5. Science Fair 2027-01-21, and no item dated 2027-01-20 : **pass.** `✔ the Science Fair is dated 2027-01-21`, `✔ no item is dated 2027-01-20, as a date or as an end date`. `grep -c "2027-01-20" samples/expected-raw-items.json` printed `0`. The words "January 20" are in the file once, inside the Science Fair's original sentence, which is a word-for-word copy and has to hold them.
+  6. The February 12 snow make-up day has only-if yes : **pass.** `✔ the February 12 snow make-up day has only-if set to yes`, `✔ the snow make-up day is the only only-if item`, `✔ only-if items have a condition, and firm items have none`. The condition text is "a snow day is used this month".
+  7. "Sneakers on PE days" has no date and kind "reminder" : **pass.** `✔ "Sneakers on PE days" has no date and kind "reminder"`.
+  8. Field trip is one item on 2027-01-22; permission slip and $8 is a separate item on 2027-01-15 with action needed yes : **pass.** `✔ the field trip is one item dated 2027-01-22`, `✔ the permission slip and $8 is a separate item dated 2027-01-15 with action needed`. They are `maple-06` and `maple-07`.
+  9. Family Math Night 2027-01-14, 18:00 to 19:30; Winter Band Concert 2027-01-14, start 18:30 : **pass.** `✔ Family Math Night is 2027-01-14 from 18:00 to 19:30`, `✔ the Winter Band Concert is 2027-01-14 starting 18:30`.
+  10. High School Information Night is for grade 8; kindergarten registration is for kindergarten : **pass.** `✔ High School Information Night is for grade 8 only`, `✔ Kindergarten registration is for kindergarten only`. The values are `["8"]` and `["K"]`.
+  11. Every original sentence is found word for word in the newsletter it came from : **pass.** `✔ every original sentence is found word for word in the newsletter its source names`. Each of the 27 sentences was looked up in the one newsletter its `source` names (Maple Grove Elementary in `data/maple-grove-elementary.txt`, Ridgeview Middle School in `data/ridgeview-middle-school.txt`, Cedar Valley School District in `data/cedar-valley-district.txt`), not in all three. Also `✔ every original sentence is a whole sentence, not a piece of one`.
+  12. Nothing in `data/` was changed : **pass.** `git status --porcelain --ignored -- data` printed nothing. `git diff --stat HEAD -- data SPEC.md TEAM.md CLAUDE.md` printed nothing. `git ls-files data` printed the same four files as before. Tests: `✔ Git shows no change, no new file, and no removed file in data/`, `✔ the four data/ files are the same as in the last commit`.
+
+  **Comparison with the newsletters, beyond the Done-means wording.** All 27 items were read against the three newsletters by eye, and three tests work the answers out from the newsletter text: `✔ when a sentence names a weekday, the item date falls on that weekday`, `✔ when a sentence names a day of the month, the item date is one of the days named`, `✔ when a sentence gives a clock time, the item has a start time or shows the time in its title`. No item has a wrong date, time, grade, or only-if value. Times seen and matched by eye: 12:15 (early release), 18:00 to 19:30 (Math Night), 15:15 to 16:45 (tryouts, January 11 to 13), 18:30 (concert), 17:00 to 19:00 (Science Fair), 18:00 (Information Night), 19:00 (Board meeting). Grades: `["3"]` on the field trip and the permission slip, `["7"]` on immunization records, `["8"]`, `["K"]`, and K to 5 on the district early release.
+
+  **Newsletter sentences with no item.** One could be an item: "Middle and high schools follow a regular schedule." (district, about January 13). The Builder lists it as open. No Done-means line needs it, and trap 3 is covered by `ridgeview-03` ("regular full day"). The others carry no date or task of their own: the greetings, "Students may wear pajamas to school.", "Lunch will be served.", "All grades welcome.", "Families are welcome."
+
+- **Tests run:** `npm test`. Final result: `tests 43`, `pass 43`, `fail 0`, exit code 0. That is 36 new tests in `tests/expected-raw-items.test.mjs` (new in this job) plus the 7 older tests in `tests/setup.test.mjs`, which all still pass. All are free tests: no network, no AI call, no `.env` file opened. No live extraction test exists or was run.
+
+  One thing to know: the first run printed `pass 42`, `fail 1`. The failing test was `lib/item.ts loads in a test and holds no values, only the shape`. The mistake was in the test, not in the app. The test expected the loaded file to have no names at all, but Node always adds two wrapper names (`default` and `module.exports`) when it loads this kind of file. What the file itself gives out was an empty `{}`. The test was corrected to look inside that wrapper, which is the thing it was meant to check, and `npm test` was run a second time. No check was made weaker and no app file was touched.
+
+  Also run: `./node_modules/.bin/tsc --noEmit --incremental false` printed nothing and ended with exit code 0, so `lib/item.ts` is valid TypeScript.
+
+- **Traps:** No extraction ran in this task. These lines say whether the hand-written file holds what each trap needs. The traps themselves are finished by plain code in Tasks 5 to 8.
+  1. Conflict: pass for this file. Math Night 2027-01-14 18:00 to 19:30 and the concert 2027-01-14 18:30 are both present, from different schools. The flag itself: not run (Task 7).
+  2. Duplicate: pass for this file. The early release is present twice on purpose. Removing one: not run (Task 5).
+  3. Different days: pass for this file. `maple-04` has 12:15 and `ridgeview-03` says regular full day, both 2027-01-13. Child tags: not run (Task 6).
+  4. Relative dates: pass. Spirit Day 2027-01-08, report cards 2027-01-22.
+  5. Correction: pass. Science Fair 2027-01-21, nothing dated 2027-01-20.
+  6. Not for these children: pass for this file. Grades `["8"]` and `["K"]`. The "not applicable" mark: not run (Task 6).
+  7. Conditional: pass. `district-05` has only-if yes with its condition.
+  8. No date: pass. "Sneakers on PE days" is a reminder with no date.
+  9. Deadline apart from event: pass. Field trip 2027-01-22, permission slip and $8 on 2027-01-15, two items.
+
+- **Works well:**
+  - Every original sentence is an exact, whole sentence from the right newsletter. Keep copying, never retyping.
+  - `lib/item.ts` has a plain-words comment on every field and gives out nothing when it runs. A test can load it with no change to `package.json`.
+  - Every item has all thirteen fields, with `null` written out for "none", so later code never has to guess whether a field is missing.
+  - The Builder wrote its hand-made choices under "Assumed" and "Open" in the build notes instead of hiding them.
+
+- **Not checked:**
+  - **Comments in `lib/item.ts` hold four examples:** "Family Math Night" (line 42), "2027-01-14" (line 45), "18:30" (line 53), "Maple Grove Elementary" (line 68), and the id "maple-04" (line 39). They are inside comments only, they show how a value is written, and no code can read them. The Tester treated this as meeting the owner's point "only the shape, no dates or answers", because nothing in the code holds an answer. The file's own line 7 says "It holds no dates", which is not quite true of its comments. The owner may want the examples changed to made-up ones. This is not a Done-means line.
+  - **Choices no Done-means line or trap settles.** They are not wrong against the newsletters, and they are not confirmed either. The team lead may want to carry them to the owner before the tasks named:
+    - `ridgeview-05` (band students arrive by 5:45 PM) has no start time; the time is only in its title. With 17:45 as a start time it would overlap Math Night under the owner's conflict rule (Tasks 4, 7, 14).
+    - `ridgeview-02` (sports physical) is a reminder with no date and action needed yes. So the Reminders section will hold two items, not one (Tasks 15, 16).
+    - `district-02` says elementary means K to 5. The newsletters do not say which grades (Task 6).
+    - Band students and basketball tryouts are marked for "all" of Ridgeview, because the shape has no way to say a group (Task 6).
+    - The 12:15 dismissal is stored as a start time (Tasks 5, 13).
+    - The family survey is a deadline with action needed yes; the newsletter only says it "closes".
+    - The two early release items have different titles and different "who it is for" (Task 5 must match them anyway).
+  - `npm run build`, `npm run lint`, and `npm run dev`: not run. No Done-means line of Task 2 needs them, and Task 2 added no page code. No program was started, so none had to be stopped.
+  - Whether a real AI reply will look like this file: not run. That is Task 4 and needs the owner's yes.
+
+- **Answer:** PASS
+
+- **Reason:** All twelve Done-means lines were checked in this job and each one passed. Nothing in the Done means is unchecked. The file also agrees with the three newsletters and with all nine trap answers in `data/README.md`.

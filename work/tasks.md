@@ -122,7 +122,7 @@ These are gaps the spec does not fill. None is big enough to be one of the three
 - **Trap affected:** All nine. This file is the stand-in for the AI in the free tests.
 - **Depends on:** Task 1.
 - **Needs the owner's yes first:** No.
-- **Status:** todo
+- **Status:** done
 
 ### Task 3: The extraction code, without a live call
 

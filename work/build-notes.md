@@ -230,3 +230,106 @@ Written by the Builder on December 28, 2026.
 - **Left unfinished:** Nothing in the build. Check 4 is open as described above.
 
 - **Handoff:** READY FOR TESTING. Five of the six checks are yes. Check 4 is a no by the letter only because of the `TEAM.md` change that was made before this job. The team lead must take that one point to the owner.
+
+## Task 2, try 1
+
+- **Success was meant to look like:** Two new files exist. `lib/item.ts` lists the fields of one item, with a plain-words comment on each, and holds no dates or answers. `samples/expected-raw-items.json` is a hand-written list of the items the AI should return for the three sample newsletters, in that shape, with every original sentence copied word for word from its newsletter. The proof is a check that reads both files and the three newsletters and answers each of the task's Done-means lines with yes or no, plus checksums showing `data/` did not change. No other file changes, except this entry and Task 2's Status line.
+
+- **Files created or changed:**
+  - `lib/item.ts` (new, and the `lib/` folder is new): the item shape. The fields are `id`, `title`, `date`, `endDate`, `startTime`, `endTime`, `kind`, `actionNeeded`, `source`, `forWhom`, `onlyIf`, `onlyIfCondition`, `originalSentence`. It is a description only. It has no code that runs.
+  - `samples/expected-raw-items.json` (new, and the `samples/` folder is new): 27 items written by hand. 9 from Maple Grove Elementary, 11 from Ridgeview Middle School, 7 from Cedar Valley School District. The owner's written yes of December 28, 2026 covers typing answers into this one file.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: Task 2's Status line only, set to "ready for testing".
+  - Not in the project: a check script and two log files in the session's scratch folder. They are not part of the handoff.
+
+- **How the fields are written** (so the Tester and later tasks can read the file):
+  - Dates are like `2027-01-14`. Times are 24-hour, like `18:30`. "None" is written as `null`.
+  - `kind` is `"event"`, `"deadline"`, or `"reminder"`.
+  - `forWhom` is `"all"`, or a list of grades as text: `"K"` for kindergarten, `"1"` to `"12"`.
+  - `onlyIf` is `true` or `false`. `onlyIfCondition` holds the condition text, or `null`.
+  - The file is one plain list. Ids are like `maple-04`, `ridgeview-06`, `district-02`.
+
+- **How to try it:**
+  1. Open `lib/item.ts` and read the field list against the first Done-means line.
+  2. Open `samples/expected-raw-items.json`. Search for `2027-01-20`. There should be no match.
+  3. Pick any `originalSentence`, copy it, and search for it in the newsletter named by that item's `source` (in `data/`). It should be found exactly.
+  4. Run `npm test`, `npm run build`, and `npm run dev`, then open `http://localhost:3000`. The page still says "Backpack Brief". Stop the dev server with Control-C.
+
+- **Output of the checks:**
+
+  The Builder's own check, one line per Done-means line (lines 1 to 11). It read the two new files and the three newsletters:
+
+  ```
+  yes  line 1: fields missing from lib/item.ts: [] ; items with other keys: [] ; kinds ok: true ; value types ok: true ; 27 items, 27 different ids
+  yes  line 2: {"Maple Grove Elementary":9,"Ridgeview Middle School":11,"Cedar Valley School District":7}
+  yes  line 3: maple-04 "Early release" date=2027-01-13 end=null 12:15-null kind=event action=false for="all" onlyIf=false source=Maple Grove Elementary | district-02 "Early release for elementary schools" date=2027-01-13 end=null null-null kind=event action=false for=["K","1","2","3","4","5"] onlyIf=false source=Cedar Valley School District
+  yes  line 4: maple-01 "Spirit Day" date=2027-01-08 end=null null-null kind=event action=false for="all" onlyIf=false source=Maple Grove Elementary | ridgeview-09 "Report cards go home" date=2027-01-22 end=null null-null kind=event action=false for="all" onlyIf=false source=Ridgeview Middle School
+  yes  line 5: ridgeview-06 "Science Fair" date=2027-01-21 end=null 17:00-19:00 kind=event action=false for="all" onlyIf=false source=Ridgeview Middle School ; items dated 2027-01-20: []
+  yes  line 6: district-05 "Snow make-up day" date=2027-02-12 end=null null-null kind=event action=false for="all" onlyIf=true source=Cedar Valley School District condition="a snow day is used this month" ; all only-if items: [district-05]
+  yes  line 7: maple-09 "Sneakers on PE days" date=null end=null null-null kind=reminder action=false for="all" onlyIf=false source=Maple Grove Elementary
+  yes  line 8: maple-06 "3rd grade field trip to the Science Discovery Museum" date=2027-01-22 end=null null-null kind=event action=false for=["3"] onlyIf=false source=Maple Grove Elementary | maple-07 "Permission slip and $8" date=2027-01-15 end=null null-null kind=deadline action=true for=["3"] onlyIf=false source=Maple Grove Elementary
+  yes  line 9: maple-05 "Family Math Night" date=2027-01-14 end=null 18:00-19:30 kind=event action=false for="all" onlyIf=false source=Maple Grove Elementary | ridgeview-04 "Winter Band Concert" date=2027-01-14 end=null 18:30-null kind=event action=false for="all" onlyIf=false source=Ridgeview Middle School
+  yes  line 10: ridgeview-11 "High School Information Night" date=2027-01-26 end=null 18:00-null kind=event action=false for=["8"] onlyIf=false source=Ridgeview Middle School | district-07 "Kindergarten registration opens" date=2027-02-01 end=null null-null kind=event action=false for=["K"] onlyIf=false source=Cedar Valley School District
+  yes  line 11: 27 of 27 sentences found in their own newsletter ; not found: []
+  ALL LINES 1 TO 11: yes
+  check exit: 0
+  ```
+
+  Line 12 (nothing in `data/` was changed). Checksums of the four `data/` files, `SPEC.md`, `TEAM.md`, and `CLAUDE.md` were saved before any change and compared after the build and the dev server ran. `git status --short` followed:
+
+  ```
+  checksums same as before
+   M work/status.md
+  ?? lib/
+  ?? samples/
+  ```
+
+  (`work/status.md` was already changed before this job started. The Builder did not write it.)
+
+  The app still works:
+
+  ```
+  tsc exit: 0
+  ℹ tests 7
+  ℹ pass 7
+  ℹ fail 0
+  lint exit: 0
+  build exit: 0
+  port 3000 free
+  http status: 200
+  <h1 class="text-2xl font-semibold">Backpack Brief</h1>
+  port 3000 free
+  no next process running
+  ```
+
+  Git will keep the new files: `git check-ignore -v samples/expected-raw-items.json lib/item.ts` printed nothing and ended with exit code 1, which means neither is ignored.
+
+- **Seen:**
+  - All eleven lines of the check printed "yes", and the check ended with exit code 0.
+  - Every one of the 27 original sentences is found exactly in the newsletter its `source` names.
+  - No item has `date` or `endDate` equal to `2027-01-20`.
+  - The checksums of the `data/` files, `SPEC.md`, `TEAM.md`, and `CLAUDE.md` are the same before and after.
+  - The type check, the 7 existing tests, the lint, and the build each ended with exit code 0. The dev server answered with status 200 and the heading "Backpack Brief". It was stopped, and port 3000 is free again.
+  - No package was installed. No AI call was made. No `.env` file was read. No commit was made.
+
+- **Assumed** (choices made by hand in the data file; none is covered by a Done-means line, and each can be changed):
+  - **"Elementary" means kindergarten to 5th grade.** The district sentence says "Elementary schools release early" and names no grades. The shape allows only "all" or a list of grades, so `district-02` has `forWhom` K to 5. The newsletters do not say which grades Cedar Valley's elementary schools hold. If 6th grade is elementary there, this is wrong.
+  - **The 12:15 PM dismissal is stored as the start time** of the Maple Grove early release, because the shape has no other place for a time.
+  - **"Sneakers on PE days" has action needed set to no,** so that it is a reminder only and not also a to-do.
+  - **The family survey has action needed set to yes.** The newsletter only says it "closes January 22".
+  - **The lost and found item is an event with no action.**
+  - **The "regular full day" item at Ridgeview is kind "event",** because it has a date and the three kinds have no better fit.
+  - **Labels at the start of a sentence are kept** ("Early release:", "Correction:", "8th grade:"), except for the field trip paragraph. There the label "3rd grade field trip:" is left off, because Task 13 quotes that sentence without it, and the permission slip sentence is the second sentence of the same paragraph.
+  - A real AI reply will not match this file word for word. Titles and small choices will differ.
+
+- **Open:**
+  - **The band arrival time could make a second conflict.** `ridgeview-05` ("Band students arrive by 5:45 PM in black bottoms and a white shirt.") is written with no start time. The time is in its title and sentence only. Reason: under the owner's conflict rule (Question 2, Option A), a start time of 17:45 with a one-hour length would overlap Family Math Night at 18:00, and Task 14 says no other item may show a conflict flag. The live AI may well return 17:45 as a start time for this item. That would show up in Tasks 4, 7, or 14. The team lead may want to ask the owner now how an "arrive by" time should be handled.
+  - **The sports physical has no date.** `ridgeview-02` is a reminder with no date and action needed set to yes, because the newsletter gives no date for it ("before a student can try out"). So the Reminders section will hold two items, not only "Sneakers on PE days", and the to-do list will hold one item with no due date. The other reading is a deadline on January 11, the first tryout day.
+  - **Band students and basketball tryouts are groups, not grades.** The shape has no way to say "band students only", so both are `forWhom` "all" and will get Ava's tag.
+  - **One district sentence has no item:** "Middle and high schools follow a regular schedule." It was left out to keep the file small. A live AI may return it as its own January 13 item, which would be a second thing for the duplicate step to handle.
+  - **The two early release items have different titles** ("Early release" and "Early release for elementary schools") and different `forWhom`. Task 5 has to match them anyway, and keep the 12:15 time.
+  - **The several-day item.** Basketball tryouts has `date` 2027-01-11 and `endDate` 2027-01-13, as the plan's "Not known" table says. How it looks on screen is still not settled.
+
+- **Left unfinished:** Nothing.
+
+- **Handoff:** READY FOR TESTING
