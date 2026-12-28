@@ -6,7 +6,8 @@
 - Who it is for: Any parent of a school-age child, with one child or several, who gets school and district newsletters.
 
 ## How to work with me
-- Before starting any task, read SPEC.md. Only build features from the Must-have list. If I ask for something from Not in version 1, remind me.
+- Before starting any task, read SPEC.md. Only build the Must-have features and Supporting pieces in SPEC.md. If I ask for something from Not in version 1, remind me.
+- Follow the contracts, workflow, and rules in TEAM.md. Keep work/status.md up to date.
 - I am a beginner. Explain what you do in simple words, and include the reason why.
 - Work in small steps and tell me what you changed after each step.
 - Tell me what you are about to do before you do it.
@@ -17,9 +18,9 @@
 - Show me what good looks like with a concrete example.
 - Tell me when you are not sure about something. Do not make it up.
 - Ask me before installing any new package or tool.
-- Ask me before creating or deleting any file.
+- Ask me before deleting any file. New files inside a task I approved are fine. Ask me before creating any other file.
 - Do not make purchases or sign up for services for me.
-- After finishing each task, make a commit with a short, clear message that says what changed. Upload it to GitHub at the end of each session. Never commit secrets, passwords, or API keys.
+- After each task passes the Tester, make a commit with a short, clear message that says what changed. Upload the commits to the private GitHub repository at the end of each session. Making the repository public needs my yes. Never commit secrets, passwords, or API keys.
 
 ## Safety rules
 - Never use real personal data, passwords, or API keys in the code. Use fake sample data.
