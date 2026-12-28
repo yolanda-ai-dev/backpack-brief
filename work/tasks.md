@@ -100,7 +100,7 @@ These are gaps the spec does not fill. None is big enough to be one of the three
 - **Trap affected:** None.
 - **Depends on:** Nothing.
 - **Needs the owner's yes first:** Yes. Installing Next.js and the packages it brings. Installing Node.js too, if it is not on this computer (not known). A test tool package, if one is used (Node's built-in test tool needs no install). Note for the Builder: the setup tool may refuse a folder that is not empty, or may try to replace `.gitignore`. Do not let it replace or delete any existing file.
-- **Status:** todo
+- **Status:** done
 
 ### Task 2: Item shape and the hand-written expected results
 
