@@ -1,9 +1,563 @@
 # Tasks
 
-The Planner fills in this file from `SPEC.md`. Each task has a number, one sentence saying what to build, the spec feature it serves, and its own "Done means".
+# Plan v1
 
-No tasks yet.
+Written by the Planner on December 28, 2026, from `SPEC.md`, `TEAM.md`, `CLAUDE.md`, and `data/README.md`.
+
+**Goal:** Build a web app where a parent pastes school and district newsletters, and the app pulls out every date and action item into one weekly view with a to-do list, a color tag for each child, and a flag where two schools clash.
+
+## What the project folder holds today
+
+- Ready: `SPEC.md`, `TEAM.md`, `CLAUDE.md`, `.gitignore`, the three sample newsletters and the answer key in `data/`, and the `work/` files.
+- Not there yet: any app code, any `package.json`, any `tests/` folder, any `.env.local`.
+- "Approved by the owner" in `work/status.md` says "Nothing yet". So no package may be installed and no paid AI call may be made until the team lead writes a yes there.
+
+## What the spec already answers
+
+Nothing in this list needs to be asked again.
+
+- **Tools:** Next.js for the app, Vercel (free plan) to put it online, browser storage for the items, no database, GitHub for the code.
+- **Who does what:** The AI only reads the newsletter and returns a list of items. Plain code removes duplicates, flags conflicts, and matches grades to children.
+- **Model:** Start with the stronger model until all nine traps pass. Then test the cheaper model. The owner decides which to keep.
+- **Cost safety:** The sample button never calls the AI. Pasting needs the owner's passcode, and the server checks it before calling the AI. Pasted text has a size limit. The API key lives only in `.env.local` and in Vercel's private settings.
+- **The note next to the passcode box, word for word:** "Pasting is limited to the owner. Click Load sample newsletters to see how it works."
+- **The sample button** loads results saved ahead of time and opens on the week of January 11, 2027. January 11, 2027 is a Monday, so the plan treats a week as Monday to Sunday.
+- **Storage:** Each device keeps its own list. The phone and the computer do not share.
+- **The sample family** (from `data/README.md`): Lily, 3rd grade, Maple Grove Elementary. Ava, 7th grade, Ridgeview Middle School. District: Cedar Valley School District.
+- **The measure of extraction:** the nine traps in `data/README.md`. Nobody changes them to fit the app.
+- **If time runs short:** relax the phone check first. Conflict flags are the last thing to simplify.
+- **Left out of version 1:** same list on phone and computer, a review screen, a "due soon" highlight, reading a photo, "add to calendar", reading the inbox, repeating events, sharing between parents, other languages, messages sent by the app, accounts with login.
 
 ## Open questions
 
-None yet.
+Three questions. Each one changes the tasks named beside it. Tasks 1 to 5 do not depend on any of them and can start once the owner says yes to the plan. The tasks named below wait for the answer. Each question comes with a reading the owner can simply confirm. The checks in the waiting tasks are written for that reading. If the owner answers differently, the Planner writes Plan v2.
+
+**Question 1. How are items tagged and shown when they are for all children, or for none of them?** (Changes Tasks 6, 13, 15, 19.)
+
+The spec's check 3 says every item has a child tag. Two kinds of item do not fit that neatly. "No school on January 18" from the district is for every child. "8th grade High School Information Night" is for neither Lily nor Ava. And the spec says the parent "picks its school" when pasting, but the district newsletter has no school.
+
+I think you mean this. Is that right?
+
+- An item for a whole school gets the tag of each child at that school. An item for the whole district gets every child's tag, so "No school on January 18" shows both Lily's and Ava's tags.
+- The school picker on the paste form lists each school from the family list, plus one more choice: "District (all schools)".
+- An item for a grade no child is in stays visible on its date, greyed out, with the label "Not applicable" and no child tag. It never goes in the to-do list and never counts toward a conflict.
+
+**Question 2. What exactly counts as a conflict?** (Changes Tasks 7 and 14.)
+
+The spec says "clashes between schools are flagged", and the answer key gives one: January 14. Plain code needs one exact rule. Two options:
+
+- **Option A, clock times overlap.** Two items conflict when they are on the same date, belong to different children at different schools, both have a start time, and their times overlap. An item with no end time counts as lasting one hour. Reason for: it is precise, and it does not flag January 13, where Lily's 12:15 PM dismissal and Ava's 3:15 PM tryouts are both in the afternoon but do not overlap.
+- **Option B, same evening.** Two items conflict when they are on the same date, belong to different children at different schools, and both start at 5:00 PM or later. Reason for: simpler to explain. Reason against: it misses daytime clashes.
+
+Both options flag January 14 and flag nothing else in the three samples. The checks in Tasks 7 and 14 hold for either. Which one do you want? (If Option A, is one hour right for an item with no end time?)
+
+**Question 3. Does "Clear the app" also remove the list of children?** (Changes Tasks 17 and 19, and the owner's checks 6 and 8.)
+
+The spec says the button "removes everything". Two options:
+
+- **Option A, remove everything:** items, checkmarks, and the children. This is the plain reading of the spec. It means that in checks 6 and 8 you type Lily and Ava in again after clearing, before you paste.
+- **Option B, keep the children:** remove items and checkmarks only. Checks 6 and 8 are quicker, but "everything" is no longer quite true.
+
+Either way, I think the paste form should refuse to run while the family list is empty and show "Add your children first", because without children there is nothing to tag. Is that right?
+
+## Not known
+
+These are gaps the spec does not fill. None is big enough to be one of the three questions. Each is written into its task as "not known", so the team lead can ask the owner at the gate for that task. Nothing below has been guessed.
+
+| Not known | Where it matters |
+|---|---|
+| Whether Node.js is already installed on this computer (not checked; the Planner cannot run commands) | Task 1 |
+| Which test tool to use. Node's built-in one needs no install. Any other is a package and needs the owner's yes | Task 1 |
+| The exact names of the "stronger" and "cheaper" models | Tasks 4 and 20 |
+| How many live runs the owner approves | Tasks 4, 19, 20 |
+| The size limit for pasted text, in characters. For scale, each sample newsletter is under 1,000 characters | Task 18 |
+| The two colors for Lily and Ava in the saved samples. The plan only checks that they differ and are readable | Task 8 |
+| How an item that runs over several days shows ("Basketball tryouts run January 11 to 13"). The answer key is silent. The plan gives the item a start date and an end date and has no check on how it looks | Tasks 2, 11 |
+| Whether the to-do list shows every week's action items or only the week on screen. The plan builds one list of all action items, soonest first, and has no check that depends on this | Task 16 |
+| Where the "only if" item sits. The spec says it shows as "only if, not as a firm date". The plan shows it on February 12 with an "Only if" label and its condition. The owner may prefer the Reminders section | Task 15 |
+
+## Notes for the Builder and the Tester
+
+- **Folders.** Plain code goes in `lib/`. Saved results go in `samples/`. Do not put anything in `data/`: nobody may change it, and `.gitignore` drops every file there except the four that exist.
+- **File names.** `.gitignore` drops any file whose name contains `secret`, `password`, `apikey`, `api-key`, or `api_key`. Do not use those words in a file name, or the file will silently never be committed.
+- **Settings names.** `ANTHROPIC_API_KEY` (the key), `PASTE_PASSCODE` (the owner's passcode), `EXTRACTION_MODEL` (the model name), `MAX_PASTE_CHARS` (the size limit). The owner types the real values into `.env.local`. No agent asks for them in chat.
+- **Dates** are written as `2027-01-14` in saved files. Times are written as 24-hour clock, for example `18:30`.
+- **Free and paid.** Every check is free unless the task says "Needs the owner's yes first".
+
+## The tasks
+
+### Task 1: Set up the Next.js project
+
+- **Goal:** Create an empty Next.js app in this folder with a page that says "Backpack Brief" and a command that runs tests.
+- **Spec feature:** Tech choices (Next.js). Needed by every feature.
+- **Done means:**
+  - `npm run dev` starts, and the page at `http://localhost:3000` shows the words "Backpack Brief". Yes or no.
+  - `npm run build` finishes with no errors. Yes or no.
+  - `npm test` runs and ends without an error, even with no tests yet. Yes or no.
+  - `git status` shows no change to `SPEC.md`, `TEAM.md`, `CLAUDE.md`, or anything in `data/`. Yes or no.
+  - `.gitignore` still holds its lines for `.env.*` and `data/*`. Yes or no.
+  - No file named `.env.local` is tracked by Git. Yes or no.
+- **Trap affected:** None.
+- **Depends on:** Nothing.
+- **Needs the owner's yes first:** Yes. Installing Next.js and the packages it brings. Installing Node.js too, if it is not on this computer (not known). A test tool package, if one is used (Node's built-in test tool needs no install). Note for the Builder: the setup tool may refuse a folder that is not empty, or may try to replace `.gitignore`. Do not let it replace or delete any existing file.
+- **Status:** todo
+
+### Task 2: Item shape and the hand-written expected results
+
+- **Goal:** Write down the fields one item has, and write by hand the list of items the AI should return for the three sample newsletters, saved as `samples/expected-raw-items.json`.
+- **Spec feature:** Paste and extract (the shape of what extraction returns). Also what makes the plain code testable for free.
+- **Done means:**
+  - One file in `lib/` lists the fields of an item: id, title, date (or none), end date (or none), start time (or none), end time (or none), kind (event, deadline, or reminder), action needed (yes or no), source (the school or district name), who it is for (all, or a list of grades), only-if (yes or no) with the condition text, and the original sentence. Yes or no.
+  - `samples/expected-raw-items.json` holds items from all three sources: Maple Grove Elementary, Ridgeview Middle School, Cedar Valley School District. Yes or no.
+  - The early release on 2027-01-13 is in the file twice, once from Maple Grove Elementary and once from the district. This is on purpose: Task 5 removes the duplicate. Yes or no.
+  - Spirit Day is dated 2027-01-08. Report cards are dated 2027-01-22. Yes or no.
+  - The Science Fair is dated 2027-01-21, and no item in the file is dated 2027-01-20. Yes or no.
+  - The February 12 snow make-up day has only-if set to yes. Yes or no.
+  - "Sneakers on PE days" has no date and kind "reminder". Yes or no.
+  - The field trip is one item dated 2027-01-22. The permission slip and $8 is a separate item dated 2027-01-15 with action needed set to yes. Yes or no.
+  - Family Math Night is 2027-01-14, 18:00 to 19:30. The Winter Band Concert is 2027-01-14, start 18:30. Yes or no.
+  - High School Information Night is for grade 8. Kindergarten registration is for kindergarten. Yes or no.
+  - Every item's original sentence is found word for word in the newsletter it came from. Yes or no.
+  - Nothing in `data/` was changed. Yes or no.
+- **Trap affected:** All nine. This file is the stand-in for the AI in the free tests.
+- **Depends on:** Task 1.
+- **Needs the owner's yes first:** No.
+- **Status:** todo
+
+### Task 3: The extraction code, without a live call
+
+- **Goal:** Write the server-side function that takes newsletter text and its source name, asks the AI model for a list of items, and checks the reply has the shape from Task 2.
+- **Spec feature:** Paste and extract.
+- **Done means:**
+  - Given a saved example reply (no network), the function returns items in the Task 2 shape. Yes or no.
+  - Given a broken reply (not a list, or an item with no title), the function returns a clear error and does not crash. Yes or no.
+  - With `ANTHROPIC_API_KEY` not set, the function returns a clear "key is missing" error and makes no network call. Yes or no.
+  - The model name comes from the `EXTRACTION_MODEL` setting, not from a name typed into the code. Yes or no.
+  - A search of the code finds no API key and no passcode. Yes or no.
+  - The function can only run on the server. No browser code imports it. Yes or no.
+- **Trap affected:** None directly. It carries traps 4, 5, 7, 8, and 9, which Task 4 tests.
+- **Depends on:** Task 2.
+- **Needs the owner's yes first:** Only if the Builder wants the AI company's helper package. A plain web request needs no install. No paid call is made in this task.
+- **Status:** todo
+
+### Task 4: First live extraction run on the three samples
+
+- **Goal:** Add a command that sends the three sample newsletters to the stronger model, one at a time, and saves what comes back for each run in `samples/live-runs/`.
+- **Spec feature:** Paste and extract. Done means check 8 (the nine traps). This is the hardest part, proved early.
+- **Done means:** Each check must be yes in every run the owner approved. One wrong run is a no.
+  - Each run's raw result is saved as its own file in `samples/live-runs/`. Yes or no.
+  - Trap 4: Spirit Day is dated 2027-01-08, and report cards are dated 2027-01-22. Yes or no.
+  - Trap 5: The Science Fair is dated 2027-01-21, and no item is dated 2027-01-20. Yes or no.
+  - Trap 7: The February 12 snow make-up day has only-if set to yes, with its condition. Yes or no.
+  - Trap 8: "Sneakers on PE days" has no date and kind "reminder". Yes or no.
+  - Trap 9: The field trip is dated 2027-01-22. The permission slip and $8 is a separate item dated 2027-01-15. Yes or no.
+  - For trap 1: Family Math Night is 2027-01-14 starting 18:00, and the Winter Band Concert is 2027-01-14 starting 18:30. Yes or no.
+  - For trap 2: the January 13 early release comes back from both the Maple Grove newsletter and the district newsletter. Yes or no.
+  - For trap 3: the Maple Grove early release has the time 12:15, and the Ridgeview result has a January 13 item saying it is a regular full day. Yes or no.
+  - For trap 6: High School Information Night is for grade 8, and kindergarten registration is for kindergarten. Yes or no.
+  - Every item's original sentence is found word for word in the newsletter it came from. Yes or no.
+  - The saved files and the build notes hold no API key. Yes or no.
+- **Trap affected:** 4 Relative dates, 5 Correction, 7 Conditional, 8 No date, 9 Deadline apart from event. It also checks that the AI returns what traps 1, 2, 3, and 6 need. Those four are finished by plain code in Tasks 5 to 8.
+- **Depends on:** Task 3.
+- **Needs the owner's yes first:** Yes. Paid AI calls: the owner approves the number of runs (not known) and names the stronger model (not known). The owner also puts the key in `.env.local` and sets the monthly spend limit in the AI account. Without a written yes, the Builder and the Tester write `BLOCKED` and do not run this.
+- **Status:** todo
+
+### Task 5: Remove duplicates
+
+- **Goal:** Write a plain-code function that takes a list of items and returns it with items that describe the same thing on the same date merged into one.
+- **Spec feature:** Paste and extract (the plain-code step after the AI).
+- **Done means:**
+  - Run on `samples/expected-raw-items.json`, the January 13 early release appears once. Yes or no.
+  - The one item kept still has the 12:15 dismissal time and an original sentence. Yes or no.
+  - Family Math Night and the Winter Band Concert are both still in the list. They share a date but are different events. Yes or no.
+  - The field trip (2027-01-22) and the permission slip (2027-01-15) are both still in the list. Yes or no.
+  - Running the function twice on the same list gives the same result both times. Yes or no.
+  - The function makes no network call. Yes or no.
+- **Trap affected:** 2 Duplicate.
+- **Depends on:** Task 2.
+- **Needs the owner's yes first:** No.
+- **Status:** todo
+
+### Task 6: Match grades to children
+
+- **Goal:** Write a plain-code function that takes the items and the family list and gives each item its child tags, or marks it not applicable.
+- **Spec feature:** Child tags. Done means checks 3 and 8.
+- **Done means:** Using the sample family (Lily, 3rd grade, Maple Grove Elementary; Ava, 7th grade, Ridgeview Middle School):
+  - The January 13 early release is tagged Lily and not Ava. Yes or no.
+  - The January 13 "regular full day" item is tagged Ava and not Lily. Yes or no.
+  - The 3rd grade field trip is tagged Lily. The 7th grade immunization records item is tagged Ava. Yes or no.
+  - High School Information Night (8th grade) is marked not applicable and has no child tag. Yes or no.
+  - Kindergarten registration is marked not applicable and has no child tag. Yes or no.
+  - "No school on January 18" from the district is tagged both Lily and Ava. (Waits for Question 1.) Yes or no.
+  - With a family of one child, Ava only, every Maple Grove item has no tag for Ava. Yes or no.
+  - The function makes no network call. Yes or no.
+- **Trap affected:** 3 Different days, 6 Not for these children.
+- **Depends on:** Task 2, and the owner's answer to Question 1.
+- **Needs the owner's yes first:** No.
+- **Status:** todo
+
+### Task 7: Find conflicts
+
+- **Goal:** Write a plain-code function that marks the items that clash between schools, using the rule the owner picks in Question 2.
+- **Spec feature:** Conflict flags. Done means checks 4 and 8.
+- **Done means:** Run on the expected results after Tasks 5 and 6:
+  - Family Math Night and the Winter Band Concert on 2027-01-14 are each marked as in conflict with the other. Yes or no.
+  - No item on any other date is marked as a conflict. Yes or no.
+  - An item marked not applicable is never part of a conflict. Yes or no.
+  - The only-if item (February 12) is never part of a conflict. Yes or no.
+  - With a family of one child, no conflict is marked at all. Yes or no.
+  - The function makes no network call. Yes or no.
+- **Trap affected:** 1 Conflict.
+- **Depends on:** Tasks 5 and 6, and the owner's answer to Question 2.
+- **Needs the owner's yes first:** No.
+- **Status:** todo
+
+### Task 8: Join the plain-code steps and save the sample results
+
+- **Goal:** Write one function that runs duplicates, grade matching, and conflicts in order, and save `samples/sample-results.json` holding the sample family and the items from one live run that passes all nine traps.
+- **Spec feature:** "Load sample newsletters" button (the saved results). Done means check 8.
+- **Done means:** Each trap check must be yes for `samples/expected-raw-items.json` and for every saved run in `samples/live-runs/`.
+  - Trap 1: Family Math Night and the Winter Band Concert are flagged on January 14. Yes or no.
+  - Trap 2: The January 13 early release appears once. Yes or no.
+  - Trap 3: On January 13, Lily is dismissed at 12:15 PM and Ava has a full day. Yes or no.
+  - Trap 4: "This Friday" is January 8. "The following Friday" is January 22. Yes or no.
+  - Trap 5: The Science Fair is on January 21 only, never January 20. Yes or no.
+  - Trap 6: High School Information Night and kindergarten registration are marked not applicable. Yes or no.
+  - Trap 7: The February 12 snow make-up day is marked only-if. Yes or no.
+  - Trap 8: "Sneakers on PE days" is a reminder with no date. Yes or no.
+  - Trap 9: The field trip is January 22. The permission slip and $8 are due January 15. Yes or no.
+  - `samples/sample-results.json` holds Lily (3rd grade, Maple Grove Elementary) and Ava (7th grade, Ridgeview Middle School) with two different colors. Yes or no.
+  - The items in `samples/sample-results.json` come from a saved live run, and the build notes name which one. Yes or no.
+  - No paid call is made in this task. Yes or no.
+- **Trap affected:** All nine.
+- **Depends on:** Tasks 4, 5, 6, 7.
+- **Needs the owner's yes first:** No. It reuses the runs saved in Task 4.
+- **Status:** todo
+
+### Task 9: Save and load in the browser
+
+- **Goal:** Write the code that saves the family, the items, and the checkmarks in browser storage and reads them back.
+- **Spec feature:** Saved on the device.
+- **Done means:**
+  - Save a family, items, and one checkmark, then load: all three come back the same. Yes or no.
+  - Loading when nothing was ever saved gives an empty family and an empty list, with no error. Yes or no.
+  - Loading when the saved text is damaged gives an empty start, with no crash. Yes or no.
+  - A search of the code finds no call to a database or to a server for saving. Yes or no.
+  - The passcode is never written to browser storage. Yes or no.
+- **Trap affected:** None.
+- **Depends on:** Task 2.
+- **Needs the owner's yes first:** No.
+- **Status:** todo
+
+### Task 10: Family setup
+
+- **Goal:** Build the family section of the page, where the parent adds, changes, and removes children, each with a name, grade, school, and color.
+- **Spec feature:** Family setup.
+- **Done means:**
+  - I can add a child with a name, a grade, a school, and a color, and the child shows in the list. Yes or no.
+  - I can add a second child with a different color. Yes or no.
+  - I can change a child's grade and I can remove a child. Yes or no.
+  - After I reload the page, the children are still there. Yes or no.
+  - Kindergarten can be chosen as a grade. Yes or no.
+- **Trap affected:** None.
+- **Depends on:** Task 9.
+- **Needs the owner's yes first:** No.
+- **Status:** todo
+
+### Task 11: "Load sample newsletters" button and the week on screen
+
+- **Goal:** Add the "Load sample newsletters" button, which loads `samples/sample-results.json` and shows the week of January 11, 2027, with each item under its day.
+- **Spec feature:** "Load sample newsletters" button. Weekly view. Done means checks 1 and 2.
+- **Done means:**
+  - The page has a button with the exact words "Load sample newsletters". Yes or no.
+  - After a click, the page shows the week of Monday, January 11 to Sunday, January 17, 2027. Yes or no.
+  - That week shows Family Math Night under Thursday, January 14 (Maple Grove Elementary), the Winter Band Concert under Thursday, January 14 (Ridgeview Middle School), and the Board meeting under Tuesday, January 12 (Cedar Valley district). Yes or no.
+  - Each item shows the name of the school or district it came from. Yes or no.
+  - The January 13 early release appears once. Yes or no.
+  - The family list shows Lily and Ava after the click. Yes or no.
+  - The click works with no `ANTHROPIC_API_KEY` set, and sends no request to the paste route. Yes or no.
+  - Clicking twice gives the same items as clicking once, with nothing doubled. Yes or no.
+  - After I reload the page, the sample items are still there. Yes or no.
+- **Trap affected:** 2 Duplicate (as seen on screen).
+- **Depends on:** Tasks 8, 9, 10.
+- **Needs the owner's yes first:** No.
+- **Status:** todo
+
+### Task 12: Previous and next week arrows
+
+- **Goal:** Add two arrows that move the weekly view back one week and forward one week.
+- **Spec feature:** Weekly view.
+- **Done means:** After loading the samples:
+  - One click on the next arrow shows January 18 to January 24, with "No school" under Monday, January 18, the Science Fair under Thursday, January 21, and the field trip under Friday, January 22. Yes or no.
+  - Nothing is shown under Wednesday, January 20 for the Science Fair. Yes or no.
+  - From January 11, one click on the previous arrow shows January 4 to January 10, with Spirit Day under Friday, January 8. Yes or no.
+  - Report cards show under Friday, January 22. Yes or no.
+  - The page always shows which week is on screen, with its first and last date. Yes or no.
+- **Trap affected:** 4 Relative dates, 5 Correction (as seen on screen).
+- **Depends on:** Task 11.
+- **Needs the owner's yes first:** No.
+- **Status:** todo
+
+### Task 13: Child tag color and the original sentence on every item
+
+- **Goal:** Show on each item a tag with the child's name in that child's color, and the original sentence the item came from.
+- **Spec feature:** Child tags. Paste and extract ("Each item shows the original sentence it came from"). Done means check 3.
+- **Done means:** After loading the samples:
+  - Family Math Night shows a tag "Lily" in Lily's color. The Winter Band Concert shows a tag "Ava" in Ava's color. Yes or no.
+  - Lily's color and Ava's color are different. Yes or no.
+  - The early release on January 13 shows Lily's tag and the time 12:15 PM. An item on January 13 with Ava's tag says it is a regular full day. Yes or no.
+  - Every item in the week of January 11 has at least one child tag. Yes or no.
+  - The field trip shows this sentence: "Our 3rd graders visit the Science Discovery Museum on Friday, January 22." Yes or no.
+  - Every item on screen shows its original sentence, or shows it after one click or tap on the item. Yes or no.
+  - If I change Lily's color in the family list, her tags change to the new color. Yes or no.
+  - "No school on January 18" shows both Lily's and Ava's tags. (Waits for Question 1.) Yes or no.
+- **Trap affected:** 3 Different days.
+- **Depends on:** Task 11, and the owner's answer to Question 1.
+- **Needs the owner's yes first:** No.
+- **Status:** todo
+
+### Task 14: Show the conflict flag
+
+- **Goal:** Mark items that clash with a visible "Conflict" flag that names the other item.
+- **Spec feature:** Conflict flags. Done means check 4. This is the main moment of the demo.
+- **Done means:** After loading the samples:
+  - Family Math Night shows a "Conflict" flag that names the Winter Band Concert. Yes or no.
+  - The Winter Band Concert shows a "Conflict" flag that names Family Math Night. Yes or no.
+  - The flag can be seen in the week of January 11 without clicking anything. Yes or no.
+  - No other item in any week shows a conflict flag. Yes or no.
+  - The flag uses a word or a symbol, not color alone. Yes or no.
+- **Trap affected:** 1 Conflict.
+- **Depends on:** Tasks 7 and 11, and the owner's answer to Question 2.
+- **Needs the owner's yes first:** No.
+- **Status:** todo
+
+### Task 15: Reminders section, "Only if", and "Not applicable"
+
+- **Goal:** Add a Reminders section for items with no date, an "Only if" label for conditional items, and a "Not applicable" label for items that fit no child.
+- **Spec feature:** Reminders section. Done means check 8 (traps 6, 7, 8 as seen on screen).
+- **Done means:** After loading the samples:
+  - A section headed "Reminders" shows "Sneakers on PE days" with no date beside it. Yes or no.
+  - "Sneakers on PE days" appears under no day in any week. Yes or no.
+  - In the week of February 8, the February 12 snow make-up day shows the label "Only if" and its condition (a snow day is used this month). Yes or no.
+  - The February 12 item looks different from a firm item, by more than color alone. Yes or no.
+  - High School Information Night (January 26) shows the label "Not applicable" and no child tag. (Waits for Question 1.) Yes or no.
+  - Kindergarten registration (February 1) shows the label "Not applicable" and no child tag. (Waits for Question 1.) Yes or no.
+- **Trap affected:** 6 Not for these children, 7 Conditional, 8 No date.
+- **Depends on:** Tasks 12 and 13, and the owner's answer to Question 1.
+- **Needs the owner's yes first:** No.
+- **Status:** todo
+
+### Task 16: To-do list with checkboxes
+
+- **Goal:** Add a to-do list that shows the action items, each with a checkbox, and remembers which are checked.
+- **Spec feature:** To-do list. Saved on the device. Done means check 5.
+- **Done means:** After loading the samples:
+  - The to-do list shows "Permission slip and $8" with the due date January 15 and Lily's tag. Yes or no.
+  - The to-do list shows the 7th grade immunization records with the due date January 29 and Ava's tag. Yes or no.
+  - The field trip itself (January 22) is in the weekly view, and the permission slip (January 15) is a separate line. Yes or no.
+  - Each to-do has a checkbox. Checking it shows the item as done. Unchecking it works too. Yes or no.
+  - I check "Permission slip and $8", close the browser tab, open the page again, and it is still checked. Yes or no.
+  - No item marked "Not applicable" is in the to-do list. Yes or no.
+- **Trap affected:** 9 Deadline apart from event.
+- **Depends on:** Tasks 9, 13.
+- **Needs the owner's yes first:** No.
+- **Status:** todo
+
+### Task 17: "Clear the app" button
+
+- **Goal:** Add a "Clear the app" button that removes what is saved, after asking "Are you sure?".
+- **Spec feature:** "Clear the app" button.
+- **Done means:**
+  - The page has a button with the exact words "Clear the app". Yes or no.
+  - A click asks me to confirm before anything is removed. Saying no removes nothing. Yes or no.
+  - After I confirm, the weekly view, the to-do list, and the Reminders section are empty. Yes or no.
+  - After I confirm and reload the page, they are still empty. Yes or no.
+  - After clearing, what happens to the family list matches the owner's answer to Question 3. Yes or no.
+  - After clearing, "Load sample newsletters" works again and no item is already checked. Yes or no.
+- **Trap affected:** None.
+- **Depends on:** Tasks 11, 16, and the owner's answer to Question 3.
+- **Needs the owner's yes first:** No.
+- **Status:** todo
+
+### Task 18: The paste route on the server, with passcode and size limit
+
+- **Goal:** Build the private server route that receives pasted text, the source name, and a passcode, refuses bad requests, and only then calls the extraction code from Task 3.
+- **Spec feature:** Passcode on pasting. Paste and extract. Keeping the cost safe.
+- **Done means:** Every check here is free. Tests put a stand-in in place of the AI call and use a made-up passcode.
+  - With a wrong passcode, the route answers "not allowed" and the AI is not called. Yes or no.
+  - With no passcode, the route answers "not allowed" and the AI is not called. Yes or no.
+  - With `PASTE_PASSCODE` not set on the server, every request is refused. Yes or no.
+  - With text longer than `MAX_PASTE_CHARS`, the route answers "too long" and the AI is not called. Yes or no.
+  - With empty text, the route refuses and the AI is not called. Yes or no.
+  - With the right passcode and text within the limit, the stand-in is called once and its items come back. Yes or no.
+  - The passcode check comes before the AI call in the code. Yes or no.
+  - A search of the code and the build notes finds no real passcode and no API key. Yes or no.
+  - The key and the passcode never appear in what the route sends back to the browser. Yes or no.
+- **Trap affected:** None.
+- **Depends on:** Task 3.
+- **Needs the owner's yes first:** No paid call and no install. But the size limit number is not known: the team lead asks the owner for it before this task starts.
+- **Status:** todo
+
+### Task 19: The paste form
+
+- **Goal:** Build the form where the owner pastes newsletter text, picks its school, types the passcode, and sees the new items join the ones already there.
+- **Spec feature:** Paste and extract. Passcode on pasting. Done means checks 6 and 8.
+- **Done means:**
+  - The form has a text box, a school picker, a passcode box, and a button. Yes or no.
+  - Next to the passcode box is this exact note: "Pasting is limited to the owner. Click Load sample newsletters to see how it works." Yes or no.
+  - The school picker lists Maple Grove Elementary and Ridgeview Middle School when Lily and Ava are in the family list, plus "District (all schools)". (Waits for Question 1.) Yes or no.
+  - With a wrong passcode, the page shows a plain message and adds no item. Yes or no.
+  - With text over the size limit, the page shows a plain message and adds no item. Yes or no.
+  - While the AI is working, the page shows that it is working, and the button cannot be clicked twice. Yes or no.
+  - With an empty family list, the form shows "Add your children first" and sends nothing. (Waits for Question 3.) Yes or no.
+  - Live, one newsletter: with the app cleared and Lily and Ava in the family list, I paste `data/maple-grove-elementary.txt`, pick Maple Grove Elementary, and see Spirit Day on January 8, the early release on January 13 at 12:15 PM, Family Math Night on January 14, the field trip on January 22, the permission slip and $8 due January 15, and "Sneakers on PE days" under Reminders. Each has Lily's tag and its original sentence. Yes or no.
+  - Live, all three: after pasting all three newsletters one at a time, all nine traps come out right on screen, in every approved run. The Tester writes one line per trap. Yes or no.
+  - After the three pastes and a page reload, the items are still there. Yes or no.
+- **Trap affected:** All nine.
+- **Depends on:** Tasks 14, 15, 16, 17, 18, and the owner's answers to Questions 1 and 3.
+- **Needs the owner's yes first:** Yes, for the two live checks only: paid AI calls, for the number of runs the owner approves (not known). The owner puts `PASTE_PASSCODE` in `.env.local`. The other checks are free.
+- **Status:** todo
+
+### Task 20: Test the cheaper model
+
+- **Goal:** Run the Task 4 command and the Task 8 trap checks again with the cheaper model, and write the results side by side so the owner can choose.
+- **Spec feature:** Tech choices (Model).
+- **Done means:**
+  - The cheaper model's runs are saved in their own folder under `samples/live-runs/`, apart from the stronger model's runs. Yes or no.
+  - The build notes hold a table with one row per trap and one column per run, each cell pass or fail, with no average and no score. Yes or no.
+  - Changing models needed a change to the `EXTRACTION_MODEL` setting only, not to the code. Yes or no.
+  - The choice of model is left to the owner. No code or note says the choice has been made. Yes or no.
+- **Trap affected:** All nine.
+- **Depends on:** Tasks 8 and 19.
+- **Needs the owner's yes first:** Yes. Paid AI calls: the owner approves the number of runs (not known) and names the cheaper model (not known).
+- **Status:** todo
+
+### Task 21: Easy to read at phone size
+
+- **Goal:** Make every part of the page fit and read well on a narrow screen.
+- **Spec feature:** Users ("on a computer and on a phone"). Done means check 7. The spec says this is the first check to relax if time runs short.
+- **Done means:** On this computer, with the browser window set 375 wide, after loading the samples:
+  - The page does not scroll sideways. Yes or no.
+  - All seven days of the week of January 11 can be reached by scrolling down. Yes or no.
+  - The conflict flag on January 14 and both children's tags can be read. Yes or no.
+  - The week arrows, the checkboxes, "Load sample newsletters", and "Clear the app" can each be tapped without hitting a neighbor. Yes or no.
+  - The original sentence of the field trip can be read in full. Yes or no.
+  - The page still looks right in a window 1280 wide. Yes or no.
+- **Trap affected:** None.
+- **Depends on:** Task 19.
+- **Needs the owner's yes first:** No.
+- **Status:** todo
+
+### Task 22: Ready to go online
+
+- **Goal:** Check on this computer that the finished app is safe to put online, and add `.env.example` with made-up values.
+- **Spec feature:** Tech choices (Vercel, GitHub). Keeping the cost safe.
+- **Done means:**
+  - `npm run build` finishes with no errors. Yes or no.
+  - Every free test passes. Yes or no.
+  - `.env.example` lists `ANTHROPIC_API_KEY`, `PASTE_PASSCODE`, `EXTRACTION_MODEL`, and `MAX_PASTE_CHARS`, each with a made-up value. Yes or no.
+  - `.env.local` is not tracked by Git. Yes or no.
+  - A search of every tracked file finds no API key and no real passcode. Yes or no.
+  - A search of every tracked file finds no real child's name, no real school name, and none of the owner's personal details. Only Lily, Ava, Maple Grove Elementary, Ridgeview Middle School, and Cedar Valley appear. Yes or no.
+  - With `ANTHROPIC_API_KEY` removed, the built app still starts, and "Load sample newsletters" still works. Yes or no.
+  - Nothing has been put online and the repository has not been made public by this task. Yes or no.
+- **Trap affected:** None.
+- **Depends on:** Tasks 1 to 21. Task 20 may be skipped if the owner says so.
+- **Needs the owner's yes first:** No for this task. Putting the app online, changing Vercel's settings, and making the repository public each need the owner's yes. The team lead does them after this task passes, not the Builder.
+- **Status:** todo
+
+## Coverage
+
+**Must-have features and Supporting pieces**
+
+| From `SPEC.md` | Tasks |
+|---|---|
+| 1. Paste and extract | 2, 3, 4, 5, 8, 13, 18, 19 |
+| 2. Weekly view | 11, 12 |
+| 3. To-do list | 16 |
+| 4. Child tags | 6, 13 |
+| 5. Conflict flags | 7, 14 |
+| Family setup | 10 |
+| Reminders section | 15 |
+| "Load sample newsletters" button | 8, 11 |
+| "Clear the app" button | 17 |
+| Saved on the device | 9, 10, 11, 16 |
+| Passcode on pasting | 18, 19 |
+| Model choice (tech choices) | 4, 20 |
+| Works on a phone and a computer | 21 |
+
+**The spec's Done means**
+
+| Check | Tested on this computer by | On the live site |
+|---|---|---|
+| 1. Open the live link, click "Load sample newsletters" | Task 11 | Owner check 1 |
+| 2. Week shows all three sources | Task 11 | Owner check 2 |
+| 3. Child tag in the child's color, and the original sentence | Task 13 | Owner check 3 |
+| 4. January 14 conflict flagged | Tasks 7, 14 | Owner check 4 |
+| 5. Checked to-do stays checked after reopening | Task 16 | Owner check 5 |
+| 6. Clear, paste one newsletter, items appear correctly | Tasks 17, 19 | Owner check 6 |
+| 7. Phone | Task 21 (narrow window only) | Owner check 7 |
+| 8. All nine traps from a real extraction | Tasks 4, 8, 19 | Owner check 8 |
+| 8.1 Conflict | Tasks 7, 8, 14, 19 | Owner check 8 |
+| 8.2 Duplicate | Tasks 5, 8, 11, 19 | Owner check 8 |
+| 8.3 Different days | Tasks 6, 8, 13, 19 | Owner check 8 |
+| 8.4 Relative dates | Tasks 4, 8, 12, 19 | Owner check 8 |
+| 8.5 Correction | Tasks 4, 8, 12, 19 | Owner check 8 |
+| 8.6 Not for these children | Tasks 6, 8, 15, 19 | Owner check 8 |
+| 8.7 Conditional | Tasks 4, 8, 15, 19 | Owner check 8 |
+| 8.8 No date | Tasks 4, 8, 15, 19 | Owner check 8 |
+| 8.9 Deadline apart from event | Tasks 4, 8, 16, 19 | Owner check 8 |
+| 9. The 60-second demo | None. It needs the owner's judgment | Owner check 9 |
+
+## Owner checks on the live site
+
+Only the owner can do these. They are not part of any task, and no Tester pass covers them. The team lead writes each result in `work/status.md`. A failed check becomes a new task.
+
+Before the checks, these are the owner's own steps. No agent does them and no agent asks for the values in chat:
+
+- Say yes to putting the app online.
+- Put `ANTHROPIC_API_KEY`, `PASTE_PASSCODE`, `EXTRACTION_MODEL`, and `MAX_PASTE_CHARS` into Vercel's private settings.
+- Set the monthly spend limit in the AI account.
+- Decide which model to keep, after Task 20.
+
+The checks, in the spec's own order:
+
+1. Open the live link on a computer and click "Load sample newsletters".
+2. The weekly view shows items from Maple Grove Elementary, Ridgeview Middle School, and the Cedar Valley district.
+3. Every item has a child tag in that child's color and shows the original sentence it came from.
+4. The conflict between Family Math Night and the Winter Band Concert on the evening of January 14 is flagged.
+5. Check off a to-do item, close the page, reopen it, and the item is still checked.
+6. Clear the app, paste one of the three sample newsletters by hand, pick its school, and its items appear correctly. (If the answer to Question 3 is Option A, add Lily and Ava again after clearing and before pasting.)
+7. Open the same link on a phone. Every step above works and is easy to read.
+8. Clear the app, paste all three sample newsletters by hand, and all nine traps come out right:
+   1. Conflict: Family Math Night and the Winter Band Concert are flagged on the evening of January 14.
+   2. Duplicate: the January 13 early release appears once.
+   3. Different days: on January 13, Lily is dismissed at 12:15 PM and Ava has a full day.
+   4. Relative dates: "This Friday" is January 8. "The following Friday" is January 22.
+   5. Correction: the Science Fair is on January 21 only, never January 20.
+   6. Not for these children: 8th grade High School Information Night and kindergarten registration are marked not applicable.
+   7. Conditional: the February 12 snow make-up day shows as "only if", not as a firm date.
+   8. No date: "Sneakers on PE days" is a reminder with no date.
+   9. Deadline apart from event: the field trip is January 22. The permission slip and $8 are due January 15.
+9. Demo: in under 60 seconds, show loading the samples, the color-coded week, the January 14 conflict, the original sentence for one item, and checking off a to-do.
+
+One more check with no number in the spec: a visitor without the passcode sees the note "Pasting is limited to the owner. Click Load sample newsletters to see how it works." and cannot paste.
+
+## Readback
+
+**What version 1 includes.** The five must-haves: paste and extract with the original sentence, a weekly view with previous and next arrows, a to-do list with checkboxes, a color tag per child, and conflict flags between schools. And the six supporting pieces: family setup, a Reminders section, the "Load sample newsletters" button that opens on the week of January 11, 2027, the "Clear the app" button, saving on the device, and the passcode on pasting with its note.
+
+**What it leaves out.** The same list on phone and computer, a review screen to fix or delete items, a "due soon" highlight, reading a photo of a paper newsletter, an "add to calendar" download, reading the email inbox, repeating events, sharing between two parents, other languages, messages sent by the app, and accounts with login. No task touches any of these.
+
+**The order of work.**
+
+1. Task 1 sets up the project. It needs the owner's yes to install.
+2. Tasks 2 to 4 prove the hardest part first: the AI reads the three sample newsletters and the results are checked against the traps. Task 4 costs money and needs the owner's yes.
+3. Tasks 5 to 8 build the plain code (duplicates, grade matching, conflicts) and check all nine traps for free, from saved results.
+4. Tasks 9 to 17 build the page the visitor sees, all from the saved samples, with no AI call.
+5. Tasks 18 and 19 add pasting, behind the passcode and the size limit. Task 19 has two live checks that need the owner's yes.
+6. Task 20 tests the cheaper model, so the owner can choose.
+7. Task 21 is the phone-size polish. Task 22 checks the app is safe to put online.
+8. The owner says yes, the team lead puts the app online, and the owner runs the checks on the live site.
+
+**What is waiting on the owner now.** A yes to this plan. Answers to Questions 1, 2, and 3 (Tasks 6, 7, 13, 14, 15, 17, and 19 wait for them). And, at each gate: a yes to install (Task 1), a yes to paid AI calls with the number of runs and the model names (Tasks 4, 19, 20), and the size limit number (Task 18).
