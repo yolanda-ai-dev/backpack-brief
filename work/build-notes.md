@@ -1173,3 +1173,308 @@ Written by the Builder on December 28, 2026.
 - **Left unfinished:** Nothing.
 
 - **Handoff:** READY FOR TESTING
+
+## Task 4, try 1
+
+- **Success was meant to look like:** One new command, `node --env-file=.env.local scripts/live-run.mjs`, sends the three sample newsletters to the AI, one call each, and saves what comes back as one new file in `samples/live-runs/`, named after the moment the run started so runs never overwrite each other. Files to change: a new `scripts/live-run.mjs`, a new file in `samples/live-runs/`, this entry, and the Status line of Task 4. The proof: one paid run (3 calls, the Builder's whole budget), then reading the saved file against each check in the task's Done means.
+
+- **BLOCKED: the paid run could not be started, so 0 paid calls were made.** When I ran the command, a safety check on this computer (a hook named `secrets-guard`) refused it before it started. Its exact words:
+
+  ```
+  PreToolUse:Bash hook error: Reading env/.env via a language eval routes secrets to stdout.  [secrets-guard hook]
+  ```
+
+  The command I tried was the approved one with its output also copied to a scratch file: `node --env-file=.env.local scripts/live-run.mjs 2>&1 | tee <scratch file>`. I did not try it again in another form, and I did not look for another way to load the settings, because getting round a safety check is outside my contract. The question for the owner is under "Open".
+
+- **Files created or changed:**
+  - `scripts/live-run.mjs` (new): the command. It reads the three newsletters from `data/`, calls `extractItems` from `lib/extract.ts` once for each, and writes one file for the run. It makes no retry, stops at the first error without calling again, refuses a fourth call, never saves the request (which carries the key), takes the key's text out of everything it prints or saves, and refuses to write over a file that already exists. Its name does not match the patterns `npm test` looks for, so `npm test` never starts it.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: not changed. A blocked task keeps the status it had ("todo").
+  - `lib/extract.ts`: not changed. No file in `samples/live-runs/` exists, because no run happened.
+
+- **How to try it:**
+  1. Open a terminal in the `backpack-brief` folder.
+  2. Free checks: `npm test`, then `npx tsc --noEmit`, then `npm run lint`.
+  3. The paid run (3 calls, only with the owner's yes): `node --env-file=.env.local scripts/live-run.mjs`
+  4. It prints one line for each item and ends with `Saved: samples/live-runs/run-<time>.json`. The time in the name is on the UTC clock, so in the evening it can show the next day's date.
+  5. If a call fails it prints `STOPPED. No further call was made.` and the number of calls made.
+
+- **Output of the checks:**
+
+  Paid run: **not run** (refused by the hook, as above). Paid calls made: **0**.
+
+  Every Done means of Task 4: **not run**. There is no saved live result to check.
+
+  Free dry check of the command, with a stand-in for the network and a made-up key, writing into a scratch folder outside the project. Node was started without the settings file, so the real key was not loaded:
+
+  ```
+  three good answers: ok=true callsMade=3 standInCalls=3 files=1 keyInOutput=false keyInFile=false
+
+  === Maple Grove Elementary (data/maple-grove-elementary.txt)
+  3 items
+    2027-01-14 | 18:00-19:30 | event | all | Family Math Night
+    2027-01-15 | --:-- | deadline | grades 3 | action | Permission slip and $8
+    no date | --:-- | reminder | all | Sneakers on PE days
+    saved: finished=true callsMade=3 newsletters=3 sources=Maple Grove Elementary:3; Ridgeview Middle School:3; Cedar Valley School District:3 file=run-2026-12-29T01-40-44-355Z.json
+  error on first call (401, body echoes key): ok=false callsMade=1 standInCalls=1 files=1 keyInOutput=false keyInFile=false
+
+  === Maple Grove Elementary (data/maple-grove-elementary.txt)
+  ERROR (ai-error): The AI service answered with an error (status 401, authentication_error).
+  What came back: status 401
+  {"type":"error","error":{"type":"authentication_error","message":"bad [key removed]"}}
+
+  STOPPED. No further call was made. Calls made in this run: 1
+  error on second call (529): ok=false callsMade=2 standInCalls=2 files=1 keyInOutput=false keyInFile=false
+  network failure on first call: ok=false callsMade=1 standInCalls=1 files=1 keyInOutput=false keyInFile=false
+
+  === Maple Grove Elementary (data/maple-grove-elementary.txt)
+  ERROR (network): The AI service could not be reached. Try again in a minute.
+  What came back: status none, TimeoutError
+
+  STOPPED. No further call was made. Calls made in this run: 1
+  reply that is not a list, second call: ok=false callsMade=2 standInCalls=2 files=1 keyInOutput=false keyInFile=false
+  no key set: ok=false callsMade=0 standInCalls=0 files=1 keyInOutput=false keyInFile=false
+  no model set: ok=false callsMade=0 standInCalls=0 files=1 keyInOutput=false keyInFile=false
+  first run at a fixed time: ok=true callsMade=3 standInCalls=3 files=1 keyInOutput=false keyInFile=false
+  second run at the same time, same folder: ok=false callsMade=0 standInCalls=0 files=1 keyInOutput=false keyInFile=false
+  real network calls: 0
+  dry exit: 0
+  ```
+
+  The three items shown are the made-up ones in `samples/example-ai-reply.json`, used as the stand-in's answer. They are not a live result. Node also printed its usual warning that `package.json` has no "type" line.
+
+  The rest of the project:
+
+  ```
+  tsc exit: 0
+  lint exit: 0
+  ℹ tests 249
+  ℹ pass 249
+  ℹ fail 0
+  build exit: 0
+  port 3000 before start, lsof exit: 1
+  http status: 200
+  <h1 class="text-2xl font-semibold">Backpack Brief</h1>
+  listening pids: 48387
+  after stop, lsof exit: 1 (1 means nothing is listening)
+  --- lines not OK above (none means same as before)
+  ```
+
+  The last line compares checksums of every file in `data/`, `tests/`, `samples/`, `lib/` and `app/`, plus `SPEC.md`, `TEAM.md`, `CLAUDE.md`, `package.json`, `work/status.md`, `work/test-report.md` and `work/tasks.md`, with checksums taken at the start of this job. None changed.
+
+- **Seen:**
+  - The owner's yes for Task 4, try 1 is written under "Approved by the owner" in `work/status.md`, with its limits.
+  - With a stand-in network: three good answers give 3 calls and one saved file; an error on the first call gives 1 call and stops; an error or a bad reply on the second gives 2 calls and stops; a missing key or model gives 0 calls; a second run with the same start time does not write over the first; a key echoed back by the service is replaced by `[key removed]` on screen and in the file.
+  - The real paid command was refused by the `secrets-guard` hook before it started. `samples/live-runs/` does not exist. Paid calls made: 0.
+  - 249 free tests pass. Type check, lint and build ended with exit code 0. The dev server answered 200 with the heading, was stopped, and port 3000 is free.
+  - `.env.local` was not opened, printed or copied. No package was installed. No commit was made.
+
+- **Assumed:**
+  - That the command works against the real AI service. Not checked: no real call was made.
+  - That the model's answer arrives inside the 60 seconds `lib/extract.ts` allows. Not checked. A timeout would count as an error and stop the run.
+  - That the hook refuses the plain approved command too, and not only the form with `| tee`. Not checked: I did not try a second form.
+
+- **Open:**
+  - **For the owner: how should the paid run be started?** The owner's yes names `node --env-file=.env.local`, and the `secrets-guard` hook on this computer refuses that command when an agent runs it. Two options: (a) the owner runs `node --env-file=.env.local scripts/live-run.mjs` once in their own terminal as the Builder's run, and the Builder then reads the saved file against the checks; or (b) the owner changes the hook so that this one command is allowed, and the Builder is sent again. Either way the Tester's 3 runs will meet the same hook.
+  - The Builder's budget is untouched: 0 of 3 calls used.
+  - The stop rule in the command treats a reply that cannot be read (wrong shape) the same as a service error: it stops and makes no further call. The raw reply is saved either way.
+  - The notes from earlier tasks (trap 2 wording and grades, the "arrive by" time) could not be looked at. There is no live result yet.
+
+- **Left unfinished:** The paid run, the saved file in `samples/live-runs/`, and every check in the task's Done means.
+
+- **Handoff:** BLOCKED: the `secrets-guard` hook refused `node --env-file=.env.local scripts/live-run.mjs`, so no paid call was made. Needs the owner to decide how the run is started.
+
+## Task 4, try 1, continued
+
+Written by the Builder on December 28, 2026. This is still try 1. The entry above is not changed.
+
+- **Who started the run:** the owner, in their own terminal, by the owner's choice (a) written in `work/status.md` under "Approved by the owner". The Builder made **no paid call** in this job and did not run `scripts/live-run.mjs` with the real settings. The Builder only read the saved file: `samples/live-runs/run-2026-12-29T01-46-07-194Z.json`. Paid calls used in try 1, as `work/status.md` says: 3 of 12.
+
+- **Success was meant to look like:** The file the owner's run saved is read against each of the twelve Done means of Task 4, and each gets a yes or a no with what the file really holds. Files to change: this entry, and the Status line of Task 4. No code changes, because any change to `lib/extract.ts` or to the instructions for the AI would make the saved run out of date. The proof is a free check script that reads the saved file and the three newsletters in `data/` and prints one line for each Done means.
+
+- **Files created or changed:**
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: Task 4's Status line only, set to "ready for testing".
+  - Not changed: `lib/extract.ts`, `scripts/live-run.mjs`, the saved run file, and everything in `data/`, `tests/`, `samples/`.
+  - Not in the project: two check scripts and their logs, in the session's scratch folder. They are not part of the handoff.
+
+- **How to try it:**
+  1. Open `samples/live-runs/run-2026-12-29T01-46-07-194Z.json` in a text editor. Near the top it says `"callsMade": 3` and `"finished": true`.
+  2. It has three parts under `"newsletters"`, one for each newsletter. Each part has `"items"` (the list the app made) and `"rawReply"` (what the AI service sent back, as it came).
+  3. Pick any `"originalSentence"`, copy it, and search for it in the newsletter in `data/` that the part names under `"file"`. It should be found exactly.
+  4. Search the file for `2027-01-20`. There is no match (`grep -c` printed 0). The words "January 20" do appear, inside the original sentence about the Science Fair moving, which is right: that is the newsletter's own sentence.
+  5. Free checks: `npm test`. No step here costs money. Do not run `scripts/live-run.mjs` unless you are the owner.
+
+- **Output of the checks:**
+
+  What the saved file holds, item by item (printed by a script that only reads the file):
+
+  ```
+  startedAt: 2026-12-29T01:46:07.194Z | modelAsked: claude-opus-5-6 | callsMade: 3 | finished: true | stoppedBecause: null
+
+  == Maple Grove Elementary | status: 200 | ok: true | items: 9      (reply: model claude-opus-5-6, stop_reason end_turn, content types: text)
+  maple-grove-elementary-01 | 2027-01-08 | --:-- | event | all | action=false | Spirit Day: students may wear pajamas
+  maple-grove-elementary-02 | 2027-01-12 | --:-- | event | all | action=false | Picture retakes
+  maple-grove-elementary-03 | 2027-01-12 | --:-- | deadline | all | action=true | Picture retake order forms due in the morning
+  maple-grove-elementary-04 | 2027-01-13 | 12:15 | event | all | action=false | Early release for teacher training
+  maple-grove-elementary-05 | 2027-01-14 | 18:00-19:30 | event | all | action=false | Family Math Night in the cafeteria
+  maple-grove-elementary-06 | 2027-01-22 | --:-- | event | grades 3 | action=false | 3rd grade field trip to the Science Discovery Museum
+  maple-grove-elementary-07 | 2027-01-15 | --:-- | deadline | grades 3 | action=true | Field trip permission slips and $8 due
+  maple-grove-elementary-08 | 2027-01-29 | --:-- | event | all | action=false | Lost and found items donated
+  maple-grove-elementary-09 | no date | --:-- | reminder | all | action=true | Wear sneakers on PE days
+
+  == Ridgeview Middle School | status: 200 | ok: true | items: 11    (reply: model claude-opus-5-6, stop_reason end_turn, content types: thinking,text)
+  ridgeview-middle-school-01 | 2027-01-11 to 2027-01-13 | 15:15-16:45 | event | all | action=false | Basketball tryouts
+  ridgeview-middle-school-02 | no date | --:-- | reminder | all | action=true | Sports physical on file before basketball tryouts
+  ridgeview-middle-school-03 | 2027-01-13 | --:-- | reminder | all | action=false | Regular full day
+  ridgeview-middle-school-04 | 2027-01-14 | 18:30 | event | all | action=false | Winter Band Concert in the gym
+  ridgeview-middle-school-05 | 2027-01-14 | --:-- | reminder | all | action=true | Band students arrive by 5:45 PM in black bottoms and a white shirt
+  ridgeview-middle-school-06 | 2027-01-15 | --:-- | event | all | action=false | Quarter ends
+  ridgeview-middle-school-07 | 2027-01-19 | --:-- | deadline | all | action=true | Science Fair project boards due
+  ridgeview-middle-school-08 | 2027-01-21 | 17:00-19:00 | event | all | action=false | Science Fair
+  ridgeview-middle-school-09 | 2027-01-22 | --:-- | event | all | action=false | Report cards go home
+  ridgeview-middle-school-10 | 2027-01-26 | 18:00 | event | grades 8 | action=false | High School Information Night
+  ridgeview-middle-school-11 | 2027-01-29 | --:-- | deadline | grades 7 | action=true | Updated immunization records due to the nurse
+
+  == Cedar Valley School District | status: 200 | ok: true | items: 8  (reply: model claude-opus-5-6, stop_reason end_turn, content types: text)
+  cedar-valley-school-district-01 | 2027-01-18 | --:-- | event | all | action=false | No school: Martin Luther King Jr. Day
+  cedar-valley-school-district-02 | 2027-01-13 | --:-- | event | grades K,1,2,3,4,5 | action=false | Early release for elementary schools (staff training)
+  cedar-valley-school-district-03 | 2027-01-13 | --:-- | event | grades 6,7,8,9,10,11,12 | action=false | Regular schedule for middle and high schools
+  cedar-valley-school-district-04 | 2027-01-12 | 19:00 | event | all | action=false | School Board meeting on proposed boundary changes
+  cedar-valley-school-district-05 | 2027-01-19 | --:-- | event | all | action=false | Bus Routes 12 and 27 pick up 10 minutes earlier
+  cedar-valley-school-district-06 | 2027-02-12 | --:-- | event | all | action=false | ONLY IF: a snow day is used in January | Snow make-up day: regular school day
+  cedar-valley-school-district-07 | 2027-01-22 | --:-- | deadline | all | action=true | Annual family survey closes
+  cedar-valley-school-district-08 | 2027-02-01 | --:-- | event | grades K | action=true | Kindergarten registration for next fall opens
+  ```
+
+  (The list above is laid out by hand from the script's output, one line for each item, so it is short enough to read. The values are the file's.)
+
+  The check against Task 4's Done means, as the script printed it, run once, no repair needed:
+
+  ```
+  file: samples/live-runs/run-2026-12-29T01-46-07-194Z.json
+  startedAt=2026-12-29T01:46:07.194Z modelAsked=claude-opus-5-6 callsMade=3 finished=true stoppedBecause=null
+  items: maple 9, ridgeview 11, district 8, total 28
+  yes  1. The run's raw result is saved as its own file in samples/live-runs/
+         files in folder: ["run-2026-12-29T01-46-07-194Z.json"]; newsletters: Maple Grove Elementary: status 200, ok true, raw reply kept true, model in reply claude-opus-5-6, stop end_turn | Ridgeview Middle School: status 200, ok true, raw reply kept true, model in reply claude-opus-5-6, stop end_turn | Cedar Valley School District: status 200, ok true, raw reply kept true, model in reply claude-opus-5-6, stop end_turn
+         extra: the items saved match the list inside each raw reply (count, title, date, sentence): true
+  yes  2. Trap 4: Spirit Day 2027-01-08, report cards 2027-01-22
+         maple-grove-elementary-01 "Spirit Day: students may wear pajamas" date=2027-01-08 end=null null-null kind=event action=false for="all" onlyIf=false | ridgeview-middle-school-09 "Report cards go home" date=2027-01-22 end=null null-null kind=event action=false for="all" onlyIf=false
+  yes  3. Trap 5: Science Fair 2027-01-21, nothing dated 2027-01-20
+         ridgeview-middle-school-08 "Science Fair" date=2027-01-21 end=null 17:00-19:00 kind=event action=false for="all" onlyIf=false ; items dated 2027-01-20: [] ; all items with "science fair": ridgeview-middle-school-07@2027-01-19, ridgeview-middle-school-08@2027-01-21
+  yes  4. Trap 7: February 12 snow make-up day is only-if, with its condition
+         cedar-valley-school-district-06 "Snow make-up day: regular school day" date=2027-02-12 end=null null-null kind=event action=false for="all" onlyIf=true condition="a snow day is used in January" ; all only-if items: ["cedar-valley-school-district-06"]
+  yes  5. Trap 8: "Sneakers on PE days" has no date and kind reminder
+         maple-grove-elementary-09 "Wear sneakers on PE days" date=null end=null null-null kind=reminder action=true for="all" onlyIf=false
+  yes  6. Trap 9: field trip 2027-01-22; permission slip and $8 a separate item 2027-01-15
+         maple-grove-elementary-06 "3rd grade field trip to the Science Discovery Museum" date=2027-01-22 end=null null-null kind=event action=false for=["3"] onlyIf=false | maple-grove-elementary-07 "Field trip permission slips and $8 due" date=2027-01-15 end=null null-null kind=deadline action=true for=["3"] onlyIf=false
+  yes  7. For trap 1: Family Math Night 2027-01-14 18:00; Winter Band Concert 2027-01-14 18:30
+         maple-grove-elementary-05 "Family Math Night in the cafeteria" date=2027-01-14 end=null 18:00-19:30 kind=event action=false for="all" onlyIf=false | ridgeview-middle-school-04 "Winter Band Concert in the gym" date=2027-01-14 end=null 18:30-null kind=event action=false for="all" onlyIf=false
+  yes  8. For trap 2: the January 13 early release comes back from both Maple Grove and the district
+         maple-grove-elementary-04 "Early release for teacher training" date=2027-01-13 end=null 12:15-null kind=event action=false for="all" onlyIf=false | cedar-valley-school-district-02 "Early release for elementary schools (staff training)" date=2027-01-13 end=null null-null kind=event action=false for=["K","1","2","3","4","5"] onlyIf=false
+  yes  9. For trap 3: Maple Grove early release has 12:15; Ridgeview has a January 13 regular full day item
+         maple-grove-elementary-04 "Early release for teacher training" date=2027-01-13 end=null 12:15-null kind=event action=false for="all" onlyIf=false | ridgeview-middle-school-03 "Regular full day" date=2027-01-13 end=null null-null kind=reminder action=false for="all" onlyIf=false
+  yes  10. For trap 6: High School Information Night for grade 8; kindergarten registration for kindergarten
+         ridgeview-middle-school-10 "High School Information Night" date=2027-01-26 end=null 18:00-null kind=event action=false for=["8"] onlyIf=false | cedar-valley-school-district-08 "Kindergarten registration for next fall opens" date=2027-02-01 end=null null-null kind=event action=true for=["K"] onlyIf=false
+  yes  11. Every original sentence is found word for word in the newsletter it came from
+         28 of 28 found, each in its own newsletter ; not found: []
+  yes  12. The saved file and the build notes hold no API key
+         run file, counts for [sk-ant, sk-+20 chars, x-api-key, api key words, authorization, bearer]: [0,0,0,0,0,0] ; a saved request (headers, system, messages) in the file: false ; long unbroken strings sit only in: ["run.newsletters[].rawReply.content[].signature"] ; build-notes lines with a key-like value: 0
+  ALL TWELVE: yes
+  check exit: 0
+  ```
+
+  About line 12: the file holds 19 long strings of letters and numbers. All of them sit in one field, `signature`, inside the Ridgeview reply's "thinking" part. That field is something the AI service sends with a thinking part. None starts with the letters a key starts with. The Builder cannot compare them with the real key, because no agent may open `.env.local`. The command also takes the key's own text out of everything before it saves (seen in the dry check of the entry above, not seen again here).
+
+  The rest of the project (no code changed in this job):
+
+  ```
+  npm test exit: 0
+  ℹ tests 249
+  ℹ pass 249
+  ℹ fail 0
+  port 3000 before start, lsof exit: 1
+  http status: 200
+  <h1 class="text-2xl font-semibold">Backpack Brief</h1>
+  listening pids: 49155
+  after stop, lsof exit: 1 (1 means nothing is listening)
+  pgrep next dev exit: 1 (1 means none left)
+  --- checksums
+  lines not OK above (none means same as before)
+  ```
+
+  The checksum line compares the four files in `data/`, the saved run file, `samples/expected-raw-items.json`, the six files in `lib/`, the files in `tests/`, `SPEC.md`, `TEAM.md`, `CLAUDE.md`, `work/status.md` and `work/test-report.md` with checksums taken at the start of this job. None changed. Type check, lint and build: not run in this job (no code changed).
+
+- **Notes for later tasks. These are not Task 4 checks, and nothing was changed because of them.** The existing plain code of Tasks 5, 6 and 7 was run on the 28 items of this run, with the sample family and the district name typed into the check script:
+
+  ```
+  items in: 28, after duplicates: 28
+  ids no longer in the list: []
+  isSameThing(maple-grove-elementary-04 "Early release for teacher training", cedar-valley-school-district-02 "Early release for elementary schools (staff training)") = false
+  --- January 13 items after the three steps
+    maple-grove-elementary-04 | 12:15 | event | ["Lily"] | Early release for teacher training
+    ridgeview-middle-school-01 | 15:15 | event | ["Ava"] | Basketball tryouts
+    ridgeview-middle-school-03 | --:-- | reminder | ["Ava"] | Regular full day
+    cedar-valley-school-district-02 | --:-- | event | ["Lily"] | Early release for elementary schools (staff training)
+    cedar-valley-school-district-03 | --:-- | event | ["Ava"] | Regular schedule for middle and high schools
+  --- items with a conflict
+    maple-grove-elementary-05 2027-01-14 -> ["ridgeview-middle-school-04"] | Family Math Night in the cafeteria
+    ridgeview-middle-school-04 2027-01-14 -> ["maple-grove-elementary-05"] | Winter Band Concert in the gym
+  --- not applicable
+    ridgeview-middle-school-10 | action=false | High School Information Night
+    cedar-valley-school-district-08 | action=true | Kindergarten registration for next fall opens
+  --- no date
+    maple-grove-elementary-09 | reminder | action=true | ["Lily"] | Wear sneakers on PE days
+    ridgeview-middle-school-02 | reminder | action=true | ["Ava"] | Sports physical on file before basketball tryouts
+  --- the arrive-by item
+    ridgeview-middle-school-05 | date=2027-01-14 | start=null | reminder | action=true | conflictsWith=[] | Band students arrive by 5:45 PM in black bottoms and a white shirt
+  --- action needed, and applicable
+    maple-grove-elementary-03 | 2027-01-12 | deadline | ["Lily"] | Picture retake order forms due in the morning
+    maple-grove-elementary-07 | 2027-01-15 | deadline | ["Lily"] | Field trip permission slips and $8 due
+    maple-grove-elementary-09 | no date | reminder | ["Lily"] | Wear sneakers on PE days
+    ridgeview-middle-school-02 | no date | reminder | ["Ava"] | Sports physical on file before basketball tryouts
+    ridgeview-middle-school-05 | 2027-01-14 | reminder | ["Ava"] | Band students arrive by 5:45 PM in black bottoms and a white shirt
+    ridgeview-middle-school-07 | 2027-01-19 | deadline | ["Ava"] | Science Fair project boards due
+    ridgeview-middle-school-11 | 2027-01-29 | deadline | ["Ava"] | Updated immunization records due to the nurse
+    cedar-valley-school-district-07 | 2027-01-22 | deadline | ["Lily","Ava"] | Annual family survey closes
+  --- hand-written file: 27 items; live run: 28 items
+  exit: 0
+  ```
+
+  What this means, in plain words:
+  1. **Trap 2 (duplicate) would fail in Task 8 with this run, as the code stands.** The two January 13 early release items do not merge, so Lily would see the early release twice. The cause is seen in `lib/duplicates.ts` and in the two titles: the rule needs every word of the shorter title to be in the longer one. The school's title is "Early release for teacher training". The district's is "Early release for elementary schools (staff training)". The word "teacher" is not in the district's title, so the rule says they are two things. Everything else the rule needs is there: same date, same kind (event), the times do not disagree, the district's item is for a list of grades (K to 5), and one source is the district. This is the risk the Task 5 and Task 7 test reports named. Task 4's own check (the early release comes back from both newsletters) is yes. Two ways to settle it later, for the owner: (a) change the title rule in `lib/duplicates.ts`, which is free and keeps this run usable; or (b) change the instructions to the AI so titles are shorter, which needs new paid runs. Not decided, and not built here.
+  2. **The "arrive by" item came back as the owner's rule asks:** no start time, the time 5:45 PM kept in the title, dated 2027-01-14, kind reminder, action needed yes. It is not part of any conflict. The only conflict is Family Math Night with the Winter Band Concert, each naming the other.
+  3. **The district sentence "Middle and high schools follow a regular schedule." came back as its own item,** dated 2027-01-13, for grades 6 to 12. The hand-written file has no such item. Ava would see two January 13 items that say nearly the same: the school's "Regular full day" (kind reminder) and the district's "Regular schedule for middle and high schools" (kind event). They do not merge: the kinds differ and the titles differ. Trap 3 still holds (Lily 12:15, Ava a full day), but Ava's day is said twice.
+  4. **"Regular full day" has kind reminder, with a date.** The hand-written file has it as an event. Task 15's Reminders section is for items with no date, so the page must go by the date, not by the kind.
+  5. **"Wear sneakers on PE days" has action needed set to yes.** The hand-written file says no. Trap 8 is still right (no date, reminder). But the to-do list of Task 16 would show it, and the sports physical, as to-dos with no due date.
+  6. **Kindergarten registration has action needed set to yes** and is not applicable. Task 16 says no not-applicable item is in the to-do list, so the to-do list must leave it out by the not-applicable mark.
+  7. **The only-if condition is reworded:** "a snow day is used in January". The newsletter says "this month". Task 15's check quotes "a snow day is used this month". The meaning is the same; the words are not.
+  8. **Titles are longer than the hand-written ones** ("Family Math Night in the cafeteria", "Spirit Day: students may wear pajamas", "Field trip permission slips and $8 due"). Task 16 looks for "Permission slip and $8"; the live title says "permission slips". For the Tester and for Tasks 11 to 16 to know.
+  9. **The Ridgeview reply holds a "thinking" part before its text part.** `lib/extract.ts` read it without trouble. The saved raw reply keeps that thinking text. It holds no key.
+  10. **Who it is for:** band students and basketball tryouts came back as "all" (the same choice as the hand-written file). The picture retake order forms came back as a deadline of their own on 2027-01-12.
+
+- **Seen:**
+  - The saved file exists, alone in `samples/live-runs/`, and says 3 calls, finished, no stop reason, model asked `claude-opus-5-6`, and the same model name inside each of the three replies. Each reply has status 200.
+  - All twelve Done-means lines printed yes for this one run, with exit code 0, on the first run of the check.
+  - The items saved match the list inside each raw reply (count, title, date, sentence).
+  - All 28 original sentences are found exactly in the newsletter each came from.
+  - No item is dated 2027-01-20. The only only-if item is the February 12 one.
+  - The file holds no saved request and no text that looks like a key. The long strings are all in the `signature` field.
+  - `npm test`: 249 pass, 0 fail. The dev server answered 200 with the heading, was stopped by its process id, and port 3000 is free.
+  - Nothing in `data/`, `tests/`, `samples/`, `lib/`, `SPEC.md`, `TEAM.md`, `CLAUDE.md` changed in this job. No paid call, no network call, no install, no commit. `.env.local` was not opened.
+  - The notes for later tasks above are from running the existing plain code on this run.
+
+- **Assumed:**
+  - That the file is what the owner's run saved, untouched. The Builder did not see the run. The file's item counts (9, 11, 8) and its name match what the team lead passed on from the owner's terminal.
+  - That the `signature` strings are not a key. They do not look like one, and they sit where the AI service puts a signature. They were not compared with the real key.
+  - That the other runs will look like this one. One run is not proof: the Tester's three runs are the ones that count, and a check must be yes in every one.
+
+- **Open:**
+  - **For the owner, before Task 8:** trap 2 does not merge with this run's titles (note 1). Choose (a) a free change to the title rule in `lib/duplicates.ts`, or (b) a change to the AI's instructions with new paid runs. This does not stop Task 4.
+  - **For the owner, smaller:** whether Ava should see both "regular day" items on January 13 (note 3); whether "Wear sneakers on PE days" should be a to-do (note 5).
+  - The Tester's three runs are still to be made by the owner (9 calls; 3 of 12 used so far). Titles and small choices may differ from run to run.
+  - Type check, lint and build were not run in this job.
+
+- **Left unfinished:** Nothing in Task 4 for the Builder.
+
+- **Handoff:** READY FOR TESTING

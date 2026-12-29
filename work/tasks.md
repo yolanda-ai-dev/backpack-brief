@@ -160,7 +160,7 @@ These are gaps the spec does not fill. None is big enough to be one of the three
 - **Trap affected:** 4 Relative dates, 5 Correction, 7 Conditional, 8 No date, 9 Deadline apart from event. It also checks that the AI returns what traps 1, 2, 3, and 6 need. Those four are finished by plain code in Tasks 5 to 8.
 - **Depends on:** Task 3.
 - **Needs the owner's yes first:** Yes. Paid AI calls: the owner approves the number of runs (not known) and names the stronger model (not known). The owner also puts the key in `.env.local` and sets the monthly spend limit in the AI account. Without a written yes, the Builder and the Tester write `BLOCKED` and do not run this.
-- **Status:** todo
+- **Status:** done
 
 ### Task 5: Remove duplicates
 

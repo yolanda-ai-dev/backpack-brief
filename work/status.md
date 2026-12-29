@@ -4,7 +4,7 @@ The team lead updates this file after every step.
 
 ## Current task
 
-Task 4: First live extraction run on the three samples. Not started. Waiting for the owner: it needs a yes to paid AI calls, the number of runs, and the name of the stronger model. (Tasks 1, 2, 3, 5, 6 and 7 are done.)
+Task 8: Join the plain-code steps and save the sample results. Not started. Waiting for the owner to say when. (Tasks 1 to 7 are done.) Task 8 carries four extra checks from the owner: it always passes the district list; a district item is never part of a conflict; the title rule in the duplicates code is changed so the two early-release items merge in all four saved runs; the sample results use a saved run where "Regular full day" is an event.
 
 ## Tries used (out of 3)
 
@@ -14,7 +14,7 @@ Goes up by one each time the task is handed to the Builder. Goes back to 0 when 
 
 ## Last verdict
 
-pass (Task 7, try 2)
+pass (Task 4, try 1)
 
 ## Next owner
 
@@ -24,7 +24,23 @@ The next owner is the one who works next: builder, tester, team lead, or owner. 
 
 ## Waiting for my approval
 
-Nothing is waiting right now. Task 7's commit and its questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner". The run of the loop for Tasks 5, 6 and 7 has ended. Task 4 is next and does not start until the owner says so.
+Nothing is waiting right now. Task 4's commit and its three questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner". The run for Task 4 has ended. Task 8 is next and does not start until the owner says so.
+
+Earlier, kept for the record. Task 4 passed the Tester (try 1) and the loop stopped at the gate "Committing a passed task", waiting for:
+
+- A yes to commit Task 4. Files: `scripts/live-run.mjs`, the four files in `samples/live-runs/`, `tests/live-runs.test.mjs`, `tests/live-run-command.test.mjs`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md`.
+- Answers to three questions the task raised:
+  1. Trap 2 before Task 8. In all four live runs the two January 13 early-release items do not merge, because the titles differ ("Early release for teacher training" and "Early release for elementary schools (staff training)"). Choices: (a) change the title rule in `lib/duplicates.ts`, which is free and keeps the saved runs usable; (b) change the AI's instructions, which needs new paid runs and a new yes.
+  2. Should Ava see both "regular day" items on January 13 (one from Ridgeview, one from the district)? They do not merge.
+  3. Should "Wear sneakers on PE days" and the sports physical be to-dos? The AI marks both "action needed" in every run, and neither has a due date.
+
+Earlier, kept for the record. Answered by the owner on December 28, 2026: choice (a), the owner makes the paid calls; Tries used stays at 1; an unreadable reply stops the command. Now waiting for the owner's first run of the command and what it printed.** The earlier note, kept for the record: Task 4 was BLOCKED on try 1 and the loop stopped. The Builder wrote the command (`scripts/live-run.mjs`) and checked it with a stand-in network, but a safety hook on this computer (`secrets-guard`) refused the paid run before it started: "Reading env/.env via a language eval routes secrets to stdout." No paid call was made (0 of 12). No agent tried to get round the hook. Waiting for:
+
+- How the paid run should be started. Choices: (a) the owner runs `node --env-file=.env.local scripts/live-run.mjs` in their own terminal, once for the Builder's run and three times for the Tester's runs, and the agents read the saved files; (b) the owner changes the hook to allow this one command, and the agents run it. No agent changes the hook.
+- Whether this blocked handover counts as try 1 (Tries used says 1 out of 3).
+- A small choice to confirm: the command stops on an unreadable reply the same way as on a service error, making no further call.
+
+Before this: Task 7's commit and its questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner". The run of the loop for Tasks 5, 6 and 7 has ended. Task 4 is next and does not start until the owner says so.
 
 Task 6's commit and its five questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
 
@@ -36,7 +52,6 @@ The three points raised by Task 1, try 1 were answered by the owner on December 
 
 Coming later, each at its own task:
 
-- Task 4: a yes to paid AI calls, the number of runs, and the name of the stronger model.
 - Task 8: where the district's source name is kept (the family list holds children only). Task 8 also carries two extra checks from the owner: it always passes the district list, and a district item is never part of a conflict.
 - Task 18: the size limit for pasted text, in characters. Also ask again whether to install the `server-only` package.
 - Task 19: a yes to paid AI calls for its two live checks, and the number of runs.
@@ -88,6 +103,30 @@ The team lead writes one line for each yes: the date, what was approved, and its
 - **December 28, 2026. An item over several days counts on each of its days for conflicts.**
 - **December 28, 2026. The three-item case (a district item for grades, a district item for all, a school's item) is inside the owner's merge rule.**
 - **December 28, 2026. The run ends after Task 7. Do not start Task 4.** Task 4 still waits for the owner's yes to paid AI calls, the number of runs, and the name of the stronger model.
+- **December 28, 2026. Task 4: yes to paid AI calls, try 1 only.** The limits:
+  - Model: `claude-opus-5-6`. It is read from `EXTRACTION_MODEL` in `.env.local`. The owner typed the key and the model name into `.env.local`, and set the monthly spend limit in the Console.
+  - One run is the three sample newsletters, one call each: 3 calls.
+  - Builder: 1 run (3 calls), to prove the command works.
+  - Tester: 3 runs (9 calls). These are the runs that count. A trap passes only if it is right in all 3.
+  - Hard cap: 12 calls for try 1. The command makes no automatic retries. If a call returns an error, stop and tell the owner.
+  - This yes covers try 1 only. A revise needs a new yes from the owner before any more paid calls.
+  - No install. The command loads the settings with Node's built-in flag: `node --env-file=.env.local`.
+  - No agent opens, prints, or copies `.env.local`, and the command never prints the key.
+  - Not in this yes: Tasks 19 and 20, any other model, putting anything online.
+- **December 28, 2026. Run the loop for Task 4 only, and stop at the commit gate.**
+- **December 28, 2026. Task 4, change to how the paid run is started: choice (a), the owner makes the paid calls.** The owner runs `node --env-file=.env.local scripts/live-run.mjs` in their own terminal. The `secrets-guard` hook stays as it is. The Builder and the Tester read the saved files in `samples/live-runs/`. Limits:
+  - The owner runs it once first and tells the team lead what it printed. If it is clean, the owner runs it three more times for the Tester's runs.
+  - Same cap: 12 calls for try 1. The other limits of the Task 4 yes still hold.
+  - The Tester's report must say plainly that it checked files from runs the owner started, and which file is which run.
+  - No agent runs the command with the real settings, and no agent changes the hook.
+- **December 28, 2026. Tries used stays at 1 for Task 4.** This is still try 1: the Builder's work stands, only the paid run was missing.
+- **December 28, 2026. An unreadable reply stops the command with no further call, the same as a service error.**
+- **December 28, 2026. Commit Task 4 with the message "Task 4: first live extraction run on the three samples", and upload at the end of this run.** Limit: `scripts/live-run.mjs`, the four files in `samples/live-runs/`, `tests/live-runs.test.mjs`, `tests/live-run-command.test.mjs`, and the four `work/` files only. The owner knows the run files will be public one day.
+- **December 28, 2026. Answer on trap 2 before Task 8: choice (a).** Change the title rule in the duplicates code, the smallest change that merges the two early-release items in all four saved runs. It is an extra check in Task 8, for the Builder and the Tester. Family Math Night and the Winter Band Concert must stay apart, and so must the field trip and the permission slip. The owner's earlier merge rulings still hold. Limit: in Task 8 the Builder may change `lib/duplicates.ts` for this rule only. No new paid calls.
+- **December 28, 2026. Two "regular day" items for Ava on January 13 are fine for version 1.** No try is spent on merging them.
+- **December 28, 2026. An action item with no date stays in the Reminders section only and is not in the to-do list.** Extra check for Task 16.
+- **December 28, 2026. Note for Task 8: `samples/sample-results.json` uses a saved run where "Regular full day" is an event, and the build notes name which one.**
+- **December 28, 2026. The run ends after Task 4. Do not start Task 8 yet.**
 
 ## Owner checks on the live site
 
@@ -153,3 +192,11 @@ The loop's diary. The team lead adds one short line after every step: who worked
 - Task 7: builder fixed it (try 2), ready for testing, no BLOCKED. One helper in `lib/duplicates.ts` changed. One new question for the owner noted in the build notes. Handed to the tester
 - Task 7: tester said pass (try 2), 249 tests pass, the try 1 finding is fixed. The tester added one new test file and changed no existing test in this try. Loop stopped at the commit gate, waiting for the owner. Notes for Task 4: trap 2 needs the AI to mark the district's early release as for a list of grades; if the AI gives the band "arrive by" item a start time, it is flagged against Family Math Night
 - Task 7: owner said yes and answered the questions, team lead committed and uploaded all commits to GitHub. The district-never-in-a-conflict rule becomes an extra check for Task 8. The run for Tasks 5, 6 and 7 ended here; Task 4 not started, by the owner's order
+- Task 4: owner said yes to paid AI calls for try 1 (model `claude-opus-5-6`, builder 1 run, tester 3 runs, hard cap 12 calls, no retries). Gate checked, handed to the builder, try 1
+- Task 4: builder wrote the command and stopped with BLOCKED (try 1). A safety hook on this computer refused the paid run before it started. 0 paid calls made. Loop stopped, waiting for the owner
+- Task 4: owner chose (a): the owner makes the paid calls in their own terminal, the agents read the saved files. Tries used stays at 1. Waiting for the owner's first run
+- Task 4: owner made the first paid run in their own terminal: clean, 3 calls, no error, saved as `samples/live-runs/run-2026-12-29T01-46-07-194Z.json`. Paid calls used: 3 of 12. Handed back to the builder to read the saved file (still try 1)
+- Task 4: builder read the owner's saved run (try 1, continued): all twelve checks yes for that one run, ready for testing, no BLOCKED. Note for Task 8: with this run the two early-release items do not merge (titles differ by the word "teacher"), so trap 2 would fail there. Waiting for the owner to make the three runs for the tester
+- Task 4: owner made the three runs for the tester in their own terminal: all clean, 3 calls each, saved as `run-2026-12-29T01-52-33-464Z.json`, `run-2026-12-29T01-53-14-297Z.json`, `run-2026-12-29T01-53-49-781Z.json`. Paid calls used: 12 of 12, the cap. Handed to the tester, who makes no paid call and reads the saved files
+- Task 4: tester said pass (try 1). All twelve Done means hold in each of the three counted runs, which the owner started; 422 tests pass. The tester corrected two mistakes in its own new key searches and reported it. Loop stopped at the commit gate, waiting for the owner. Notes for later tasks: trap 2 would fail in Task 8 as the duplicates code stands; ids move between runs; kinds of two items differ between runs; live titles and the only-if condition are worded differently from what Tasks 15 and 16 quote
+- Task 4: owner said yes and answered the three questions, team lead committed and uploaded. Three more extra checks written down: the title rule (Task 8), which saved run to use (Task 8), action items with no date (Task 16). The run for Task 4 ended here; Task 8 not started, by the owner's order

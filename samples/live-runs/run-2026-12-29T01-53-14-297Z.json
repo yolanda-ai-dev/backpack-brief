@@ -1,0 +1,591 @@
+{
+  "startedAt": "2026-12-29T01:53:14.297Z",
+  "modelAsked": "claude-opus-5-6",
+  "callsMade": 3,
+  "finished": true,
+  "stoppedBecause": null,
+  "newsletters": [
+    {
+      "file": "data/maple-grove-elementary.txt",
+      "source": "Maple Grove Elementary",
+      "called": true,
+      "status": 200,
+      "failure": null,
+      "ok": true,
+      "error": null,
+      "items": [
+        {
+          "id": "maple-grove-elementary-01",
+          "title": "Spirit Day: students may wear pajamas",
+          "date": "2027-01-08",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Maple Grove Elementary",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Spirit Day is this Friday."
+        },
+        {
+          "id": "maple-grove-elementary-02",
+          "title": "Picture retakes",
+          "date": "2027-01-12",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Maple Grove Elementary",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Picture retakes are Tuesday, January 12."
+        },
+        {
+          "id": "maple-grove-elementary-03",
+          "title": "Picture retake order forms due in the morning",
+          "date": "2027-01-12",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "deadline",
+          "actionNeeded": true,
+          "source": "Maple Grove Elementary",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Order forms are due that morning."
+        },
+        {
+          "id": "maple-grove-elementary-04",
+          "title": "Early release for teacher training",
+          "date": "2027-01-13",
+          "endDate": null,
+          "startTime": "12:15",
+          "endTime": null,
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Maple Grove Elementary",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Early release: Students will be dismissed at 12:15 PM on Wednesday, January 13 for teacher training."
+        },
+        {
+          "id": "maple-grove-elementary-05",
+          "title": "Family Math Night in the cafeteria",
+          "date": "2027-01-14",
+          "endDate": null,
+          "startTime": "18:00",
+          "endTime": "19:30",
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Maple Grove Elementary",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Family Math Night is Thursday, January 14 from 6:00 to 7:30 PM in the cafeteria."
+        },
+        {
+          "id": "maple-grove-elementary-06",
+          "title": "3rd grade field trip to the Science Discovery Museum",
+          "date": "2027-01-22",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Maple Grove Elementary",
+          "forWhom": [
+            "3"
+          ],
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "3rd grade field trip: Our 3rd graders visit the Science Discovery Museum on Friday, January 22."
+        },
+        {
+          "id": "maple-grove-elementary-07",
+          "title": "3rd grade field trip permission slips and $8 due",
+          "date": "2027-01-15",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "deadline",
+          "actionNeeded": true,
+          "source": "Maple Grove Elementary",
+          "forWhom": [
+            "3"
+          ],
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Permission slips and $8 are due Friday, January 15."
+        },
+        {
+          "id": "maple-grove-elementary-08",
+          "title": "Lost and found items donated",
+          "date": "2027-01-29",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Maple Grove Elementary",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Lost and found items will be donated on January 29."
+        },
+        {
+          "id": "maple-grove-elementary-09",
+          "title": "Wear sneakers on PE days",
+          "date": null,
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "reminder",
+          "actionNeeded": true,
+          "source": "Maple Grove Elementary",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Please remember sneakers on PE days."
+        }
+      ],
+      "rawReply": {
+        "model": "claude-opus-5-6",
+        "id": "msg_011CiVBWUogw3cbhgUspGRnu",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "[\n{\"title\":\"Spirit Day: students may wear pajamas\",\"date\":\"2027-01-08\",\"endDate\":null,\"startTime\":null,\"endTime\":null,\"kind\":\"event\",\"actionNeeded\":false,\"forWhom\":\"all\",\"onlyIf\":false,\"onlyIfCondition\":null,\"originalSentence\":\"Spirit Day is this Friday.\"},\n{\"title\":\"Picture retakes\",\"date\":\"2027-01-12\",\"endDate\":null,\"startTime\":null,\"endTime\":null,\"kind\":\"event\",\"actionNeeded\":false,\"forWhom\":\"all\",\"onlyIf\":false,\"onlyIfCondition\":null,\"originalSentence\":\"Picture retakes are Tuesday, January 12.\"},\n{\"title\":\"Picture retake order forms due in the morning\",\"date\":\"2027-01-12\",\"endDate\":null,\"startTime\":null,\"endTime\":null,\"kind\":\"deadline\",\"actionNeeded\":true,\"forWhom\":\"all\",\"onlyIf\":false,\"onlyIfCondition\":null,\"originalSentence\":\"Order forms are due that morning.\"},\n{\"title\":\"Early release for teacher training\",\"date\":\"2027-01-13\",\"endDate\":null,\"startTime\":\"12:15\",\"endTime\":null,\"kind\":\"event\",\"actionNeeded\":false,\"forWhom\":\"all\",\"onlyIf\":false,\"onlyIfCondition\":null,\"originalSentence\":\"Early release: Students will be dismissed at 12:15 PM on Wednesday, January 13 for teacher training.\"},\n{\"title\":\"Family Math Night in the cafeteria\",\"date\":\"2027-01-14\",\"endDate\":null,\"startTime\":\"18:00\",\"endTime\":\"19:30\",\"kind\":\"event\",\"actionNeeded\":false,\"forWhom\":\"all\",\"onlyIf\":false,\"onlyIfCondition\":null,\"originalSentence\":\"Family Math Night is Thursday, January 14 from 6:00 to 7:30 PM in the cafeteria.\"},\n{\"title\":\"3rd grade field trip to the Science Discovery Museum\",\"date\":\"2027-01-22\",\"endDate\":null,\"startTime\":null,\"endTime\":null,\"kind\":\"event\",\"actionNeeded\":false,\"forWhom\":[\"3\"],\"onlyIf\":false,\"onlyIfCondition\":null,\"originalSentence\":\"3rd grade field trip: Our 3rd graders visit the Science Discovery Museum on Friday, January 22.\"},\n{\"title\":\"3rd grade field trip permission slips and $8 due\",\"date\":\"2027-01-15\",\"endDate\":null,\"startTime\":null,\"endTime\":null,\"kind\":\"deadline\",\"actionNeeded\":true,\"forWhom\":[\"3\"],\"onlyIf\":false,\"onlyIfCondition\":null,\"originalSentence\":\"Permission slips and $8 are due Friday, January 15.\"},\n{\"title\":\"Lost and found items donated\",\"date\":\"2027-01-29\",\"endDate\":null,\"startTime\":null,\"endTime\":null,\"kind\":\"event\",\"actionNeeded\":false,\"forWhom\":\"all\",\"onlyIf\":false,\"onlyIfCondition\":null,\"originalSentence\":\"Lost and found items will be donated on January 29.\"},\n{\"title\":\"Wear sneakers on PE days\",\"date\":null,\"endDate\":null,\"startTime\":null,\"endTime\":null,\"kind\":\"reminder\",\"actionNeeded\":true,\"forWhom\":\"all\",\"onlyIf\":false,\"onlyIfCondition\":null,\"originalSentence\":\"Please remember sneakers on PE days.\"}\n]"
+          }
+        ],
+        "container": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 1676,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 1144,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "diagnostics": null
+      }
+    },
+    {
+      "file": "data/ridgeview-middle-school.txt",
+      "source": "Ridgeview Middle School",
+      "called": true,
+      "status": 200,
+      "failure": null,
+      "ok": true,
+      "error": null,
+      "items": [
+        {
+          "id": "ridgeview-middle-school-01",
+          "title": "Basketball tryouts",
+          "date": "2027-01-11",
+          "endDate": "2027-01-13",
+          "startTime": "15:15",
+          "endTime": "16:45",
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Ridgeview Middle School",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Basketball tryouts run January 11 to 13, 3:15 to 4:45 PM."
+        },
+        {
+          "id": "ridgeview-middle-school-02",
+          "title": "Current sports physical on file before basketball tryouts",
+          "date": null,
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "reminder",
+          "actionNeeded": true,
+          "source": "Ridgeview Middle School",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "A current sports physical must be on file before a student can try out."
+        },
+        {
+          "id": "ridgeview-middle-school-03",
+          "title": "Regular full day",
+          "date": "2027-01-13",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Ridgeview Middle School",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Please note that Wednesday, January 13 is a regular full day at Ridgeview."
+        },
+        {
+          "id": "ridgeview-middle-school-04",
+          "title": "Winter Band Concert in the gym",
+          "date": "2027-01-14",
+          "endDate": null,
+          "startTime": "18:30",
+          "endTime": null,
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Ridgeview Middle School",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Winter Band Concert: Thursday, January 14 at 6:30 PM in the gym."
+        },
+        {
+          "id": "ridgeview-middle-school-05",
+          "title": "Band students arrive by 5:45 PM in black bottoms and a white shirt",
+          "date": "2027-01-14",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "reminder",
+          "actionNeeded": true,
+          "source": "Ridgeview Middle School",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Band students arrive by 5:45 PM in black bottoms and a white shirt."
+        },
+        {
+          "id": "ridgeview-middle-school-06",
+          "title": "Quarter ends",
+          "date": "2027-01-15",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Ridgeview Middle School",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "The quarter ends Friday, January 15."
+        },
+        {
+          "id": "ridgeview-middle-school-07",
+          "title": "Science Fair project boards due",
+          "date": "2027-01-19",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "deadline",
+          "actionNeeded": true,
+          "source": "Ridgeview Middle School",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Project boards are due Tuesday, January 19."
+        },
+        {
+          "id": "ridgeview-middle-school-08",
+          "title": "Science Fair",
+          "date": "2027-01-21",
+          "endDate": null,
+          "startTime": "17:00",
+          "endTime": "19:00",
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Ridgeview Middle School",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Correction: The Science Fair has moved from January 20 to Thursday, January 21, 5:00 to 7:00 PM."
+        },
+        {
+          "id": "ridgeview-middle-school-09",
+          "title": "Report cards go home",
+          "date": "2027-01-22",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Ridgeview Middle School",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Report cards go home the following Friday."
+        },
+        {
+          "id": "ridgeview-middle-school-10",
+          "title": "High School Information Night",
+          "date": "2027-01-26",
+          "endDate": null,
+          "startTime": "18:00",
+          "endTime": null,
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Ridgeview Middle School",
+          "forWhom": [
+            "8"
+          ],
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "8th grade: High School Information Night is Tuesday, January 26 at 6:00 PM."
+        },
+        {
+          "id": "ridgeview-middle-school-11",
+          "title": "Updated immunization records due to the nurse",
+          "date": "2027-01-29",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "deadline",
+          "actionNeeded": true,
+          "source": "Ridgeview Middle School",
+          "forWhom": [
+            "7"
+          ],
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "7th grade: Updated immunization records are due to the nurse by Friday, January 29."
+        }
+      ],
+      "rawReply": {
+        "model": "claude-opus-5-6",
+        "id": "msg_011CiVBX3cQGPZM4StXsLM9r",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "thinking",
+            "thinking": "",
+            "signature": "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"
+          },
+          {
+            "type": "text",
+            "text": "[\n  {\n    \"title\": \"Basketball tryouts\",\n    \"date\": \"2027-01-11\",\n    \"endDate\": \"2027-01-13\",\n    \"startTime\": \"15:15\",\n    \"endTime\": \"16:45\",\n    \"kind\": \"event\",\n    \"actionNeeded\": false,\n    \"forWhom\": \"all\",\n    \"onlyIf\": false,\n    \"onlyIfCondition\": null,\n    \"originalSentence\": \"Basketball tryouts run January 11 to 13, 3:15 to 4:45 PM.\"\n  },\n  {\n    \"title\": \"Current sports physical on file before basketball tryouts\",\n    \"date\": null,\n    \"endDate\": null,\n    \"startTime\": null,\n    \"endTime\": null,\n    \"kind\": \"reminder\",\n    \"actionNeeded\": true,\n    \"forWhom\": \"all\",\n    \"onlyIf\": false,\n    \"onlyIfCondition\": null,\n    \"originalSentence\": \"A current sports physical must be on file before a student can try out.\"\n  },\n  {\n    \"title\": \"Regular full day\",\n    \"date\": \"2027-01-13\",\n    \"endDate\": null,\n    \"startTime\": null,\n    \"endTime\": null,\n    \"kind\": \"event\",\n    \"actionNeeded\": false,\n    \"forWhom\": \"all\",\n    \"onlyIf\": false,\n    \"onlyIfCondition\": null,\n    \"originalSentence\": \"Please note that Wednesday, January 13 is a regular full day at Ridgeview.\"\n  },\n  {\n    \"title\": \"Winter Band Concert in the gym\",\n    \"date\": \"2027-01-14\",\n    \"endDate\": null,\n    \"startTime\": \"18:30\",\n    \"endTime\": null,\n    \"kind\": \"event\",\n    \"actionNeeded\": false,\n    \"forWhom\": \"all\",\n    \"onlyIf\": false,\n    \"onlyIfCondition\": null,\n    \"originalSentence\": \"Winter Band Concert: Thursday, January 14 at 6:30 PM in the gym.\"\n  },\n  {\n    \"title\": \"Band students arrive by 5:45 PM in black bottoms and a white shirt\",\n    \"date\": \"2027-01-14\",\n    \"endDate\": null,\n    \"startTime\": null,\n    \"endTime\": null,\n    \"kind\": \"reminder\",\n    \"actionNeeded\": true,\n    \"forWhom\": \"all\",\n    \"onlyIf\": false,\n    \"onlyIfCondition\": null,\n    \"originalSentence\": \"Band students arrive by 5:45 PM in black bottoms and a white shirt.\"\n  },\n  {\n    \"title\": \"Quarter ends\",\n    \"date\": \"2027-01-15\",\n    \"endDate\": null,\n    \"startTime\": null,\n    \"endTime\": null,\n    \"kind\": \"event\",\n    \"actionNeeded\": false,\n    \"forWhom\": \"all\",\n    \"onlyIf\": false,\n    \"onlyIfCondition\": null,\n    \"originalSentence\": \"The quarter ends Friday, January 15.\"\n  },\n  {\n    \"title\": \"Science Fair project boards due\",\n    \"date\": \"2027-01-19\",\n    \"endDate\": null,\n    \"startTime\": null,\n    \"endTime\": null,\n    \"kind\": \"deadline\",\n    \"actionNeeded\": true,\n    \"forWhom\": \"all\",\n    \"onlyIf\": false,\n    \"onlyIfCondition\": null,\n    \"originalSentence\": \"Project boards are due Tuesday, January 19.\"\n  },\n  {\n    \"title\": \"Science Fair\",\n    \"date\": \"2027-01-21\",\n    \"endDate\": null,\n    \"startTime\": \"17:00\",\n    \"endTime\": \"19:00\",\n    \"kind\": \"event\",\n    \"actionNeeded\": false,\n    \"forWhom\": \"all\",\n    \"onlyIf\": false,\n    \"onlyIfCondition\": null,\n    \"originalSentence\": \"Correction: The Science Fair has moved from January 20 to Thursday, January 21, 5:00 to 7:00 PM.\"\n  },\n  {\n    \"title\": \"Report cards go home\",\n    \"date\": \"2027-01-22\",\n    \"endDate\": null,\n    \"startTime\": null,\n    \"endTime\": null,\n    \"kind\": \"event\",\n    \"actionNeeded\": false,\n    \"forWhom\": \"all\",\n    \"onlyIf\": false,\n    \"onlyIfCondition\": null,\n    \"originalSentence\": \"Report cards go home the following Friday.\"\n  },\n  {\n    \"title\": \"High School Information Night\",\n    \"date\": \"2027-01-26\",\n    \"endDate\": null,\n    \"startTime\": \"18:00\",\n    \"endTime\": null,\n    \"kind\": \"event\",\n    \"actionNeeded\": false,\n    \"forWhom\": [\"8\"],\n    \"onlyIf\": false,\n    \"onlyIfCondition\": null,\n    \"originalSentence\": \"8th grade: High School Information Night is Tuesday, January 26 at 6:00 PM.\"\n  },\n  {\n    \"title\": \"Updated immunization records due to the nurse\",\n    \"date\": \"2027-01-29\",\n    \"endDate\": null,\n    \"startTime\": null,\n    \"endTime\": null,\n    \"kind\": \"deadline\",\n    \"actionNeeded\": true,\n    \"forWhom\": [\"7\"],\n    \"onlyIf\": false,\n    \"onlyIfCondition\": null,\n    \"originalSentence\": \"7th grade: Updated immunization records are due to the nurse by Friday, January 29.\"\n  }\n]"
+          }
+        ],
+        "container": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 1725,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 2247,
+          "output_tokens_details": {
+            "thinking_tokens": 503
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "diagnostics": null
+      }
+    },
+    {
+      "file": "data/cedar-valley-district.txt",
+      "source": "Cedar Valley School District",
+      "called": true,
+      "status": 200,
+      "failure": null,
+      "ok": true,
+      "error": null,
+      "items": [
+        {
+          "id": "cedar-valley-school-district-01",
+          "title": "No school: Martin Luther King Jr. Day",
+          "date": "2027-01-18",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Cedar Valley School District",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "No school for all students on Monday, January 18 in observance of Martin Luther King Jr. Day."
+        },
+        {
+          "id": "cedar-valley-school-district-02",
+          "title": "Early release for elementary schools (staff training)",
+          "date": "2027-01-13",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Cedar Valley School District",
+          "forWhom": [
+            "K",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Staff training: Elementary schools release early on Wednesday, January 13."
+        },
+        {
+          "id": "cedar-valley-school-district-03",
+          "title": "Regular schedule for middle and high schools",
+          "date": "2027-01-13",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Cedar Valley School District",
+          "forWhom": [
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+          ],
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Middle and high schools follow a regular schedule."
+        },
+        {
+          "id": "cedar-valley-school-district-04",
+          "title": "School Board meeting on proposed boundary changes",
+          "date": "2027-01-12",
+          "endDate": null,
+          "startTime": "19:00",
+          "endTime": null,
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Cedar Valley School District",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Board meeting: The School Board meets Tuesday, January 12 at 7:00 PM to discuss proposed boundary changes."
+        },
+        {
+          "id": "cedar-valley-school-district-05",
+          "title": "Bus Routes 12 and 27 pick up 10 minutes earlier",
+          "date": "2027-01-19",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "reminder",
+          "actionNeeded": false,
+          "source": "Cedar Valley School District",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Bus changes: Beginning January 19, Routes 12 and 27 will pick up 10 minutes earlier."
+        },
+        {
+          "id": "cedar-valley-school-district-06",
+          "title": "Snow make-up day: regular school day",
+          "date": "2027-02-12",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "event",
+          "actionNeeded": false,
+          "source": "Cedar Valley School District",
+          "forWhom": "all",
+          "onlyIf": true,
+          "onlyIfCondition": "a snow day is used in January",
+          "originalSentence": "Snow make-up day: If a snow day is used this month, Friday, February 12 becomes a regular school day."
+        },
+        {
+          "id": "cedar-valley-school-district-07",
+          "title": "Annual family survey closes",
+          "date": "2027-01-22",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "deadline",
+          "actionNeeded": true,
+          "source": "Cedar Valley School District",
+          "forWhom": "all",
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Family survey: The annual family survey closes January 22."
+        },
+        {
+          "id": "cedar-valley-school-district-08",
+          "title": "Kindergarten registration for next fall opens",
+          "date": "2027-02-01",
+          "endDate": null,
+          "startTime": null,
+          "endTime": null,
+          "kind": "event",
+          "actionNeeded": true,
+          "source": "Cedar Valley School District",
+          "forWhom": [
+            "K"
+          ],
+          "onlyIf": false,
+          "onlyIfCondition": null,
+          "originalSentence": "Kindergarten registration for next fall opens February 1."
+        }
+      ],
+      "rawReply": {
+        "model": "claude-opus-5-6",
+        "id": "msg_011CiVBYBnos26CU7PCskEHE",
+        "type": "message",
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "[{\"title\":\"No school: Martin Luther King Jr. Day\",\"date\":\"2027-01-18\",\"endDate\":null,\"startTime\":null,\"endTime\":null,\"kind\":\"event\",\"actionNeeded\":false,\"forWhom\":\"all\",\"onlyIf\":false,\"onlyIfCondition\":null,\"originalSentence\":\"No school for all students on Monday, January 18 in observance of Martin Luther King Jr. Day.\"},{\"title\":\"Early release for elementary schools (staff training)\",\"date\":\"2027-01-13\",\"endDate\":null,\"startTime\":null,\"endTime\":null,\"kind\":\"event\",\"actionNeeded\":false,\"forWhom\":[\"K\",\"1\",\"2\",\"3\",\"4\",\"5\"],\"onlyIf\":false,\"onlyIfCondition\":null,\"originalSentence\":\"Staff training: Elementary schools release early on Wednesday, January 13.\"},{\"title\":\"Regular schedule for middle and high schools\",\"date\":\"2027-01-13\",\"endDate\":null,\"startTime\":null,\"endTime\":null,\"kind\":\"event\",\"actionNeeded\":false,\"forWhom\":[\"6\",\"7\",\"8\",\"9\",\"10\",\"11\",\"12\"],\"onlyIf\":false,\"onlyIfCondition\":null,\"originalSentence\":\"Middle and high schools follow a regular schedule.\"},{\"title\":\"School Board meeting on proposed boundary changes\",\"date\":\"2027-01-12\",\"endDate\":null,\"startTime\":\"19:00\",\"endTime\":null,\"kind\":\"event\",\"actionNeeded\":false,\"forWhom\":\"all\",\"onlyIf\":false,\"onlyIfCondition\":null,\"originalSentence\":\"Board meeting: The School Board meets Tuesday, January 12 at 7:00 PM to discuss proposed boundary changes.\"},{\"title\":\"Bus Routes 12 and 27 pick up 10 minutes earlier\",\"date\":\"2027-01-19\",\"endDate\":null,\"startTime\":null,\"endTime\":null,\"kind\":\"reminder\",\"actionNeeded\":false,\"forWhom\":\"all\",\"onlyIf\":false,\"onlyIfCondition\":null,\"originalSentence\":\"Bus changes: Beginning January 19, Routes 12 and 27 will pick up 10 minutes earlier.\"},{\"title\":\"Snow make-up day: regular school day\",\"date\":\"2027-02-12\",\"endDate\":null,\"startTime\":null,\"endTime\":null,\"kind\":\"event\",\"actionNeeded\":false,\"forWhom\":\"all\",\"onlyIf\":true,\"onlyIfCondition\":\"a snow day is used in January\",\"originalSentence\":\"Snow make-up day: If a snow day is used this month, Friday, February 12 becomes a regular school day.\"},{\"title\":\"Annual family survey closes\",\"date\":\"2027-01-22\",\"endDate\":null,\"startTime\":null,\"endTime\":null,\"kind\":\"deadline\",\"actionNeeded\":true,\"forWhom\":\"all\",\"onlyIf\":false,\"onlyIfCondition\":null,\"originalSentence\":\"Family survey: The annual family survey closes January 22.\"},{\"title\":\"Kindergarten registration for next fall opens\",\"date\":\"2027-02-01\",\"endDate\":null,\"startTime\":null,\"endTime\":null,\"kind\":\"event\",\"actionNeeded\":true,\"forWhom\":[\"K\"],\"onlyIf\":false,\"onlyIfCondition\":null,\"originalSentence\":\"Kindergarten registration for next fall opens February 1.\"}]"
+          }
+        ],
+        "container": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "stop_details": null,
+        "usage": {
+          "input_tokens": 1648,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens": 1105,
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global",
+          "speed": "standard"
+        },
+        "diagnostics": null
+      }
+    }
+  ]
+}

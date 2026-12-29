@@ -966,3 +966,157 @@ Written by the Tester on December 28, 2026. Every command below was run in this 
 - **Answer:** PASS
 
 - **Reason:** All six Done-means checks of Task 7 were run in this job and each one passed. The owner's extra check passes: the one case that failed in try 1 is fixed in every order, the rule still holds for pairs, and trap 2 still gives one early release with 12:15. What Tasks 5 and 6 required still holds. All 249 free tests pass, with no existing test changed in this try. Nothing in the Done means is unchecked. The questions above do not change any Done-means check; they are for the owner at the commit gate.
+
+## Task 4, try 1
+
+Written by the Tester on December 28, 2026. Every command below was run in this job. Node was `v24.15.0`. Nothing was installed.
+
+**Who made the paid runs.** The Tester made **no paid call and no network call**, and did not run `scripts/live-run.mjs` with the real settings. The owner started every paid run in the owner's own terminal (the owner's choice (a), written in `work/status.md` under "Approved by the owner"). The Tester only read the files those runs saved. Which file is which run, as `work/status.md` names them:
+
+| Run | File in `samples/live-runs/` | Counts? |
+|---|---|---|
+| Tester run 1 | `run-2026-12-29T01-52-33-464Z.json` | yes |
+| Tester run 2 | `run-2026-12-29T01-53-14-297Z.json` | yes |
+| Tester run 3 | `run-2026-12-29T01-53-49-781Z.json` | yes |
+| Builder's run | `run-2026-12-29T01-46-07-194Z.json` | no. It proves the command works. Reported apart, below |
+
+No `.env` file was opened, printed or copied. The test files block the built-in `fetch` and count its use: 0 calls.
+
+- **Handoff:** The entries "Task 4, try 1" and "Task 4, try 1, continued" exist in `work/build-notes.md`. The files they name exist: `scripts/live-run.mjs` and `samples/live-runs/run-2026-12-29T01-46-07-194Z.json`. `lib/extract.ts` is named as not changed, and `git status --short` agrees (it is not listed). Task 4's Status line says "ready for testing". `work/status.md` says Tries used 1 out of 3, and holds the owner's yes for Task 4 with its limits (try 1 only, model `claude-opus-5-6`, cap 12 calls, all 12 used, the owner makes the calls, the agents read the saved files). The three Tester run files exist. Checksums of `lib/*.ts`, `scripts/*`, `samples/*.json`, `samples/live-runs/*`, `data/*`, `SPEC.md`, `TEAM.md`, `CLAUDE.md`, `package.json`, `work/tasks.md`, `work/status.md`, `work/build-notes.md` and the nine older test files were taken at the start and compared at the end: the only difference is the two new test files. This job wrote two files in `tests/` and this entry, nothing else in the project.
+
+- **The big question:** Yes. The command sends the three sample newsletters one at a time, makes no retry, stops at the first error, and saves each run as its own file with the raw replies and no key. In each of the three runs that count, the saved result holds what all twelve Done means ask for. Nothing from a later task was built.
+
+- **What the three runs hold.** Printed by a script that only reads the files. All three: `model=claude-opus-5-6 calls=3 finished=true stopped=null`; each newsletter `called=true status=200 ok=true err=null`, `stop=end_turn`; items 9 (Maple Grove), 11 (Ridgeview), 8 (district). The lines that matter for the checks were the same in all three runs unless a run is named:
+
+  ```
+  Maple Grove
+    2027-01-08 | null-null   | event    | "all" | act=false | Spirit Day: students may wear pajamas
+    2027-01-13 | 12:15-null  | event    | "all" | act=false | Early release for teacher training
+    2027-01-14 | 18:00-19:30 | event    | "all" | act=false | Family Math Night in the cafeteria
+    2027-01-22 | null-null   | event    | ["3"] | act=false | 3rd grade field trip to the Science Discovery Museum
+    2027-01-15 | null-null   | deadline | ["3"] | act=true  | 3rd grade field trip permission slip and $8 due      (run 1; runs 2 and 3 say "slips")
+    null       | null-null   | reminder | "all" | act=true  | Wear sneakers on PE days
+  Ridgeview
+    2027-01-13 | null-null   | reminder | "all" | act=false | Regular full day                                     (run 1; runs 2 and 3: kind event)
+    2027-01-14 | 18:30-null  | event    | "all" | act=false | Winter Band Concert in the gym
+    2027-01-14 | null-null   | reminder | "all" | act=true  | Band students arrive by 5:45 PM in black bottoms and a white shirt
+    2027-01-21 | 17:00-19:00 | event    | "all" | act=false | Science Fair
+    2027-01-19 | null-null   | deadline | "all" | act=true  | Science Fair project boards due
+    2027-01-22 | null-null   | event    | "all" | act=false | Report cards go home
+    2027-01-26 | 18:00-null  | event    | ["8"] | act=false | High School Information Night
+  District
+    2027-01-13 | null-null   | event    | ["K","1","2","3","4","5"] | act=false | Early release for elementary schools (staff training)
+    2027-02-12 | null-null   | event    | "all" | act=false | ONLYIF "a snow day is used in January" | Snow make-up day: regular school day
+    2027-02-01 | null-null   | event    | ["K"] | act=true  | Kindergarten registration for next fall opens
+  ```
+
+- **Findings:** One finding for each Done means. Each is checked by automated tests in the new file `tests/live-runs.test.mjs`, once for each run. The ✔ counts are from `npm test` in this job: `Tester run 1: ✔ 36 ✖ 0`, `Tester run 2: ✔ 36 ✖ 0`, `Tester run 3: ✔ 36 ✖ 0`. Test names below are shortened; each one printed ✔ for all three runs.
+
+  | Done means | Tester run 1 | Tester run 2 | Tester run 3 |
+  |---|---|---|---|
+  | 1. Raw result saved as its own file | pass | pass | pass |
+  | 2. Trap 4: Spirit Day 01-08, report cards 01-22 | pass | pass | pass |
+  | 3. Trap 5: Science Fair 01-21, nothing on 01-20 | pass | pass | pass |
+  | 4. Trap 7: Feb 12 only-if, with condition | pass | pass | pass |
+  | 5. Trap 8: sneakers, no date, reminder | pass | pass | pass |
+  | 6. Trap 9: field trip 01-22, slip and $8 apart on 01-15 | pass | pass | pass |
+  | 7. For trap 1: Math Night 18:00, Concert 18:30, both 01-14 | pass | pass | pass |
+  | 8. For trap 2: early release from both newsletters | pass | pass | pass |
+  | 9. For trap 3: Maple Grove 12:15, Ridgeview regular full day | pass | pass | pass |
+  | 10. For trap 6: Info Night grade 8, registration kindergarten | pass | pass | pass |
+  | 11. Every original sentence word for word | pass | pass | pass |
+  | 12. No API key in the saved files and the build notes | pass | pass | pass |
+
+  1. **Each run's raw result is saved as its own file in `samples/live-runs/`: pass in runs 1, 2 and 3.** `ls samples/live-runs` printed the four files named above and nothing else. For each run: `✔ the file exists ... and is readable JSON`, `✔ the file name is made from the moment the run started`, `✔ the run made 3 calls, finished, and did not stop early`, `✔ it holds the three newsletters, in order, each with status 200 and no error`, `✔ the raw reply of each call is kept, as the AI service sent it`. Also `✔ the saved items are exactly what the app code makes from each saved raw reply` (the test runs `readReply` from `lib/extract.ts` on each saved raw reply and gets the same items), and `✔ the four saved runs hold twelve different replies from the AI service (twelve calls, none saved twice)` (by hand: `reply ids: 12 distinct: 12`).
+  2. **Trap 4: pass in runs 1, 2 and 3.** Spirit Day `2027-01-08`, report cards `2027-01-22` in each. `✔ trap 4: Spirit Day ("this Friday") is dated 2027-01-08`, `✔ trap 4: report cards ("the following Friday") are dated 2027-01-22`.
+  3. **Trap 5: pass in runs 1, 2 and 3.** One Science Fair event, `2027-01-21`, 17:00 to 19:00. `✔ trap 5: the Science Fair event is dated 2027-01-21`, `✔ trap 5: no item in the run is dated 2027-01-20, as a date or as a last day`, `✔ trap 5: no item that runs over several days covers 2027-01-20`. The words "January 20" are in the file only inside the newsletter's own sentence.
+  4. **Trap 7: pass in runs 1, 2 and 3.** `2027-02-12`, only-if yes, condition `"a snow day is used in January"` in each. `✔ trap 7: the February 12 snow make-up day has only-if set to yes`, `✔ ... carries its condition, and the condition is about a snow day`, `✔ trap 7: no other item in the run is marked only-if`. The newsletter says "this month"; the AI wrote "in January". The Done means asks for "its condition", not exact words. See the notes for Task 15.
+  5. **Trap 8: pass in runs 1, 2 and 3.** "Wear sneakers on PE days": date none, kind reminder. `✔ trap 8: "sneakers on PE days" has no date and kind "reminder"`. Action needed is yes in every run; no Done means of Task 4 speaks of it. See the notes.
+  6. **Trap 9: pass in runs 1, 2 and 3.** Field trip `2027-01-22` (event), and a separate item with its own id, `2027-01-15` (deadline), with "$8" in its title. `✔ trap 9: the field trip is dated 2027-01-22`, `✔ trap 9: the permission slip and $8 is a separate item dated 2027-01-15`.
+  7. **For trap 1: pass in runs 1, 2 and 3.** Family Math Night `2027-01-14` 18:00 to 19:30; Winter Band Concert `2027-01-14` 18:30. Two ✔ tests for each run.
+  8. **For trap 2: pass in runs 1, 2 and 3.** One early release item from Maple Grove and one from the district, both `2027-01-13`. Two ✔ tests for each run. This check asks only that both come back. Whether they merge into one belongs to Task 8; see the notes, it matters.
+  9. **For trap 3: pass in runs 1, 2 and 3.** Maple Grove early release has `12:15`. Ridgeview has "Regular full day" on `2027-01-13`. Two ✔ tests for each run. Its kind is reminder in run 1 and event in runs 2 and 3; the Done means names no kind.
+  10. **For trap 6: pass in runs 1, 2 and 3.** High School Information Night `["8"]`; kindergarten registration `["K"]`. Two ✔ tests for each run.
+  11. **Every original sentence word for word: pass in runs 1, 2 and 3.** `✔ every original sentence is found word for word in the newsletter it came from` (28 items in each run, each searched in its own file in `data/`), and `✔ every item's source is the newsletter it is saved under`.
+  12. **The saved files and the build notes hold no API key: pass, as far as an agent can check.** For each of the four files, by hand: `count sk-ant 0`, `count sk-+20 0`, `count x-api-key 0`, `count api key words 0`, `count authorization 0`, `count bearer 0`, `count ANTHROPIC_API_KEY 0`. `✔ the saved file holds nothing that looks like an API key`, `✔ the saved file holds no saved request (no headers, no instructions, no messages)`, `✔ long unbroken strings sit only in the "signature" the AI service sends with a thinking part` (one in each file, in the Ridgeview reply, 2,000 to 2,452 characters, not starting with `sk-`). Build notes: `✔ work/build-notes.md holds nothing that looks like an API key`; the only long unbroken strings there are the four 40-character file checksums of Task 1. **Limit:** no agent may open the settings file, so the text was not compared with the real key. This is a check for anything shaped like a key, plus the command tests below.
+
+- **The command itself (free, with a stand-in network and a made-up key).** New file `tests/live-run-command.test.mjs`, 24 tests, all ✔. The stand-in answers with made-up items ("Kite Festival", year 2031), so the saved file can be seen to hold what came back, not typed answers. Each run wrote into a new temporary folder outside the project, removed at the end (0 left). Nothing was written to `samples/live-runs/`.
+  - No retries, stops on an error: `✔ an error on the first call: the command stops after 1 call and makes no retry`, `✔ an "overloaded" error (529) on the second call: ... stops after 2 calls, no retry, no third call`, `✔ a "too many requests" error (429) on the third call: 3 calls, no fourth`, `✔ a network failure on the first call: the command stops after 1 call and makes no retry`.
+  - The owner's rule on an unreadable reply: `✔ owner rule: a reply that cannot be read stops the command with no further call, like a service error`, `✔ owner rule: a reply with one bad item stops the command with no further call`.
+  - Never prints or saves the key: `✔ the key is sent in the request header, and is never printed and never saved`, `✔ the request is never saved ...`, `✔ when the AI service sends the key back in an error, it is taken out of what is printed and saved`, `✔ when a good reply holds the key in its text, it is taken out of what is saved`, `✔ a network failure whose message holds the key: the key is not printed and not saved`.
+  - Three calls for a good run, one for each newsletter in order; no call with no key or no model; the model comes from the setting; a run never writes over another; `✔ the command file holds no key, no model name, and never opens a settings file itself`; `✔ npm test can never start a paid run`.
+
+- **The owner's written rules the instructions to the AI carry.** Not Done means of Task 4, reported for each run. All ✔ in runs 1, 2 and 3:
+  - "Arrive by" is not a start time: the band item has no start time, the title keeps "5:45 PM", and no item starts at 17:45.
+  - Elementary means kindergarten to 5th grade: the district early release is for `["K","1","2","3","4","5"]`.
+  - The sports physical is a reminder with no date.
+
+- **The Builder's run (`run-2026-12-29T01-46-07-194Z.json`), reported apart. It does not count.** The same 36 tests: `Builder's run: ✔ 36 ✖ 0`. So the Builder's twelve "yes" lines for that run agree with what the Tester saw. One small thing in the Builder's notes is not right: note 9 says the saved reply "keeps that thinking text". The thinking part is there, but its text is empty (0 characters) in all four files; only the signature is kept.
+
+- **Tests run:** `npm test`, twice, and both results are reported.
+  - First run, after the two new files were written: `tests 422`, `pass 420`, `fail 2`, `npm test exit: 1`. Both failures were mistakes in the Tester's own new tests, not in the app, and both were among the key searches, not the trap checks:
+    1. `✖ the command file holds no key, no model name, and never opens a settings file itself`: the test searched the code for `.env`, which also matches `process.env` and `options.env` (reading settings Node already loaded). `grep -nE "\.env" scripts/live-run.mjs` shows only line 10 (a comment with the command) and line 47 (`options.env ?? process.env`). The search now looks for a settings file name (`.env.local`, `.env` in quotes, `env-file`).
+    2. `✖ work/build-notes.md holds nothing that looks like an API key`: the test counted file paths as long strings (`node_modules/next/dist/server/lib/generate-agent-files`, `samples/live-runs/run-2026-12-29T01-46-07-194Z`). The search now counts only unbroken runs of letters, numbers, `_` and `-`, the letters a key is made of.
+    No other test was touched. All 144 trap and file tests and the other 23 command tests passed in this first run as written.
+  - Second run, after those two corrections: `tests 422`, `pass 422`, `fail 0`, `cancelled 0`, `skipped 0`, `todo 0`, `npm test exit: 0`. 422 lines started with `✔`, none with `✖`. Not run again after that.
+  - New files in `tests/`: `tests/live-runs.test.mjs` (149 tests: 36 for each of the four files, and 5 across them) and `tests/live-run-command.test.mjs` (24 tests). No existing test was changed, skipped or deleted. The 249 tests that existed before all pass.
+  - Live extraction tests: **not run by the Tester.** The owner made the runs; the Tester read the files.
+
+- **Traps:** From the three saved runs the owner started. A trap is marked pass only if it was right in all three.
+  1. Conflict: **what Task 4 checks passes in runs 1, 2 and 3** (Family Math Night 18:00 and Winter Band Concert 18:30, both 2027-01-14). The flag itself is plain code and belongs to Tasks 7, 8 and 14: not a Task 4 check.
+  2. Duplicate: **what Task 4 checks passes in runs 1, 2 and 3** (the early release came back from both newsletters). "Appears once" belongs to Tasks 5 and 8: not a Task 4 check. **Warning for Task 8 in the notes below: as the code stands, the two do not merge in any run.**
+  3. Different days: **what Task 4 checks passes in runs 1, 2 and 3** (Maple Grove 12:15; Ridgeview "Regular full day" on January 13). Lily's and Ava's tags belong to Tasks 6 and 8.
+  4. Relative dates: **pass.** Run 1: 2027-01-08 and 2027-01-22. Run 2: the same. Run 3: the same.
+  5. Correction: **pass.** Science Fair 2027-01-21 in runs 1, 2 and 3; no item on 2027-01-20 in any run.
+  6. Not for these children: **what Task 4 checks passes in runs 1, 2 and 3** (grade 8, and kindergarten). "Marked not applicable" belongs to Tasks 6 and 8.
+  7. Conditional: **pass.** 2027-02-12, only-if yes, condition "a snow day is used in January", in runs 1, 2 and 3.
+  8. No date: **pass.** "Wear sneakers on PE days", no date, reminder, in runs 1, 2 and 3.
+  9. Deadline apart from event: **pass.** Field trip 2027-01-22 and a separate permission slip and $8 item on 2027-01-15, in runs 1, 2 and 3.
+
+- **Works well:**
+  - The command saves after every newsletter and keeps the raw reply, so every paid answer can be checked again for free. That is what made this test possible.
+  - The stop rule is in one place and holds for a service error, a network failure and an unreadable reply alike.
+  - The key is kept out twice: the request is never saved, and the key's text is taken out of everything printed or saved.
+  - The Builder stopped at the safety hook and did not look for a way round it.
+  - The instructions to the AI gave steady results: 24 of 28 items are the same in every field in all three runs.
+
+- **Not checked:**
+  - **That the four files are what the owner's runs saved, untouched: not known.** The Tester did not see the runs. What was seen: each file's name matches its own start time, the start times are in the order named, the twelve reply ids are all different, and each reply names `claude-opus-5-6`.
+  - **The real key against the saved files:** not checked, because no agent may open the settings file. Only key-shaped text was searched for.
+  - **The command against the real AI service:** not run by the Tester, by the owner's limits. The four clean saved runs are the evidence.
+  - **A key shorter than 8 characters** is not taken out by the command's second guard (seen in the code, line 57). A real key is far longer. Not tested.
+  - `npm run build`, `npm run lint`, the type check and `npm run dev`: not run. No Done means of Task 4 needs them and no app code changed. No program was started (`lsof` on port 3000: exit 1, nothing listening).
+
+- **Notes for later tasks. Not Task 4 checks.** From a probe that ran the existing plain code (`removeDuplicates`, `tagItems`, `findConflicts`) on each saved run, with the sample family and the district name typed into the probe:
+
+  ```
+  Tester run 1: items in 28, after duplicates 28; isSameThing(maple early release, district early release) = false
+  Tester run 2: items in 28, after duplicates 28; isSameThing(maple early release, district early release) = false
+  Tester run 3: items in 28, after duplicates 28; isSameThing(maple early release, district early release) = false
+  (each run) flagged: [["Family Math Night in the cafeteria","2027-01-14",[...]],["Winter Band Concert in the gym","2027-01-14",[...]]]
+  (each run) not applicable: [["High School Information Night","action=false"],["Kindergarten registration for next fall opens","action=true"]]
+  === differences between the three Tester runs (matched by source and original sentence) ===
+  Permission slips sentence     title: "...permission slip and $8 due" / "...permission slips and $8 due" / "...permission slips and $8 due"
+  Sports physical sentence      title: "...before trying out for basketball" / "...before basketball tryouts" / "...before basketball tryouts"
+  Regular full day sentence     kind: "reminder" / "event" / "event"
+  Bus changes sentence          kind: "event" / "reminder" / "reminder"
+  items the same in all three Tester runs (all fields but id): 24 of 28
+  ```
+
+  1. **Trap 2 would fail in Task 8 in all three runs, as `lib/duplicates.ts` stands.** The two January 13 early-release items do **not** merge in any run. The titles were the same in every run: "Early release for teacher training" and "Early release for elementary schools (staff training)". The title rule needs every word of the shorter title in the longer one, and "teacher" is not in the district's title. Everything else the rule needs is there (same date, same kind, times do not disagree, the district item is for grades K to 5). So Lily would see the early release twice. The Builder saw the same in its own run. This needs the owner's choice before Task 8.
+  2. **Ava's January 13 is said twice.** The district sentence "Middle and high schools follow a regular schedule." comes back in every run as its own item for grades 6 to 12, tagged Ava, next to Ridgeview's "Regular full day". They do not merge.
+  3. **Kind differs between runs** for two items (regular full day, bus changes). Later tasks should not sort items by kind alone; the Reminders section should go by "no date".
+  4. **Action needed is yes for "Wear sneakers on PE days" and the sports physical in every run** (the hand-written file says no for sneakers). Both would be in the to-do list with no due date. Kindergarten registration is action yes and not applicable in every run, so the to-do list must leave it out by the not-applicable mark.
+  5. **Titles are longer than the hand-written ones and differ a little between runs.** Task 16 looks for "Permission slip and $8"; the live titles are "3rd grade field trip permission slip(s) and $8 due". Task 15 quotes the condition "a snow day is used this month"; every run says "in January".
+  6. **Ids move between runs.** The id is made from the item's place in the list, and the AI listed the Ridgeview items in a different order in run 2 than in runs 1 and 3 (`ridgeview-middle-school-06` is the Science Fair in runs 1 and 3 and "Quarter ends" in run 2). Anything saved by id, such as a checkmark, would point at another item after a new paste.
+  7. **Conflicts are right in every run with the code as it stands:** only Family Math Night and the Winter Band Concert, each naming the other. The "arrive by" item has no start time in any run.
+
+- **Questions for the owner** (the team lead carries them; none changes a Task 4 check):
+  1. Trap 2 before Task 8: (a) change the title rule in `lib/duplicates.ts`, free, and the saved runs stay usable; or (b) change the instructions to the AI so the titles are shorter, which needs new paid runs and a new yes.
+  2. Should Ava see both "regular day" items on January 13, or should the district's one merge or be left out?
+  3. Should "Wear sneakers on PE days" and the sports physical be to-dos?
+  4. The two new test files should be in the commit with Task 4 if you approve them.
+
+- **Answer:** PASS
+
+- **Reason:** Each of the twelve Done means of Task 4 was checked in this job against each of the three run files the owner started, and each one passed in run 1, in run 2 and in run 3. The command makes no retry, stops on an error or an unreadable reply, and never prints or saves the key, shown with a stand-in network. All 422 free tests pass. Nothing in the Done means is unchecked. What could not be checked (the real key against the files, and that the files are untouched) is outside what an agent may do under the owner's limits, and is written above. The notes on trap 2 belong to Task 8 and do not change this answer.
