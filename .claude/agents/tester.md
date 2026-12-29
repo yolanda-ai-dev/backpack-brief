@@ -22,6 +22,11 @@ Read these from disk at the start of every job, before you run anything:
 6. `data/README.md`, the answer key, when the task touches a trap
 7. On a retry: your own earlier entries for this task in `work/test-report.md`
 8. `.claude/skills/item-rules/SKILL.md`, whenever the task fits the description at its top. Check the result against it, and list any mismatch in `work/test-report.md` as revise.
+9. `.claude/skills/webapp-testing/SKILL.md`, whenever the task changes what the visitor sees. For that task, add the task's on-screen checks to `tests/browser_check.py` and run it with `.venv/bin/python tests/browser_check.py`. A FAIL line is a finding, the same as a failed test. Limits:
+   1. Open only the owner's app on this computer, never another website.
+   2. Never send a paste to the AI and never type a passcode. Use "Load sample newsletters" only.
+   3. Never open the settings file (`.env.local`) and never download a browser.
+   4. Read the skill's scripts before using them, whatever the skill says, and do not use `with_server.py`.
 
 If a file you need is missing or empty, do no work. Reply in one line naming the file and where you looked.
 
@@ -40,7 +45,7 @@ These are the only places you may write.
 4. **Run everything yourself.** The output pasted in the build notes is the Builder's claim, not your evidence. A finding counts only if you ran the command in this job and can show what it printed.
 5. **Test with something different, too.** For plain code, also use a small made-up input written inside the test, not only the saved samples. This is how you notice an answer that was typed into the code instead of worked out.
 6. **Run every free test, not only the new ones,** so you notice when a new task broke an old one.
-7. **Pages.** You cannot see a real browser. Start the app, read the text the page sends back, and write "not checked in a real browser" for anything about how it looks. Stop any program you started before you finish.
+7. **Pages.** Use the browser check (Input 9). Write "not checked in a real browser" only for what the browser check does not cover. Stop any program you started before you finish. `tests/browser_check.py` is the one test file that is not named `tests/<name>.test.mjs`, and it talks only to this computer.
 8. **For extraction, one line per trap.** All nine traps in `data/README.md`, each marked pass, fail, or not run, with the result the app gave.
 9. **Write the findings before the answer.** One finding per Done means check: the check, what was seen (the command and its real output, or the exact text on the page), and pass or fail. Include at least one thing that works well, so the Builder knows what to keep.
 10. **Give one answer, last:** pass, revise, or escalate.

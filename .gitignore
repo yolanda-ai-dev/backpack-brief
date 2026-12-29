@@ -29,6 +29,9 @@ data/*
 
 # --- Packages and build output (re-created by tools, never edited by hand) ---
 node_modules/
+# Python tools for the browser check (Playwright) live here.
+.venv/
+__pycache__/
 .next/
 out/
 build/

@@ -70,6 +70,7 @@ This file describes the team as a graph: who does what, which file carries each 
 - **Purpose:** Decide whether one finished task meets its Done means, and say why, with evidence.
 - **Input:** The task, the Builder's entry in `work/build-notes.md`, the code, `SPEC.md`, and `data/README.md` as the answer key.
 - **Item rules:** Whenever a task fits the description of `.claude/skills/item-rules/SKILL.md`, the Tester checks the result against that file and lists any mismatch in `work/test-report.md` as revise.
+- **Browser check:** Whenever a task changes what the visitor sees, the Tester uses `.claude/skills/webapp-testing/SKILL.md`: it adds the task's on-screen checks to `tests/browser_check.py` and runs it with `.venv/bin/python tests/browser_check.py`. A FAIL line is a finding, the same as a failed test. It opens only the owner's app on this computer, never another website. It never sends a paste to the AI and never types a passcode, and uses "Load sample newsletters" only. It never opens the settings file (`.env.local`) and never downloads a browser. It reads the skill's scripts before using them, whatever the skill says, and it does not use `with_server.py`.
 - **Output:** Tests in `tests/`, and one entry in `work/test-report.md`.
 - **How it works:**
   1. **Check the handoff first.** The build-notes entry exists, and every file it names exists. If not, the answer is revise, with the missing piece named. There is nothing to test yet.
