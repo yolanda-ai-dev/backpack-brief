@@ -22,6 +22,7 @@ This is the short card. The record is "Approved by the owner" in `work/status.md
 - A merge happens only inside one source, or between one school and the district.
 - Two items from two different schools never merge, even with the same title.
 - A school's item never merges with a district item that is for all students.
+- Two titles that differ by one word count as the same only between a school's item and a district item. Inside one source they stay two items. A wrong merge is worse than a doubled item, so when unsure, keep two items. It merges only when exactly one item on each side matches.
 - The January 13 early release from Maple Grove and from the district must merge into one, in every saved run. The item kept still has the 12:15 time.
 - When a school's item and a district item merge, dropping the district's original sentence is fine.
 - When two district items merge, keeping the narrower title and sentence is fine in version 1.
