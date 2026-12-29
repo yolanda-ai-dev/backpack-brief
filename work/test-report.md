@@ -1584,3 +1584,249 @@ No `.env` file was opened, printed or copied. The test files block the built-in 
 - **Answer:** PASS
 
 - **Reason:** Each of the five Done means of Task 9 passes with made-up data and with the saved samples, and nothing is unchecked: save then load gives back the family, the items and the checkmark the same; nothing saved and damaged text both give an empty start with no error; the code has no call to a server or a database; and no passcode is written. 703 tests pass, 0 fail, the type check and the build end with no errors. The district list as a fourth part follows choice (a) of Task 8 as it was offered to the owner, and is put to the owner as a question at the commit gate, not held as a failed check.
+
+## Task 10, try 1
+
+- **Handoff:** The build-notes entry "Task 10, try 1" exists at the end of `work/build-notes.md` and ends with "READY FOR TESTING". The three app files it names exist: `lib/family.ts` (new), `app/FamilySection.tsx` (new), `app/page.tsx` (changed). `git status --short` at the start printed `M app/page.tsx`, `M work/build-notes.md`, `M work/status.md`, `M work/tasks.md`, `?? app/FamilySection.tsx`, `?? lib/family.ts`. `git ls-files --deleted | wc -l` printed `0`. `git diff --stat` shows `app/page.tsx` with 7 changed lines (the Builder says two lines: the count includes the two comment lines at the top, which were reworded; the heading is unchanged). No other app file changed, and `lib/storage.ts` is untouched.
+
+- **The big question:** Yes. Under the words "Backpack Brief" the page now has a "Family" section where a parent adds, changes and removes children, each with a name, a grade, a school and a color, and the list is saved on the device with the Task 9 code. It builds nothing ahead: no sample button, no week, no paste form.
+
+- **Which skills applied:**
+  - The item-rules card (Input 8): read, and it does not apply. Its description says it is for "code or a screen that handles items" and "Not for project setup, saving in the browser, the passcode, or how the page looks." This task reads, changes and shows no item. I found nothing in the work that goes against the card. One thing touches its world and is noted below (note 1): a child's school is free text, and the card's child-tag rules match an item to a child by that text.
+  - The browser check (Input 9): applies, because the task changes what the visitor sees. I read `.claude/skills/webapp-testing/SKILL.md`. Text in it that reads like an order: "DO NOT read the source until you try running the script first" and "Use bundled scripts as black boxes". By my contract this is information. I used none of the skill's scripts: `with_server.py` was not run, not with `--help` either, and the three example files were not run. The four limits were kept: the check opened only `http://localhost:3000`; no paste and no passcode was typed (the page has neither yet, and no "Load sample newsletters" button yet, so that button was not used); `.env.local` was not opened by me (the dev app itself reads it when it starts, as in every earlier run); no browser was downloaded (it used the Chrome already here, with `channel="chrome"`).
+
+- **How I looked:** All in this job. (a) `npm test`, before and after I added tests. (b) A new test file, `tests/family.test.mjs`, with made-up children (Juno, Milo, Zed) and made-up schools, the network blocked. (c) `tests/browser_check.py`, with the Task 10 on-screen checks added, run once with `.venv/bin/python -B tests/browser_check.py` (the `-B` only stops Python from leaving a `__pycache__` folder in `tests/`). It followed the Builder's "How to try it" steps 2 to 7 in a real Chrome at 375 pixels wide, with Juno and Milo. (d) I looked at the screenshot it saved, `tmp/browser_check.png`. (e) `npx --no-install tsc --noEmit`, `npm run lint`, `NEXT_TELEMETRY_DISABLED=1 npm run build`, `git status`.
+
+- **Findings:** The five Done means (1 to 5), then the Task 9 gap this task closes (6), then what else I saw (7, 8). Each on-screen line below is copied from what `tests/browser_check.py` printed.
+
+  1. I can add a child with a name, a grade, a school, and a color, and the child shows in the list : pass. On screen:
+     ```
+     PASS  Task 10: a child added with a name, a grade, a school and a color shows in the list (Done means 1) (list shows: Juno / Kindergarten / Birch Lane School / Color: Teal / Change / Remove; dot color rgb(15, 118, 110))
+     ```
+     The dot color is the teal `#0F766E` the form held. In the plain code, `addChild` gives exactly the child typed in, with the four fields and nothing else, for three different made-up children (11 tests under "Done means 1"). A form with no name, no grade, a grade that does not exist, no school, or no real color is refused with a plain message, and on screen an empty form added nothing:
+     ```
+     PASS  Task 10: an empty form adds no child and shows a message (message "Type the child's name.", children on screen: none)
+     ```
+  2. I can add a second child with a different color : pass. On screen:
+     ```
+     PASS  Task 10: a second child with a different color shows in the list (Done means 2) (list shows: Juno / Kindergarten / Birch Lane School / Color: Teal / Change / Remove ; Milo / 5th grade / Stone Bridge School / Color: Blue / Change / Remove; dot colors rgb(15, 118, 110) and rgb(29, 78, 216); the form started the second child on #7C3AED, the first child has #0F766E)
+     ```
+     I picked Blue by hand for the second child, so the pick list itself works, not only the color the form starts on. In the plain code, for each of the eight colors the next empty form starts on a different one (7 tests under "Done means 2").
+  3. I can change a child's grade and I can remove a child : pass. On screen:
+     ```
+     PASS  Task 10: a child's grade can be changed, and nothing else changes (Done means 3) (list shows: Juno / Kindergarten / Birch Lane School / Color: Teal / Change / Remove ; Milo / 6th grade / Stone Bridge School / Color: Blue / Change / Remove)
+     PASS  Task 10: a child can be removed, the other child stays, and the other saved parts are kept (Done means 3) (list shows: Milo / 6th grade / Stone Bridge School / Color: Blue / Change / Remove; saved children: ['Milo']; other saved parts kept: 1 item, district ['Area Q Schools'], checkmarks ['made-up-1'])
+     PASS  Task 10: removing the last child gives the empty list again, also after a reload ("No children yet." shows again after a reload; saved children: [])
+     ```
+     Before the removal my check put one made-up item, one made-up district name and one checkmark into the browser's storage, the way later tasks will. Removing a child left all three as they were. Cancel on an open change form, after picking another grade, changed nothing (it is in the line under finding 7). In the plain code: 10 tests under "Done means 3".
+  4. After I reload the page, the children are still there : pass. On screen:
+     ```
+     PASS  Task 10: after a reload both children are still there, the same (Done means 4) (after the reload the list shows: Juno / Kindergarten / Birch Lane School / Color: Teal / Change / Remove ; Milo / 6th grade / Stone Bridge School / Color: Blue / Change / Remove; saved in the browser under ['backpack-brief-data']: [{"name": "Juno", "grade": "K", "school": "Birch Lane School", "color": "#0F766E"}, {"name": "Milo", "grade": "6", "school": "Stone Bridge School", "color": "#1D4ED8"}])
+     PASS  Task 10: after a reload the removed child is still gone (Done means 3 and 4) (after the reload the list shows: Milo / 6th grade / Stone Bridge School / Color: Blue / Change / Remove)
+     ```
+     The changed grade (6th, not 5th) is what came back, and the browser's storage holds one name only, `backpack-brief-data`. A reload is what I ran. Closing the browser and opening it again was not run (see "Not checked").
+  5. Kindergarten can be chosen as a grade : pass. On screen:
+     ```
+     PASS  Task 10: Kindergarten can be chosen as a grade (Done means 5) (the grade list holds: Choose a grade, Kindergarten, 1st grade, 2nd grade, 3rd grade, 4th grade, 5th grade, 6th grade, 7th grade, 8th grade, 9th grade, 10th grade, 11th grade, 12th grade)
+     ```
+     Juno was added in Kindergarten, shows as "Kindergarten", and is saved as `"grade": "K"`, the way `lib/child.ts` from Task 6 writes it.
+
+  The Task 9 gap:
+
+  6. Next.js can bundle `lib/storage.ts` into a page, and it works with the real browser storage : seen, yes. My Task 9 entry listed both as not checked. `NEXT_TELEMETRY_DISABLED=1 npm run build` ended with `✓ Generating static pages using 5 workers (4/4) in 65ms`, the routes `/` and `/_not-found`, exit code 0, and the dev app served the page with the family saved and loaded through `lib/storage.ts` (findings 1 to 4).
+
+  What else I saw:
+
+  7. The four checks that were already in `tests/browser_check.py` still pass, and the last two now cover the whole run (every add, change, reload and removal), not only the first look:
+     ```
+     PASS  The page shows the words "Backpack Brief" (found)
+     PASS  Nothing scrolls sideways at 375 pixels wide (page is 375 pixels wide, screen is 375)
+     PASS  The browser shows no errors (none)
+     PASS  No request goes to any address other than this computer (none)
+     PASS  Task 10: the family section shows, with no children at the start (heading "Family" and "No children yet. Add your first child below.")
+     PASS  Task 10: nothing scrolls sideways at 375 pixels wide with two children and with a change form open, and Cancel changes nothing (with the list: page 375, screen 375; with a change form open: page 375, screen 375; after Cancel the list shows: Juno / Kindergarten / Birch Lane School / Color: Teal / Change / Remove)
+     ```
+     The run ended with `Screenshot saved: tmp/browser_check.png`, `The app was stopped.`, exit code 0. Fifteen lines, all PASS, no FAIL.
+  8. Nothing earlier broke, and the code holds nothing it should not. `npx --no-install tsc --noEmit` printed nothing, exit 0. `npm run lint` printed no problem, exit 0. `lib/family.ts` and `app/FamilySection.tsx` hold no name from the sample family or the sample schools, no call to a server, no passcode, no key, and no reading of settings (4 tests). `lib/family.ts` has type-only imports.
+
+- **Tests run:**
+  - `npm test`. Before my changes: `tests 703`, `pass 703`, `fail 0`, `cancelled 0`, `skipped 0`. After: `tests 751`, `pass 751`, `fail 0`, `cancelled 0`, `skipped 0`. One new file: `tests/family.test.mjs` (48 tests; all 48 passed the first time they ran). No earlier `.test.mjs` file was changed.
+  - `tests/browser_check.py`: changed. I added the Task 10 on-screen checks (one function, `family_checks`, and the lines that call it), one `import json`, and four lines to the note at the top. The four earlier checks keep their names. The screenshot is now taken with two children in the list; it is still one file, `tmp/browser_check.png`. Run once: 15 PASS, 0 FAIL, exit code 0.
+  - One slip of mine, corrected before the run and reported here: my first draft of the change made the check delete an old screenshot before taking a new one. I took that line out before running anything, so no file was deleted. I also made and then removed `tests/__pycache__`, a folder my own syntax check created.
+
+- **Traps:** This task affects no trap.
+
+- **Works well:**
+  - The rules are plain code in `lib/family.ts`, apart from the screen, so they can be tested with no browser. `addChild`, `changeChild` and `removeChild` each give a new list and leave the old one alone. Keep that.
+  - When the family section saves, it reads what is saved first and replaces only the family. A made-up item, district name and checkmark survived a removal in the real browser. Keep that: Tasks 11 and 16 depend on it.
+  - Each color is shown as a dot and also written in words ("Color: Teal"), so it does not rest on color alone.
+  - The two forms have their own names ("Add a child", "Change Milo") and each button names its child ("Remove Juno"), which made every on-screen check exact.
+  - The page fits 375 pixels wide with the list showing and with a change form open.
+  - The Builder left the home network address out of its entry and kept its own scripts outside the project.
+
+- **Not checked:**
+  - A real phone, a window 1280 pixels wide, and dark mode. The browser check ran at 375 by 812 pixels in light mode only. No Done means of this task names them (Task 21 does).
+  - Closing the browser and opening it again. I ran a reload, which is what Done means 4 says.
+  - The message "The family could not be saved on this device..." on screen. I did not make a real browser refuse a save. Task 9's tests show `saveData` returns `false` in that case.
+  - The messages "Choose a grade.", "Type the name of the child's school." and "Choose a color." on screen. They were seen from the plain code in `tests/family.test.mjs`, not on the page. Only "Type the child's name." was seen on the page.
+  - A saved child with a grade or a color the app does not know (storage text changed by hand). Not run.
+  - Whether white words can be read on each of the eight colors. Nothing puts words on a color yet (Task 13).
+  - A very long name or school name at 375 pixels wide. Not run. The boxes stop at 40 and 80 letters.
+  - The built app (`npm run start`). The browser check uses `npm run dev`. The build itself ended with no errors.
+  - `.env.local` was not opened or printed. No paid call, no install, no browser download, no commit. When I finished, `lsof -nP -iTCP:3000 -sTCP:LISTEN` printed nothing and `pgrep -fl "next dev"` found nothing: port 3000 is free.
+
+- **Notes for the owner and for later tasks:**
+  1. **A school is free text** (the Builder's Open 3). An item is matched to a child by the school name written exactly the same way, so "Birch Lane" and "Birch Lane School" would give no tag. The hint under the box says "Write the school's full name, the same way every time." Nothing more can be checked until items are on the page (Tasks 11 and 13).
+  2. **Changing or removing a child leaves the saved items as they are**, with the tags and conflicts they already had. Seen in the browser: the made-up item was untouched. This is the owner's waiting question for Task 11, not a fault of this task.
+  3. **Task 11:** the family section reads the browser's storage once, when the page opens. When "Load sample newsletters" writes a new family, the list on screen will not change by itself. Task 11's check "The family list shows Lily and Ava after the click" will need this.
+  4. **In the screenshot, a small round "N" badge sits over the word "School" in the add form.** It is the mark Next.js draws in the corner while `npm run dev` runs. Whether it is gone in the built app was not checked by me. It is not part of the page the Builder wrote.
+  5. `app/page.tsx`: `git diff --stat` counts 7 lines, because the two comment lines at the top were reworded as well as the two code lines added. Nothing else in it changed.
+  6. `tests/family.test.mjs` has two tests marked "as built" for the same-name rule. If the owner says take that rule out (question 4), those two tests go with it. That would be the owner's ruling changing a test, not a weakened test.
+
+- **Questions for the owner:** None of these fails a Done means. The first two I judge to be inside the task as written; the owner may still want a say. The last three only the owner can decide.
+  1. School as a text box. Inside the task: the task says a child has "a school", and `lib/child.ts` (Task 6, committed) already says "The parent types these four things in". Is the text box with its hint right for now?
+  2. A fixed list of eight named colors. Inside the task: it gives "a color" per child, and teal `#0F766E` and purple `#7C3AED`, the two the owner approved for the samples, are in it. The other six (Blue, Red, Green, Orange, Pink, Brown) are the Builder's choice. Are these the colors?
+  3. Two children may be given the same color. The form starts each new child on a color nobody has, but does not refuse the same one. `SPEC.md` says "a color per child" and does not say the colors must differ. Should the same color be refused?
+  4. Two children with the same name are refused ("There is already a child named ..."). No task and no ruling asks for this; the Builder added it because of the Task 6 note that two children with the same name get tags that cannot be told apart. Keep it, or take it out?
+  5. "Remove" takes the child out at once, with no "Are you sure?". Task 17 asks for that question on "Clear the app" only. Should Remove ask too?
+  6. For the team lead to carry, outside this task: one line in an earlier entry of `work/build-notes.md` (line 70) and one in an earlier entry of this file (line 27), both under Task 1, hold this computer's home network address, printed by `npm run dev`. I counted them without printing the address, and did not change them, because earlier entries are never rewritten. `CLAUDE.md` says the repository will be public one day and to keep personal details out of every file. Does the owner want those two lines changed before that?
+
+- **Answer:** PASS
+
+- **Reason:** Each of the five Done means of Task 10 passes in a real browser at 375 pixels wide with made-up children, and nothing in them is unchecked: a child added with a name, a grade, a school and a color shows in the list; a second child shows with a different color; a grade was changed and a child was removed; the children, with the changed grade, were still there after a reload; and Kindergarten is in the grade list and was chosen. `tests/browser_check.py` printed 15 PASS and no FAIL, 751 free tests pass and 0 fail, and the type check, lint and build end with no errors. The Builder's five choices are put to the owner as questions at the commit gate; none of them makes a Done means untrue.
+
+## Task 10, try 2
+
+- **Handoff:** The build-notes entry "Task 10, try 2" exists at the end of `work/build-notes.md` and ends with "READY FOR TESTING". The two app files it names as changed exist: `lib/family.ts` and `app/FamilySection.tsx`. `git status --short` at the start printed the same nine lines the entry lists (`M app/page.tsx`, `M tests/browser_check.py`, `M work/build-notes.md`, `M work/status.md`, `M work/tasks.md`, `M work/test-report.md`, `?? app/FamilySection.tsx`, `?? lib/family.ts`, `?? tests/family.test.mjs`), and `git ls-files --deleted | wc -l` printed `0`. Task 10's Status line reads "ready for testing". `work/status.md` says try 2, "2 out of 3".
+
+- **Why a try 2:** Try 1 passed. The owner did not approve the commit and sent the task back for three changes, written under "Approved by the owner" in `work/status.md` (December 28, 2026): (1) two children cannot have the same color, and the form refuses it with a plain message; (2) the color list is six colors, Teal, Purple, Blue, Green, Pink, Brown, with Red and Orange taken out; (3) "Remove" asks first, for example "Remove Lily?", and saying no removes nothing. School stays a text box and the same name twice stays refused.
+
+- **The big question:** Yes. The Family section still does what Task 10 and the spec ask (add, change and remove children, each with a name, grade, school and color, saved on the device), and it now also does the owner's three changes: the same color twice is refused in both forms, the color list is the six named colors, and "Remove" asks a question on the page that only "Yes, remove" acts on. Nothing was built ahead.
+
+- **Which skills applied:**
+  - The item-rules card (Input 8): its description read again. It does not apply: this try changes the family list only and handles no item.
+  - The browser check (Input 9): applies. I read `.claude/skills/webapp-testing/SKILL.md` again. Its lines "DO NOT read the source until you try running the script first" and "Use bundled scripts as black boxes" are information by my contract. I used none of the skill's scripts, and `with_server.py` was not run. The four limits were kept: the check opened only the owner's app on this computer (port 3000); no paste and no passcode was typed (the page has neither, and no "Load sample newsletters" button yet); `.env.local` was not opened by me (the dev app itself reads it when it starts); no browser was downloaded (Chrome already here, `channel="chrome"`).
+
+- **The owner's new rule on addresses, checked against the Builder's try 2 entry:** pass. Three searches of the entry's lines (2136 to 2316 of `work/build-notes.md`), each printing a count only: a pattern for a network address written as four numbers with dots found `0` lines; a pattern for a home folder path found `0` lines; the word `Network:` is on `1` line, which is the Builder's sentence saying the line was taken out, and the pasted app output has no "Network:" line. The entry writes this computer's own name with port 3000 in "How to try it" and in the pasted "Local:" line. That is not a home network address, so I count it as inside the rule; the owner may see it differently (question 3 below). This entry of mine holds no network address and no home folder path, and its paths are written from the project folder.
+
+- **How I looked:** All in this job. (a) `npm test` before any change of mine. (b) 19 new tests added to `tests/family.test.mjs`, with made-up children (Pip, Milo, Sol, "Kid 1" and so on) and a made-up school. (c) `tests/browser_check.py`, changed as listed under "Tests run", run once with `.venv/bin/python -B tests/browser_check.py` in the real Chrome at 375 pixels wide, with made-up children Juno, Milo and Zed. (d) `npx --no-install tsc --noEmit`, `npm run lint`, `NEXT_TELEMETRY_DISABLED=1 npm run build`, and `npm test` again at the end. I read `lib/family.ts` and `app/FamilySection.tsx` in full.
+
+- **Findings:** The owner's three changes first (1 to 3), then the five Done means (4 to 8), then the rest. Each on-screen line is copied from what `tests/browser_check.py` printed in its one run.
+
+  1. Owner change 1, two children cannot have the same color, and the form refuses it with a plain message : pass. On screen, in the add form, tried with each of the two colors already taken:
+     ```
+     PASS  Task 10: a third child with a color another child has is refused with a plain message, and nothing is saved (owner change 1, add form) (messages "Juno already has Teal. Choose a different color." and "Milo already has Blue. Choose a different color."; children on screen: 2; saved children: 2; the form still holds what was typed: yes; with the message showing: page 375, screen 375)
+     PASS  Task 10: the same child with a free color is then added, and the message is gone (list shows: Juno / Kindergarten / Birch Lane School / Color: Teal / Change / Remove ; Milo / 6th grade / Stone Bridge School / Color: Blue / Change / Remove ; Zed / 3rd grade / Far Meadow School / Color: Green / Change / Remove; message gone: yes; saved colors: ['#0F766E', '#1D4ED8', '#15803D'])
+     ```
+     In the change form, and a child keeping their own color:
+     ```
+     PASS  Task 10: changing a child to another child's color is refused with a plain message, and nothing is saved (owner change 1, change form) (message "Juno already has Teal. Choose a different color."; saved color still #1D4ED8; the change form's color list holds: Teal, Purple, Blue, Green, Pink, Brown; with the message showing: page 375, screen 375)
+     PASS  Task 10: a child keeps their own color when their grade is changed, twice (owner change 1) (after the first change: Milo / 7th grade / Stone Bridge School / Color: Blue / Change / Remove; the form opened again on Blue; after the second change: Milo / 6th grade / Stone Bridge School / Color: Blue / Change / Remove; saved color #1D4ED8)
+     ```
+     In the plain code (11 new tests, all pass): refused for each of the six colors; refused when the color is written in small letters; a refused add leaves the list as it was; a child can move to a free color; a family built by trying every color three times over ends with six children and no color twice.
+  2. Owner change 2, the color list is Teal, Purple, Blue, Green, Pink, Brown, with Red and Orange taken out : pass. On screen, in the add form:
+     ```
+     PASS  Task 10: the color list in the add form holds exactly Teal, Purple, Blue, Green, Pink, Brown, with no Red and no Orange (owner change 2) (the color list holds: Teal, Purple, Blue, Green, Pink, Brown)
+     ```
+     The change form's list is the same six (in the line under finding 1). In the plain code (4 new tests): `COLOR_CHOICES` holds those six names in that order and nothing else, teal is still `#0F766E` and purple still `#7C3AED`, and the page takes its list from `COLOR_CHOICES`.
+  3. Owner change 3, "Remove" asks first, and saying no removes nothing : pass. On screen:
+     ```
+     PASS  Task 10: "Remove" asks first, with the child's name, and removes nothing yet (owner change 3) (the question shows: Remove Zed? / Yes, remove / No, keep; children on screen: 3; saved children: 3; with the question showing: page 375, screen 375)
+     PASS  Task 10: saying no removes nothing, on screen and in what is saved, also after a reload (owner change 3) (after "No, keep" the list shows: Juno / Kindergarten / Birch Lane School / Color: Teal / Change / Remove ; Milo / 6th grade / Stone Bridge School / Color: Blue / Change / Remove ; Zed / 3rd grade / Far Meadow School / Color: Green / Change / Remove; what is saved is unchanged: yes; after a reload the list shows 3 children: ['Juno', 'Milo', 'Zed'])
+     PASS  Task 10: saying yes removes that child only (owner change 3) (list shows: Juno / Kindergarten / Birch Lane School / Color: Teal / Change / Remove ; Milo / 6th grade / Stone Bridge School / Color: Blue / Change / Remove; saved children: ['Juno', 'Milo'])
+     PASS  Task 10: the page opened no browser pop-up; the question before a removal is on the page itself (none)
+     ```
+     "What is saved is unchanged" compares the whole saved text before and after "No, keep". In the code (2 new tests): the only place that saves a family with a child taken out is the function that runs after "Yes, remove".
+  4. Done means 1, I can add a child with a name, a grade, a school, and a color, and the child shows in the list : pass.
+     ```
+     PASS  Task 10: a child added with a name, a grade, a school and a color shows in the list (Done means 1) (list shows: Juno / Kindergarten / Birch Lane School / Color: Teal / Change / Remove; dot color rgb(15, 118, 110))
+     PASS  Task 10: an empty form adds no child and shows a message (message "Type the child's name.", children on screen: none)
+     ```
+  5. Done means 2, I can add a second child with a different color : pass.
+     ```
+     PASS  Task 10: a second child with a different color shows in the list (Done means 2) (list shows: Juno / Kindergarten / Birch Lane School / Color: Teal / Change / Remove ; Milo / 5th grade / Stone Bridge School / Color: Blue / Change / Remove; dot colors rgb(15, 118, 110) and rgb(29, 78, 216); the form started the second child on #7C3AED, the first child has #0F766E)
+     ```
+  6. Done means 3, I can change a child's grade and I can remove a child : pass.
+     ```
+     PASS  Task 10: a child's grade can be changed, and nothing else changes (Done means 3) (list shows: Juno / Kindergarten / Birch Lane School / Color: Teal / Change / Remove ; Milo / 6th grade / Stone Bridge School / Color: Blue / Change / Remove)
+     PASS  Task 10: a child can be removed, the other child stays, and the other saved parts are kept (Done means 3) (list shows: Milo / 6th grade / Stone Bridge School / Color: Blue / Change / Remove; saved children: ['Milo']; other saved parts kept: 1 item, district ['Area Q Schools'], checkmarks ['made-up-1'])
+     PASS  Task 10: removing the last child gives the empty list again, also after a reload ("No children yet." shows again after a reload; saved children: [])
+     ```
+     A removal is now two clicks: "Remove", then "Yes, remove".
+  7. Done means 4, after I reload the page, the children are still there : pass.
+     ```
+     PASS  Task 10: after a reload both children are still there, the same (Done means 4) (after the reload the list shows: Juno / Kindergarten / Birch Lane School / Color: Teal / Change / Remove ; Milo / 6th grade / Stone Bridge School / Color: Blue / Change / Remove; saved in the browser under ['backpack-brief-data']: [{"name": "Juno", "grade": "K", "school": "Birch Lane School", "color": "#0F766E"}, {"name": "Milo", "grade": "6", "school": "Stone Bridge School", "color": "#1D4ED8"}])
+     PASS  Task 10: after a reload the removed child is still gone (Done means 3 and 4) (after the reload the list shows: Milo / 6th grade / Stone Bridge School / Color: Blue / Change / Remove)
+     ```
+  8. Done means 5, Kindergarten can be chosen as a grade : pass.
+     ```
+     PASS  Task 10: Kindergarten can be chosen as a grade (Done means 5) (the grade list holds: Choose a grade, Kindergarten, 1st grade, 2nd grade, 3rd grade, 4th grade, 5th grade, 6th grade, 7th grade, 8th grade, 9th grade, 10th grade, 11th grade, 12th grade)
+     ```
+  9. The owner's two answers that need no change still hold : pass. School is still a text box (the checks above type the school in). The same name twice is still refused: the two try 1 tests marked "as built" pass unchanged, and one new test shows the name message comes first when both the name and the color are taken.
+  10. The whole page, and nothing earlier broke : pass.
+      ```
+      PASS  The page shows the words "Backpack Brief" (found)
+      PASS  Nothing scrolls sideways at 375 pixels wide (page is 375 pixels wide, screen is 375)
+      PASS  The browser shows no errors (none)
+      PASS  No request goes to any address other than this computer (none)
+      PASS  Task 10: the family section shows, with no children at the start (heading "Family" and "No children yet. Add your first child below.")
+      PASS  Task 10: nothing scrolls sideways at 375 pixels wide with two children and with a change form open, and Cancel changes nothing (with the list: page 375, screen 375; with a change form open: page 375, screen 375; after Cancel the list shows: Juno / Kindergarten / Birch Lane School / Color: Teal / Change / Remove)
+      ```
+      The run ended with `Screenshot saved: tmp/browser_check.png`, `The app was stopped.`, exit code 0. Twenty-four lines, all PASS, no FAIL. `npx --no-install tsc --noEmit` printed nothing, exit 0. `npm run lint` printed no problem, exit 0. `NEXT_TELEMETRY_DISABLED=1 npm run build` ended with the routes `/` and `/_not-found` and `(Static)  prerendered as static content`, exit 0. `git diff --stat -- lib app` shows `app/page.tsx` with the same 7 changed lines as in try 1, so the Builder did not touch it in this try.
+
+- **The try 1 findings, one by one:**
+  - Findings 1 to 5 (the five Done means): still pass. They are findings 4 to 8 above. The same on-screen checks, with the same names, passed again; only the removals needed one more click (see "Tests run").
+  - Finding 6 (Next.js bundles `lib/storage.ts`, and it works with the real browser storage): still holds. The build ended clean and the page saved and loaded through it.
+  - Finding 7 (the four whole-page checks): still pass, finding 10 above.
+  - Finding 8 (type check, lint, no sample name, no server call, no passcode): still holds. All 48 try 1 tests in `tests/family.test.mjs` pass unchanged.
+  - Did the three changes break anything else? Not that I found. All 703 tests from before Task 10 pass, and no other app file changed.
+  - Try 1 questions 2, 3 and 5 are answered by the owner's three changes; questions 1 and 4 by the owner's "no change"; question 6 by the owner's address change. Try 1 notes 1 to 5 still stand. Note 6 is settled: the owner kept the same-name rule, so its two tests stay.
+
+- **Tests run:**
+  - `npm test`. Before my changes: `tests 751`, `pass 751`, `fail 0`, `cancelled 0`, `skipped 0`. After: `tests 770`, `pass 770`, `fail 0`, `cancelled 0`, `skipped 0`.
+  - `tests/family.test.mjs`: 19 tests added in one new block headed "Try 2: the owner's three changes". All 19 passed the first time they ran. No try 1 test in it was changed or removed, and no other `.test.mjs` file was touched. No file in `tests/` is new in this try.
+  - `tests/browser_check.py`: changed, run once: 24 PASS, 0 FAIL, exit code 0. What I changed in checks that already existed, and why:
+    1. "a child can be removed, the other child stays, and the other saved parts are kept (Done means 3)": after the click on "Remove Juno" it now also clicks "Yes, remove". Why: the owner's change 3 says "Remove" asks first, so a check that expects the child gone after one click contradicts the owner's ruling. What it expects afterwards is unchanged.
+    2. "removing the last child gives the empty list again, also after a reload": the same one extra click, for the same reason.
+    3. "after a reload the removed child is still gone (Done means 3 and 4)": not changed. It failed in the Builder's run only because check 1 before it had not removed the child.
+    4. In those two checks the "Remove" button is now found by its exact name. With the question open, another thing on the page is named "Remove Juno?", and an exact name keeps the click on the button.
+    These follow the owner's new ruling. No check was weakened, skipped or deleted, and all fifteen try 1 lines keep their names.
+  - What I added to `tests/browser_check.py`: nine new lines of output (the six color names in the add form; same color refused in the add form; a free color then added; same color refused in the change form, with its six color names; a child keeps their own color; "Remove" asks first; "No, keep" removes nothing; "Yes, remove" removes that child only; no browser pop-up). One more made-up child, Zed, and four lines in the note at the top. The check now also listens for a browser pop-up and would answer "Cancel" to one.
+  - I did not run the Builder's own check scripts. They are kept outside the project and are the Builder's claim, not my evidence.
+
+- **Traps:** This task affects no trap.
+
+- **Works well:**
+  - The color rule sits in one place, `checkForm` in `lib/family.ts`, and both forms go through it. So adding and changing cannot drift apart. Keep that.
+  - The message names the other child and the color in words ("Juno already has Teal. Choose a different color."), so the parent knows what to do next. The form keeps what was typed.
+  - The question is on the page, inside the child's entry, with the child's name in it and two buttons in plain words. It fits 375 pixels wide. No browser pop-up.
+  - "No, keep" writes nothing: the saved text was the same before and after.
+  - The Builder changed two files only, left `app/page.tsx` and every test alone, and reported the three failing lines of my try 1 browser check, with the cause, in place of working round them.
+  - The Builder's entry holds no network address and no home folder path.
+
+- **Not checked:**
+  - A real phone, a window 1280 pixels wide, and dark mode. The browser check ran at 375 by 812 pixels in light mode only.
+  - A picture of the question. The saved screenshot is taken earlier in the run, with two children and no question open, and I did not look at it in this try. That the question fits was measured (page 375, screen 375), not looked at.
+  - The messages "Every color is already taken by another child." and "<name> already has that color. Choose a different color." on screen. Both were seen from the plain code only (two tests marked "as built").
+  - A child saved before this change with Red or Orange, on screen. The plain code keeps the old color when the grade is changed (one test). How the list and the change form show it was not run by me; the Builder's entry says it shows as `Color: #B91C1C`.
+  - Two children saved earlier with the same color as each other. Not run.
+  - Only one question open at a time, a change form closing an open question, and "Remove" closing an open change form without saving. Read in the code, not run on screen.
+  - The keyboard and a screen reader on the question. Not run. The keyboard focus is not moved to the question when it opens (read in the code).
+  - Closing the browser and opening it again (a reload was run), the save-failed message on screen, a very long name, and the built app with `npm run start`: as in try 1, not run.
+  - `.env.local` was not opened or printed. No paid call, no install, no browser download, no commit. When I finished, `lsof -nP -iTCP:3000 -sTCP:LISTEN` printed nothing and `pgrep -fl "next dev"` found nothing: port 3000 is free. `tests/` holds no `__pycache__` folder.
+
+- **Notes for the owner and for later tasks:**
+  1. **Six children at most.** Six colors and no shared color mean a seventh child is refused with "Every color is already taken by another child." This follows from the owner's two rulings together. `SPEC.md` says "one child or several" and gives no number.
+  2. **A taken color is still in the pick list.** Choosing it gives the message. The owner asked for a refusal with a message, and this is that.
+  3. **The form starts a new child on a free color,** as in try 1, so the message shows only when the parent picks a taken color by hand.
+  4. **The Builder's repairs.** What I see in the entry: three times a check failed once, one thing was changed, and the check then passed. Two of the changes were in the Builder's own check script (kept outside the project); one was a reworded comment in `app/FamilySection.tsx`, after my try 1 test caught a sample child's name in it. No check failed a second time after its repair. `TEAM.md` says "If the check fails, change one thing and run it again. If it fails a second time, stop". It does not say whether that counts per check or per job. I did not judge this; it is the owner's question (question 2 below). It changes no finding above.
+  5. The try 1 notes for Task 11 still stand: the family section reads the browser's storage once when the page opens, and changing or removing a child leaves saved items as they are.
+
+- **Questions for the owner:** None of these fails a check.
+  1. The Builder's five questions in its entry stand as written: the question on the page with "Yes, remove" and "No, keep"; the words of the color message; six children at most; what to do with a Red or Orange saved earlier; taken colors still listed. I saw nothing that answers them for the owner.
+  2. "One repair, then stop" in the Builder contract: one repair for each failing check, or one for the whole job? In this try there were three single repairs across three different checks.
+  3. The new rule on addresses: does this computer's own name with port 3000 (as in "How to try it" and the "Local:" line `npm run dev` prints) count as a network address? I read the rule as being about the home network address on the "Network:" line, and counted the Builder's entry as clean.
+
+- **Answer:** PASS
+
+- **Reason:** Each of the owner's three changes passes in a real browser at 375 pixels wide with made-up children: the same color is refused with a plain message in the add form and in the change form while a child keeps their own color; the color list is exactly Teal, Purple, Blue, Green, Pink, Brown in both forms; and "Remove" asks "Remove <name>?" on the page, "No, keep" removes nothing on screen or in what is saved, and "Yes, remove" removes that child only. The five Done means of Task 10 still pass, with nothing in them unchecked. `tests/browser_check.py` printed 24 PASS and no FAIL, 770 free tests pass and 0 fail, and the type check, lint and build end with no errors. The Builder's entry keeps the owner's new rule on addresses.

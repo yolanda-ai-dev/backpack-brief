@@ -4,27 +4,41 @@ The team lead updates this file after every step.
 
 ## Current task
 
-Task 10: Family setup. Sent back by the owner for three changes. Try 2 starts after the address change is committed. (Tasks 1 to 9 are done.) (Tasks 1 to 8 are done.) This run of the loop covers Tasks 9 and 10, one at a time, by the owner's order. Before Task 19, one new task is still to be planned: the look-alike merge rule (see "Waiting for my approval"). It needs a Plan v2 from the Planner and is not started.
+Task 11: "Load sample newsletters" button and the week on screen. Not started, by the owner's order. (Tasks 1 to 10 are done.) (Tasks 1 to 9 are done.) (Tasks 1 to 8 are done.) This run of the loop covers Tasks 9 and 10, one at a time, by the owner's order. Before Task 19, one new task is still to be planned: the look-alike merge rule (see "Waiting for my approval"). It needs a Plan v2 from the Planner and is not started.
 
 ## Tries used (out of 3)
 
-1 out of 3
+0 out of 3
 
 Goes up by one each time the task is handed to the Builder. Goes back to 0 when a task passes.
 
 ## Last verdict
 
-pass (Task 10, try 1)
+pass (Task 10, try 2)
 
 ## Next owner
 
-team lead
+owner
 
 The next owner is the one who works next: builder, tester, team lead, or owner. "owner" means the loop has stopped at a gate and is waiting for an answer.
 
 ## Waiting for my approval
 
-Nothing is waiting right now. The owner answered the six Task 10 questions on December 28, 2026 and sent Task 10 back as try 2. The answers are under "Approved by the owner". The next stop is the commit gate for Task 10.
+Nothing is waiting right now. Task 10's commit and its seven questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner". The run for Tasks 9 and 10 has ended. Task 11 does not start until the owner says so. When it does, the team lead first asks the owner the waiting Task 11 question (whether tags and conflicts are worked out again when the family changes).
+
+Earlier, kept for the record. Task 10 passed the Tester (try 2) and the loop stopped at the gate "Committing a passed task". It was waiting for:
+
+- A yes to commit Task 10. Files: `lib/family.ts`, `app/FamilySection.tsx`, `app/page.tsx`, `tests/family.test.mjs`, `tests/browser_check.py`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md`. Then the upload of this run's commits (Task 9, the lint change, the address change, Task 10).
+- Question 1. The question before a removal is on the page itself, "Remove <name>?", with the buttons "Yes, remove" and "No, keep". Right, or the browser's own pop-up?
+- Question 2. The words of the color message: "<other child> already has <color>. Choose a different color." Right?
+- Question 3. Six colors with no sharing means six children at most. A seventh is refused with "Every color is already taken by another child." Fine for version 1?
+- Question 4. A child saved earlier with Red or Orange keeps it until changed and shows the color's code, not a name. Only test data on this computer can be in that state. Leave it?
+- Question 5. The pick list still shows a color another child has; choosing it gives the message. Fine, or hide or grey out taken colors?
+- Question 6, about the team's rules. Does "one repair, then stop" in the Builder's contract mean one repair per failing check, or one per job? In try 2 the Builder made three single repairs across three different checks (two in its own check script, one reworded comment in app code). No check failed twice.
+- Question 7, about the new address rule. Does this computer's own name with port 3000 (the "Local:" line and "How to try it") count as a network address? The Tester read the rule as being about the home network address on the "Network:" line.
+- A look at the Tester's changes to existing checks in `tests/browser_check.py`: two remove checks got one extra click on "Yes, remove", because the owner's change 3 says Remove asks first. What they expect afterwards is unchanged. Nine new output lines were added.
+
+Earlier, kept for the record. Nothing was waiting. The owner answered the six Task 10 questions on December 28, 2026 and sent Task 10 back as try 2. The answers are under "Approved by the owner".
 
 Earlier, kept for the record. Task 10 passed the Tester (try 1) and the loop stopped at the gate "Committing a passed task". It was waiting for:
 
@@ -225,6 +239,13 @@ The team lead writes one line for each yes: the date, what was approved, and its
 - **December 28, 2026. Yes to rewrite three old lines in the work notes, as its own small change.** Line 70 of `work/build-notes.md` and line 27 of `work/test-report.md`: the home network address becomes `[address removed]`. Line 1647 of `work/build-notes.md`: the owner's home folder path becomes `[home folder]`. Commit on its own with the message "Remove a network address and a folder path from the work notes". Limit: those three lines only. The team lead shows each line before and after, with the address itself left out.
 - **December 28, 2026. New rule for the Builder and the Tester: no entry in `work/` holds a network address or a home folder path.** The "Network:" line that `npm run dev` prints is left out of every report.
 - **December 28, 2026. Note for the go-public gate, no work now.** The old Task 1 commit still holds the address in the repository's history. The team lead asks the owner about it before the repository is made public.
+- **December 28, 2026. Commit Task 10 and upload this run's four commits (Task 9, the lint change, the address change, Task 10).** Limit: `lib/family.ts`, `app/FamilySection.tsx`, `app/page.tsx`, `tests/family.test.mjs`, `tests/browser_check.py`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md` only. The repository stays private.
+- **December 28, 2026. The five Family answers: keep all five as built.** The remove question is on the page itself, "Remove <name>?", with "Yes, remove" and "No, keep". The color message reads "<other child> already has <color>. Choose a different color." Six children at most is fine for version 1. A child saved earlier with Red or Orange is left as it is. Taken colors stay in the pick list.
+- **December 28, 2026. The Tester's two changed checks in `tests/browser_check.py` (one extra click on "Yes, remove" each) are fine.** Limit: those two changes.
+- **December 28, 2026. Ruling on the team's rules: "one repair, then stop" means one repair for each failing check.** If the same check fails a second time, the Builder stops. Every repair is listed in the build notes.
+- **December 28, 2026. Ruling on the address rule: localhost is not a network address.** The rule covers this computer's address on the owner's home network, which is what the "Network:" line prints, and the owner's home folder path.
+- **December 28, 2026. Including `work/status.md` in the small commits is fine.** The team lead does it the same way next time.
+- **December 28, 2026. The run ends after Task 10. Do not start Task 11.**
 
 ## Owner checks on the live site
 
@@ -323,3 +344,7 @@ The loop's diary. The team lead adds one short line after every step: who worked
 - Task 10: tester said pass (try 1). 751 tests pass (48 new, in `tests/family.test.mjs`; no earlier `.test.mjs` file changed), lint and build end clean. First use of the browser check by the tester: it added Task 10's on-screen checks to `tests/browser_check.py`; 15 PASS, 0 FAIL, with made-up children. The team lead ran `npm test` and the browser check once more and saw the same. The Task 9 gap is closed: Next.js bundles `lib/storage.ts` and it works with the real browser storage. Not checked: a real phone, a wide window, dark mode, the save-failed message, three form messages on screen, the built app with `npm run start`. Loop stopped at the commit gate, waiting for the owner, with six questions. Notes for Task 11: the family section reads storage once when the page opens; changing or removing a child leaves saved items and tags as they are. One command of the team lead was refused by the `secrets-guard` hook before it ran (it held the text `.env` in a search next to a Python command); nothing was read, the hook was not changed, and the check was rerun without that search
 - Task 10: owner did not approve the commit and sent it back as try 2 for three changes (no two children with the same color; six colors, Red and Orange taken out; Remove asks first). School as a text box and the refused same name stay. Owner also ordered a small change of its own first: three old lines in the work notes lose a network address and a home folder path
 - Address change, outside any task: team lead rewrote three old lines after the owner's yes. Line 70 of `work/build-notes.md` and line 27 of `work/test-report.md` now read `[address removed]` where the home network address was; line 1647 of `work/build-notes.md` now reads `[home folder]` where the home folder path was. No other line changed. Committed on its own as "Remove a network address and a folder path from the work notes", with this file. The old Task 1 commit still holds the address in the history: a note for the go-public gate
+- Task 10: handed back to the builder, try 2, with the owner's three changes and the new rule (no network address or home folder path in any entry)
+- Task 10: builder made the three changes (try 2), ready for testing, no BLOCKED. `lib/family.ts` and `app/FamilySection.tsx` changed. The browser check as the tester wrote it for try 1 now gives 12 PASS and 3 FAIL: its three remove checks click Remove and expect the child gone at once, which the owner's change 3 no longer allows. Five questions for the owner noted in the build notes (the question on the page with "Yes, remove" and "No, keep"; the words of the new message; six children at most; an old saved Red or Orange; taken colors still listed). The builder made three single repairs, two in its own check script and one reworded comment, and asks whether "one repair, then stop" means one per check or one per job. Handed to the tester
+- Task 10: tester said pass (try 2). The owner's three changes and the five Done means all pass in Chrome at 375 pixels wide with made-up children. 770 tests pass (19 added to `tests/family.test.mjs`, no earlier test changed); the browser check prints 24 PASS, 0 FAIL; lint and build end clean. In `tests/browser_check.py` the tester gave two remove checks one extra click on "Yes, remove" to follow the owner's change 3, and added nine lines. The team lead ran `npm test`, lint and the browser check once more and saw the same, and found no network address and no home folder path in the two work notes. Not checked: a real phone, a wide window, dark mode, a child saved earlier with Red or Orange on screen, keyboard use of the question. Loop stopped at the commit gate, waiting for the owner, with seven questions
+- Task 10: owner said yes and answered the seven questions (all five Family choices stay as built; one repair for each failing check; localhost is not a network address). Team lead marked Task 10 done, set Tries used to 0, committed, and uploaded the run's four commits. The run for Tasks 9 and 10 ended here; Task 11 not started, by the owner's order
