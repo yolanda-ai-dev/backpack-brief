@@ -47,6 +47,7 @@ This file describes the team as a graph: who does what, which file carries each 
 
 - **Purpose:** Build exactly one task from `work/tasks.md` so that its Done means is true.
 - **Input:** The one task the team lead names, `SPEC.md`, the sample newsletters in `data/` (read only), and on a second or third try, the Tester's latest entry in `work/test-report.md`.
+- **Item rules:** Whenever a task fits the description of `.claude/skills/item-rules/SKILL.md`, the Builder reads that file and follows it.
 - **Output:** App code, and one entry in `work/build-notes.md`.
 - **How it works:**
   1. **Get your bearings.** Confirm you are in the `backpack-brief` folder, read the task, and check that the files it depends on exist.
@@ -68,6 +69,7 @@ This file describes the team as a graph: who does what, which file carries each 
 
 - **Purpose:** Decide whether one finished task meets its Done means, and say why, with evidence.
 - **Input:** The task, the Builder's entry in `work/build-notes.md`, the code, `SPEC.md`, and `data/README.md` as the answer key.
+- **Item rules:** Whenever a task fits the description of `.claude/skills/item-rules/SKILL.md`, the Tester checks the result against that file and lists any mismatch in `work/test-report.md` as revise.
 - **Output:** Tests in `tests/`, and one entry in `work/test-report.md`.
 - **How it works:**
   1. **Check the handoff first.** The build-notes entry exists, and every file it names exists. If not, the answer is revise, with the missing piece named. There is nothing to test yet.
