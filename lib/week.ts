@@ -89,9 +89,15 @@ export function dayLabel(day: string): string {
 
 // The words for a whole week, given its Monday:
 // "Monday, January 11 to Sunday, January 17, 2027".
+// A week that starts in one year and ends in the next shows both years:
+// "Monday, December 28, 2026 to Sunday, January 3, 2027".
 export function weekLabel(monday: string): string {
   const sunday = addDays(monday, 6);
+  const firstYear = monday.slice(0, 4);
   const year = sunday.slice(0, 4);
+  if (firstYear !== year) {
+    return `${dayLabel(monday)}, ${firstYear} to ${dayLabel(sunday)}, ${year}`;
+  }
   return `${dayLabel(monday)} to ${dayLabel(sunday)}, ${year}`;
 }
 

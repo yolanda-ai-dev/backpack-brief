@@ -583,9 +583,20 @@ test('the week code that is saved never names a passcode or a key', () => {
   }
 });
 
-test('Task 12 does not build ahead: the week view shows no tag, no original sentence, no conflict flag, no label and no checkbox yet', () => {
-  const code = ['app/WeekView.tsx', 'app/BackpackApp.tsx'].map(codeOnly).join('\n');
-  for (const word of ['childNames', 'originalSentence', 'conflictsWith', 'notApplicable', 'onlyIf', 'Conflict',
+// Changed by the Tester in Task 13, try 1.
+// Before, this was one test, "Task 12 does not build ahead: the week view
+// shows no tag, no original sentence, no conflict flag, no label and no
+// checkbox yet". It forbade twelve texts in app/WeekView.tsx and
+// app/BackpackApp.tsx: childNames, originalSentence, conflictsWith,
+// notApplicable, onlyIf, Conflict, Not applicable, Only if, Reminders,
+// type="checkbox", textarea, Clear the app.
+// Task 13 is the child tag and the original sentence, so the first two
+// are no longer forbidden. The other ten are still not built and are
+// still forbidden, now also in the new file lib/itemDisplay.ts. What
+// Task 13 added is checked in tests/item-display.test.mjs.
+test('nothing is built ahead of Task 13: the week view shows no conflict flag, no label and no checkbox yet', () => {
+  const code = ['app/WeekView.tsx', 'app/BackpackApp.tsx', 'lib/itemDisplay.ts'].map(codeOnly).join('\n');
+  for (const word of ['conflictsWith', 'notApplicable', 'onlyIf', 'Conflict',
     'Not applicable', 'Only if', 'Reminders', 'type="checkbox"', 'textarea', 'Clear the app']) {
     assert.equal(code.includes(word), false, word);
   }

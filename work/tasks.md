@@ -314,7 +314,7 @@ These are gaps the spec does not fill. None is big enough to be one of the three
 - **Trap affected:** 3 Different days.
 - **Depends on:** Task 11, and the owner's answer to Question 1.
 - **Needs the owner's yes first:** No.
-- **Status:** todo
+- **Status:** done
 
 ### Task 14: Show the conflict flag
 

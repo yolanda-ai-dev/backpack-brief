@@ -147,6 +147,7 @@ function LoadedApp() {
 
       <WeekView
         items={data.items}
+        family={data.children}
         monday={weekToShow(savedWeek, data.items)}
         onWeekChange={showWeek}
       />

@@ -1,16 +1,20 @@
 // The weekly view: one week on screen, Monday to Sunday, with each item
 // under its day.
 //
-// Each item shows its title and the name of the school or district it
-// came from. Two arrows move the view back one week and forward one
-// week. Later tasks add the child tags, the original sentence, and the
-// conflict flag.
+// Each item shows its title, its time when it has one, the name of the
+// school or district it came from, a tag for each child it is for (the
+// child's name, in that child's color), and the sentence from the
+// newsletter it came from. Two arrows move the view back one week and
+// forward one week. A later task adds the conflict flag.
 //
 // Which item is on which day, and which week comes before or after, is
-// plain code in lib/week.ts. The page above decides which week is on
-// screen and remembers it.
+// plain code in lib/week.ts. Which children an item is for is worked out
+// by lib/childTags.ts before the items get here. The page above decides
+// which week is on screen and remembers it.
 
-import type { Item } from "../lib/item";
+import type { Child } from "../lib/child";
+import type { TaggedItem } from "../lib/childTags";
+import { tagsOfItem, timeWords } from "../lib/itemDisplay";
 import { dayLabel, daysOfWeek, itemsOnDay, nextWeek, previousWeek, weekLabel } from "../lib/week";
 
 // The look of the two arrows. They are tall enough to tap on a phone.
@@ -18,11 +22,14 @@ const arrowLook = "min-h-11 rounded border border-gray-400 px-3 py-2 text-base f
 
 export default function WeekView({
   items,
+  family,
   monday,
   onWeekChange,
 }: {
-  // The items to show.
-  items: Item[];
+  // The items to show, each with the names of the children it is for.
+  items: TaggedItem[];
+  // The family list. A tag gets its color from the child in this list.
+  family: Child[];
   // The Monday of the week on screen, or null when there is no week to show.
   monday: string | null;
   // Called with the Monday of the new week when an arrow is clicked.
@@ -78,12 +85,41 @@ export default function WeekView({
                     <p className="mt-1 text-sm">Nothing on this day.</p>
                   ) : (
                     <ul aria-label={`Items on ${dayLabel(day)}`} className="mt-2 space-y-2">
-                      {dayItems.map((item) => (
-                        <li key={item.id} className="min-w-0 break-words">
-                          <p className="font-medium">{item.title}</p>
-                          <p className="text-sm">{item.source}</p>
-                        </li>
-                      ))}
+                      {dayItems.map((item) => {
+                        const tags = tagsOfItem(item, family);
+                        const time = timeWords(item);
+                        return (
+                          <li key={item.id} className="min-w-0 break-words">
+                            <p className="font-medium">{item.title}</p>
+                            {time !== null && <p className="text-sm">{time}</p>}
+                            <p className="text-sm">{item.source}</p>
+
+                            {/* One tag for each child the item is for. The
+                                child's name is written on the tag, so the
+                                color is never the only sign. */}
+                            {tags.length > 0 && (
+                              <p className="mt-1 flex flex-wrap gap-1">
+                                {tags.map((tag) => (
+                                  <span
+                                    key={tag.name}
+                                    data-child-tag={tag.name}
+                                    className="rounded px-2 py-0.5 text-sm font-medium text-white"
+                                    style={{ backgroundColor: tag.color }}
+                                  >
+                                    {tag.name}
+                                  </span>
+                                ))}
+                              </p>
+                            )}
+
+                            {/* The sentence the item came from, word for word. */}
+                            <p className="mt-1 text-sm">
+                              <span className="font-medium">From the newsletter: </span>
+                              <q>{item.originalSentence}</q>
+                            </p>
+                          </li>
+                        );
+                      })}
                     </ul>
                   )}
                 </li>

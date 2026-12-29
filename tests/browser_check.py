@@ -10,6 +10,25 @@ What it does, in order:
   4. Saves one screenshot in tmp/browser_check.png.
   5. Stops the app, even if something went wrong on the way.
 
+Task 13, try 1: a fourth block of checks, for the child tag in the
+child's color and the original sentence on every item, and for the
+owner's extra check (a week that crosses New Year shows both years).
+It starts from an empty browser storage and uses "Load sample
+newsletters", the two arrows and the family section. Its last checks
+put a made-up family and made-up items into the browser storage, the
+way the Task 10 check does, to see that no name or color is typed into
+the page. The screenshot is now taken once more, with the tags and the
+sentences of the week of January 11 on screen.
+Three earlier helpers were brought up to date in Task 13, because an
+item now shows more than its title and its source. Each has a note
+beside it that says what it was before:
+  - lines_on (Tasks 11 and 12) reads the title and the source of an
+    item apart from its time, its tags and its sentence;
+  - early_release_once (Task 11) no longer counts the early release's
+    own sentence as a second early release;
+  - week_words (Task 12) writes both years for a week that crosses New
+    Year, by the owner's ruling of December 29, 2026.
+
 Task 12, try 1: a third block of checks, for the previous and next week
 arrows. It starts from an empty browser storage, clicks "Load sample
 newsletters" and the two arrows only, and reads the screen and what is
@@ -42,6 +61,7 @@ It never downloads a browser. It uses the Chrome already on this computer.
 
 import json
 import os
+import re
 import signal
 import socket
 import subprocess
@@ -783,6 +803,109 @@ CONCERT = "Winter Band Concert in the gym"
 BOARD = "School Board meeting on proposed boundary changes"
 INFO_NIGHT = "High School Information Night"
 
+# ----- How one item on screen is read (added in Task 13, try 1) -----
+# Since Task 13 an item shows more than its title and its source: its
+# time when it has one, a tag for each child, and its sentence. These
+# helpers read the parts of an item apart, so that the checks of Tasks 11
+# and 12 still look at what they were written for (the right title and
+# source under the right day), and the checks of Task 13 can look at the
+# rest.
+
+# A time the way the page writes it: "12:15 PM" or "6:00 PM to 7:30 PM".
+TIME_ON_SCREEN = re.compile(r"^\d{1,2}:\d{2} (AM|PM)( to \d{1,2}:\d{2} (AM|PM))?$")
+# The words the page writes before an item's original sentence.
+SENTENCE_WORDS = "From the newsletter:"
+
+READ_ITEMS = """(boxes) => boxes.map((box) => {
+    const seen = (el) => {
+        const r = el.getBoundingClientRect();
+        const s = getComputedStyle(el);
+        return {
+            left: r.left, right: r.right, width: r.width, height: r.height,
+            shown: r.width > 0 && r.height > 0 && s.visibility !== "hidden"
+                && s.display !== "none" && Number(s.opacity) > 0,
+        };
+    };
+    const tags = Array.from(box.querySelectorAll("[data-child-tag]")).map((el) => ({
+        name: el.innerText.trim(),
+        mark: el.getAttribute("data-child-tag"),
+        color: getComputedStyle(el).backgroundColor,
+        words: getComputedStyle(el).color,
+        ...seen(el),
+    }));
+    // The smallest part of the item that holds the sentence and its words.
+    const holders = Array.from(box.querySelectorAll("*")).filter(
+        (el) => el.innerText && el.innerText.trim().startsWith("From the newsletter:")
+            && el.innerText.trim().length > "From the newsletter:".length
+    );
+    const holder = holders.length ? holders[holders.length - 1] : null;
+    return {
+        text: box.innerText,
+        tags,
+        sentence_box: holder ? seen(holder) : null,
+        clickable: box.querySelectorAll(
+            "button, a, summary, details, input, [role=button], [onclick]"
+        ).length,
+    };
+})"""
+
+
+def items_under(page, day):
+    """The items under one day, each as its parts.
+
+    title: the first line. times: the lines that are a time. tags: one
+    for each child tag (name, color, color of the words). sentences: the
+    lines that start with "From the newsletter:", without those words.
+    rest: every other line. When the page is right, rest is exactly one
+    line, the name of the school or district.
+    """
+    boxes = page.get_by_role("list", name=f"Items on {day}", exact=True)
+    if boxes.count() == 0:
+        return []
+    found = []
+    for raw in boxes.get_by_role("listitem").evaluate_all(READ_ITEMS):
+        lines = [part.strip() for part in raw["text"].splitlines() if part.strip()]
+        title = lines[0] if lines else ""
+        rest = lines[1:]
+        sentences = [
+            line[len(SENTENCE_WORDS):].strip() for line in rest
+            if line.startswith(SENTENCE_WORDS)
+        ]
+        rest = [line for line in rest if not line.startswith(SENTENCE_WORDS)]
+        times = [line for line in rest if TIME_ON_SCREEN.match(line)]
+        rest = [line for line in rest if not TIME_ON_SCREEN.match(line)]
+        # A tag's name is one line of the item. Take each one out once.
+        tag_lines_missing = []
+        for tag in raw["tags"]:
+            if tag["name"] in rest:
+                rest.remove(tag["name"])
+            else:
+                tag_lines_missing.append(tag["name"])
+        found.append({
+            "day": day,
+            "title": title,
+            "times": times,
+            "tags": raw["tags"],
+            "tag_lines_missing": tag_lines_missing,
+            "sentences": sentences,
+            "sentence_box": raw["sentence_box"],
+            "clickable": raw["clickable"],
+            "rest": rest,
+            "text": raw["text"],
+        })
+    return found
+
+
+def item_line(item):
+    """ "title | source" for one item on screen.
+
+    The time, the child tags and the sentence are left out; the Task 13
+    checks look at those. Any other line the item shows stays in, so an
+    item with no source name, or with a line nobody expects, still makes
+    the Task 11 and Task 12 checks fail.
+    """
+    return " | ".join([item["title"]] + item["rest"])
+
 
 def sample_checks(page, requests_seen):
     """The on-screen checks for Task 11. Returns a list of (name, passed, detail)."""
@@ -826,15 +949,14 @@ def sample_checks(page, requests_seen):
             .get_by_role("heading").all_inner_texts()
         ]
 
+    # Changed in Task 13, try 1. Before, this joined every line of text of
+    # an item, which was the title and the source and nothing else. An
+    # item now also shows its time, its child tags and its sentence, so
+    # the title and the source are read apart from those (see item_line).
+    # What the checks below expect of "title | source" is unchanged.
     def lines_on(day):
         """The items under one day: "title | source" for each."""
-        items = page.get_by_role("list", name=f"Items on {day}", exact=True)
-        if items.count() == 0:
-            return []
-        return [
-            " | ".join(part.strip() for part in text.splitlines() if part.strip())
-            for text in items.get_by_role("listitem").all_inner_texts()
-        ]
+        return [item_line(item) for item in items_under(page, day)]
 
     def all_lines():
         return [line for day in day_headings() for line in lines_on(day)]
@@ -1026,6 +1148,17 @@ def sample_checks(page, requests_seen):
             if "early release" in line.lower()
         ]
         in_body = page.inner_text("body").lower().count("early release")
+        # Changed in Task 13, try 1. Before, the words "early release" had
+        # to be on the whole page exactly once. The item now also shows
+        # its own sentence, which starts with "Early release:". So the
+        # words are counted inside the one early-release item, and they
+        # must be nowhere else on the page: still one early release.
+        in_that_item = sum(
+            item["text"].lower().count("early release")
+            for day in day_headings()
+            for item in items_under(page, day)
+            if "early release" in item["title"].lower()
+        )
         in_saved = [
             (i["title"], i["date"], i["startTime"]) for i in saved()["items"]
             if "early release" in i["title"].lower()
@@ -1033,13 +1166,15 @@ def sample_checks(page, requests_seen):
         ok = (
             len(on_screen) == 1
             and on_screen[0].endswith("under Wednesday, January 13")
-            and in_body == 1
+            and in_body - in_that_item == 0
             and len(in_saved) == 1
             and in_saved[0][1:] == ("2027-01-13", "12:15")
         )
         return ok, (
             f"on screen: {on_screen}; the words \"early release\" are on the whole page "
-            f"{in_body} time(s); saved: {in_saved}; Wednesday holds: "
+            f"{in_body} time(s), {in_that_item} of them inside that one item (its title "
+            f"and its own sentence) and {in_body - in_that_item} anywhere else; saved: "
+            f"{in_saved}; Wednesday holds: "
             f"{' ; '.join(lines_on('Wednesday, January 13'))}"
         )
 
@@ -1490,15 +1625,14 @@ def week_arrow_checks(page, requests_seen):
             .get_by_role("heading").all_inner_texts()
         ]
 
+    # Changed in Task 13, try 1. Before, this joined every line of text of
+    # an item, which was the title and the source and nothing else. An
+    # item now also shows its time, its child tags and its sentence, so
+    # the title and the source are read apart from those (see item_line).
+    # What the checks below expect of "title | source" is unchanged.
     def lines_on(day):
         """The items under one day: "title | source" for each."""
-        items = page.get_by_role("list", name=f"Items on {day}", exact=True)
-        if items.count() == 0:
-            return []
-        return [
-            " | ".join(part.strip() for part in text.splitlines() if part.strip())
-            for text in items.get_by_role("listitem").all_inner_texts()
-        ]
+        return [item_line(item) for item in items_under(page, day)]
 
     def all_lines():
         return [line for day in day_headings() for line in lines_on(day)]
@@ -1519,8 +1653,18 @@ def week_arrow_checks(page, requests_seen):
     def day_words(day):
         return f"{day.strftime('%A')}, {day.strftime('%B')} {day.day}"
 
+    # Changed in Task 13, try 1. Before, every week was written with one
+    # year, the Sunday's. The owner ruled on December 29, 2026 that a week
+    # that crosses New Year shows both years, as in "Monday, December 28,
+    # 2026 to Sunday, January 3, 2027". A week inside one year is written
+    # as before.
     def week_words(monday):
         sunday = monday + datetime.timedelta(days=6)
+        if monday.year != sunday.year:
+            return (
+                f"{day_words(monday)}, {monday.year} to "
+                f"{day_words(sunday)}, {sunday.year}"
+            )
         return f"{day_words(monday)} to {day_words(sunday)}, {sunday.year}"
 
     def week_days(monday):
@@ -2006,6 +2150,764 @@ def week_arrow_checks(page, requests_seen):
     return results
 
 
+# ---------------------------------------------------------------------
+# Task 13: the child tag in the child's color and the original sentence
+# on every item, and the owner's extra check on the week over New Year.
+# It clicks the sample button, the two arrows, and "Change" and "Remove"
+# in the family section. It types no passcode and sends no paste. Its
+# last checks put a made-up family and made-up items into the browser
+# storage, the way the Task 10 check does.
+# ---------------------------------------------------------------------
+
+EARLY_RELEASE = "Early release for teacher training"
+FIELD_TRIP = "3rd grade field trip to the Science Discovery Museum"
+FIELD_TRIP_SENTENCE = "Our 3rd graders visit the Science Discovery Museum on Friday, January 22."
+NO_SCHOOL = "No school: Martin Luther King Jr. Day"
+NEW_YEAR_LINE = "Monday, December 28, 2026 to Sunday, January 3, 2027"
+WHITE = "rgb(255, 255, 255)"
+
+
+def contrast(color_a, color_b):
+    """How far apart two colors are for reading, from 1 (the same) to 21."""
+    def light(color):
+        parts = [int(n) / 255 for n in re.findall(r"\d+", color)[:3]]
+        parts = [p / 12.92 if p <= 0.03928 else ((p + 0.055) / 1.055) ** 2.4 for p in parts]
+        return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+    high, low = sorted([light(color_a), light(color_b)], reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def tag_and_sentence_checks(page, requests_seen):
+    """The on-screen checks for Task 13. Returns a list of (name, passed, detail)."""
+    import datetime
+
+    results = []
+    kept = {}
+
+    def step(name, check):
+        """Run one check. A crash in a check is a FAIL, not the end of the run."""
+        try:
+            passed, detail = check()
+        except Exception as error:
+            first_line = str(error).strip().splitlines()[0] if str(error).strip() else repr(error)
+            passed, detail = False, f"could not finish: {first_line}"
+        results.append((f"Task 13: {name}", bool(passed), detail))
+
+    def saved_text():
+        return page.evaluate("key => window.localStorage.getItem(key)", STORAGE_KEY)
+
+    def saved():
+        return json.loads(saved_text())
+
+    def set_week(monday):
+        page.evaluate("([key, text]) => window.localStorage.setItem(key, text)",
+                      [WEEK_KEY, monday])
+
+    def reload():
+        page.reload(wait_until="load")
+        page.wait_for_load_state("networkidle")
+        page.get_by_role("form", name="Add a child").wait_for()
+
+    def sample_button():
+        return page.get_by_role("button", name=BUTTON_WORDS, exact=True)
+
+    def previous_arrow():
+        return page.get_by_role("button", name=PREVIOUS_WORDS, exact=True)
+
+    def next_arrow():
+        return page.get_by_role("button", name=NEXT_WORDS, exact=True)
+
+    def week_section():
+        return page.locator('section[aria-labelledby="week-heading"]')
+
+    def week_line():
+        return week_section().locator("p").first.inner_text().strip()
+
+    def wait_for_week(line):
+        week_section().locator("p").first.filter(has_text=line).wait_for()
+
+    def day_headings():
+        return [
+            text.strip()
+            for text in page.get_by_role("list", name="Days of the week")
+            .get_by_role("heading").all_inner_texts()
+        ]
+
+    def week_items():
+        return [item for day in day_headings() for item in items_under(page, day)]
+
+    def with_title(items, title):
+        return [item for item in items if item["title"] == title]
+
+    def tag_pairs(item):
+        return [(tag["name"], tag["color"]) for tag in item["tags"]]
+
+    def tag_names(item):
+        return [tag["name"] for tag in item["tags"]]
+
+    def family_row(name):
+        return page.get_by_role("list", name="Children").get_by_role("listitem") \
+            .filter(has_text=name)
+
+    def dot_color(name):
+        """The color of the round dot beside a child in the family list."""
+        return family_row(name).locator('span[aria-hidden="true"]').first.evaluate(
+            "el => getComputedStyle(el).backgroundColor"
+        )
+
+    def saved_color(name):
+        found = [c["color"] for c in saved()["children"] if c["name"] == name]
+        return hex_to_rgb(found[0]) if len(found) == 1 else None
+
+    def widths():
+        return page.evaluate(
+            """() => ({
+                page: Math.max(
+                    document.documentElement.scrollWidth,
+                    document.body.scrollWidth
+                ),
+                screen: document.documentElement.clientWidth,
+            })"""
+        )
+
+    # Worked out here, apart from the app's own code.
+    def day_words(day):
+        return f"{day.strftime('%A')}, {day.strftime('%B')} {day.day}"
+
+    def week_days(monday):
+        return [monday + datetime.timedelta(days=n) for n in range(7)]
+
+    def clock_words(time):
+        if not time:
+            return None
+        hours, minutes = time.split(":")
+        hours = int(hours)
+        return f"{12 if hours % 12 == 0 else hours % 12}:{minutes} {'AM' if hours < 12 else 'PM'}"
+
+    def time_words(item):
+        start, end = clock_words(item.get("startTime")), clock_words(item.get("endTime"))
+        if start is None:
+            return None
+        return start if end is None else f"{start} to {end}"
+
+    def expected_under(day):
+        """What one day should show, worked out from what is saved."""
+        data = saved()
+        text = day.isoformat()
+        expected = []
+        for item in data["items"]:
+            first = item.get("date")
+            if first is None:
+                continue
+            last = item.get("endDate") or first
+            if first <= text <= last:
+                names = item.get("childNames", [])
+                time = time_words(item)
+                expected.append({
+                    "title": item["title"],
+                    "source": [item["source"]],
+                    "times": [time] if time else [],
+                    # One tag for each child the item is for, in the order
+                    # of the family list, in the color the child has now.
+                    "tags": [(c["name"], hex_to_rgb(c["color"]))
+                             for c in data["children"] if c["name"] in names],
+                    "sentences": [item["originalSentence"]],
+                })
+        return expected
+
+    def shown(item):
+        return {
+            "title": item["title"],
+            "source": item["rest"],
+            "times": item["times"],
+            "tags": tag_pairs(item),
+            "sentences": item["sentences"],
+        }
+
+    def faults(item, screen_width):
+        """What is wrong with how one item shows its tags and its sentence."""
+        wrong = []
+        for tag in item["tags"]:
+            if not tag["shown"]:
+                wrong.append(f"the tag {tag['name']} cannot be seen")
+            if tag["name"] != tag["mark"] or not tag["name"]:
+                wrong.append(f"a tag is marked {tag['mark']} but reads \"{tag['name']}\"")
+            if tag["left"] < 0 or tag["right"] > screen_width + 0.5:
+                wrong.append(f"the tag {tag['name']} runs off the screen")
+            if contrast(tag["words"], tag["color"]) < 4.5:
+                wrong.append(f"the name on the tag {tag['name']} is hard to read")
+        if item["tag_lines_missing"]:
+            wrong.append(f"tag names not in the item's text: {item['tag_lines_missing']}")
+        if len(item["sentences"]) != 1 or not item["sentences"][0]:
+            wrong.append(f"{len(item['sentences'])} sentences")
+        box = item["sentence_box"]
+        if box is None or not box["shown"]:
+            wrong.append("the sentence cannot be seen")
+        elif box["left"] < 0 or box["right"] > screen_width + 0.5:
+            wrong.append("the sentence runs off the screen")
+        return [f"{item['title']}: {w}" for w in wrong]
+
+    # ----- The samples, the week of January 11 -----
+
+    def load_samples():
+        page.evaluate("() => window.localStorage.clear()")
+        reload()
+        kept["requests_at_start"] = len(requests_seen)
+        sample_button().click()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        kept["week"] = week_items()
+        kept["lily"] = dot_color("Lily")
+        kept["ava"] = dot_color("Ava")
+        ok = week_line() == WEEK_LINE and len(kept["week"]) == 14
+        return ok, (
+            f"week line: {week_line()}; item lines: {len(kept['week'])}; Lily's dot in "
+            f"the family list is {kept['lily']}, Ava's is {kept['ava']}"
+        )
+
+    step("the samples are loaded and the week of January 11 is on screen", load_samples)
+
+    def one_tag(title, day, name):
+        items = with_title(items_under(page, day), title)
+        color = kept["lily" if name == "Lily" else "ava"]
+        ok = (
+            len(items) == 1
+            and tag_pairs(items[0]) == [(name, color)]
+            and color == saved_color(name)
+            and items[0]["tags"][0]["shown"]
+            and name in items[0]["text"]
+        )
+        return ok, (
+            f"under {day}, \"{title}\" shows the tags "
+            f"{[(t['name'], t['color'], 'words ' + t['words']) for i in items for t in i['tags']]}; "
+            f"{name}'s dot in the family list is {color}; {name}'s saved color is "
+            f"{saved_color(name)}"
+        )
+
+    step("Family Math Night shows a tag \"Lily\" in Lily's color (Done means 1)",
+         lambda: one_tag(MATH_NIGHT, "Thursday, January 14", "Lily"))
+    step("the Winter Band Concert shows a tag \"Ava\" in Ava's color (Done means 1)",
+         lambda: one_tag(CONCERT, "Thursday, January 14", "Ava"))
+
+    def colors_differ():
+        math = with_title(kept["week"], MATH_NIGHT)[0]["tags"][0]["color"]
+        concert = with_title(kept["week"], CONCERT)[0]["tags"][0]["color"]
+        ok = kept["lily"] != kept["ava"] and math != concert
+        return ok, (
+            f"in the family list: Lily {kept['lily']}, Ava {kept['ava']}; on the tags: "
+            f"Lily {math}, Ava {concert}"
+        )
+
+    step("Lily's color and Ava's color are different (Done means 2)", colors_differ)
+
+    def early_release_lily():
+        wednesday = items_under(page, "Wednesday, January 13")
+        release = with_title(wednesday, EARLY_RELEASE)
+        ok = (
+            len(release) == 1
+            and tag_pairs(release[0]) == [("Lily", kept["lily"])]
+            and release[0]["times"] == ["12:15 PM"]
+        )
+        return ok, (
+            "under Wednesday, January 13: "
+            + " ; ".join(
+                f"{i['title']} / time {i['times'] or 'none'} / tags {tag_names(i)}"
+                for i in release
+            )
+        )
+
+    step("the early release on January 13 shows Lily's tag and the time 12:15 PM "
+         "(Done means 3, trap 3)", early_release_lily)
+
+    def full_day_ava():
+        wednesday = items_under(page, "Wednesday, January 13")
+        for_ava = [i for i in wednesday
+                   if "Ava" in tag_names(i) and "Lily" not in tag_names(i)]
+        full_day = [i for i in for_ava if "regular full day" in i["text"].lower()]
+        # No item for Ava on that day is an early release or shows 12:15.
+        early = [i["title"] for i in wednesday if "Ava" in tag_names(i)
+                 and ("early release" in i["title"].lower() or "12:15 PM" in i["times"])]
+        ok = (
+            len(full_day) == 1
+            and tag_pairs(full_day[0]) == [("Ava", kept["ava"])]
+            and not early
+        )
+        return ok, (
+            "under Wednesday, January 13, the items with Ava's tag and not Lily's: "
+            + " ; ".join(
+                f"{i['title']} / time {i['times'] or 'none'} / tags {tag_names(i)} / "
+                f"sentence \"{' '.join(i['sentences'])}\""
+                for i in for_ava
+            )
+            + f"; of these, saying \"regular full day\": {[i['title'] for i in full_day]}; "
+            f"items with Ava's tag that are an early release or show 12:15 PM: {early or 'none'}"
+        )
+
+    step("an item on January 13 with Ava's tag says it is a regular full day "
+         "(Done means 3, trap 3)", full_day_ava)
+
+    def every_item_has_a_tag():
+        fewest = min(len(i["tags"]) for i in kept["week"])
+        none = [i["title"] for i in kept["week"] if not i["tags"]]
+        per_item = [f"{i['title']}: {'+'.join(tag_names(i))}" for i in kept["week"]]
+        ok = len(kept["week"]) == 14 and fewest >= 1 and not none
+        return ok, (
+            f"{len(kept['week'])} item lines, the fewest tags on one: {fewest}; with no "
+            f"tag: {none or 'none'}; the tags: {' ; '.join(per_item)}"
+        )
+
+    step("every item in the week of January 11 has at least one child tag (Done means 4)",
+         every_item_has_a_tag)
+
+    def week_as_saved(monday):
+        """Compare every day of the week on screen with what is saved."""
+        wrong = []
+        count = 0
+        for day in week_days(monday):
+            on_screen = [shown(i) for i in items_under(page, day_words(day))]
+            count += len(on_screen)
+            if on_screen != expected_under(day):
+                wrong.append(day_words(day))
+        return wrong, count
+
+    def january_11_as_saved():
+        wrong, count = week_as_saved(datetime.date(2027, 1, 11))
+        return not wrong and count == 14, (
+            f"{count} item lines compared, each with its title, time, source, tags "
+            f"with their colors, and sentence; days that differ: {wrong or 'none'}"
+        )
+
+    step("each item of the week of January 11 shows the title, the time, the source, "
+         "the tags (in family order, in each child's color) and the sentence that are "
+         "saved for it", january_11_as_saved)
+
+    def sentences_with_no_click():
+        screen = widths()["screen"]
+        wrong = [w for i in kept["week"] for w in faults(i, screen)]
+        clickable = [i["title"] for i in kept["week"] if i["clickable"]]
+        by_title = {}
+        for item in saved()["items"]:
+            by_title.setdefault(item["title"], set()).add(item["originalSentence"])
+        not_the_saved_one = [
+            i["title"] for i in kept["week"]
+            if len(i["sentences"]) != 1 or i["sentences"][0] not in by_title.get(i["title"], set())
+        ]
+        ok = not wrong and not clickable and not not_the_saved_one and len(kept["week"]) == 14
+        example = kept["week"][0]
+        return ok, (
+            f"{len(kept['week']) - len(not_the_saved_one)} of {len(kept['week'])} items "
+            f"show their saved sentence, with nothing clicked since the samples were "
+            f"loaded; things to click inside an item: {clickable or 'none'}; faults: "
+            f"{wrong or 'none'}; for example \"{example['title']}\" shows: "
+            f"{SENTENCE_WORDS} {example['sentences'][0] if example['sentences'] else ''}"
+        )
+
+    step("every item of the week of January 11 shows its original sentence, with no "
+         "click (Done means 6)", sentences_with_no_click)
+
+    def tags_can_be_read():
+        screen = widths()
+        tags = [t for i in kept["week"] for t in i["tags"]]
+        words = sorted({t["words"] for t in tags})
+        lowest = min(contrast(t["words"], t["color"]) for t in tags)
+        heights = sorted({round(t["height"]) for t in tags})
+        SCREENSHOT.parent.mkdir(exist_ok=True)
+        page.screenshot(path=str(SCREENSHOT), full_page=True)
+        ok = (
+            all(t["shown"] and t["name"] == t["mark"] for t in tags)
+            and all(t["left"] >= 0 and t["right"] <= screen["screen"] + 0.5 for t in tags)
+            and lowest >= 4.5
+            and screen["page"] <= screen["screen"]
+        )
+        return ok, (
+            f"{len(tags)} tags in the week; each has the child's name written on it; "
+            f"color of the words: {words}; lowest contrast between the words and the "
+            f"tag color: {lowest:.1f} to 1; tag heights in pixels: {heights}; all inside "
+            f"the screen; page {screen['page']}, screen {screen['screen']}; screenshot "
+            "taken with the tags and sentences on screen"
+        )
+
+    step(f"the name is written on every tag and can be read, and nothing scrolls "
+         f"sideways at {PHONE_WIDTH} pixels wide", tags_can_be_read)
+
+    def nothing_built_ahead():
+        boxes = page.locator('input[type="checkbox"]').count()
+        paste = page.locator("textarea").count()
+        passcode = page.locator('input[type="password"]').count()
+        buttons = week_section().get_by_role("button").count()
+        ok = boxes == 0 and paste == 0 and passcode == 0 and buttons == 2
+        return ok, (
+            f"checkboxes on the page: {boxes}; paste boxes: {paste}; passcode boxes: "
+            f"{passcode}; buttons in the week section: {buttons} (the two arrows)"
+        )
+
+    step("nothing is built ahead on screen: no checkbox, no paste box, no passcode box",
+         nothing_built_ahead)
+
+    # ----- The week of January 18 -----
+
+    def no_school_both_tags():
+        next_arrow().click()
+        wait_for_week(NEXT_WEEK_LINE)
+        kept["next_week"] = week_items()
+        monday = with_title(items_under(page, "Monday, January 18"), NO_SCHOOL)
+        ok = (
+            len(monday) == 1
+            and tag_pairs(monday[0]) == [("Lily", kept["lily"]), ("Ava", kept["ava"])]
+            and all(t["shown"] for t in monday[0]["tags"])
+        )
+        return ok, (
+            f"week line: {week_line()}; under Monday, January 18, \"{NO_SCHOOL}\" shows "
+            f"the tags {[tag_pairs(i) for i in monday]}"
+        )
+
+    step("\"No school\" on January 18 shows both Lily's and Ava's tags (Done means 8)",
+         no_school_both_tags)
+
+    def field_trip_sentence():
+        friday = with_title(items_under(page, "Friday, January 22"), FIELD_TRIP)
+        screen = widths()["screen"]
+        ok = (
+            len(friday) == 1
+            and len(friday[0]["sentences"]) == 1
+            and FIELD_TRIP_SENTENCE in friday[0]["sentences"][0]
+            and not faults(friday[0], screen)
+            and friday[0]["clickable"] == 0
+            and tag_pairs(friday[0]) == [("Lily", kept["lily"])]
+        )
+        return ok, (
+            f"under Friday, January 22, \"{FIELD_TRIP}\" shows, with no click: "
+            f"{SENTENCE_WORDS} {' '.join(i['sentences'][0] for i in friday if i['sentences'])} "
+            f"/// the sentence the task quotes is in it word for word: "
+            f"{'yes' if friday and friday[0]['sentences'] and FIELD_TRIP_SENTENCE in friday[0]['sentences'][0] else 'no'}; "
+            f"it is the whole of what the item shows as its sentence: "
+            f"{'yes' if friday and friday[0]['sentences'] == [FIELD_TRIP_SENTENCE] else 'no'}"
+        )
+
+    step("the field trip shows the sentence \"Our 3rd graders visit the Science "
+         "Discovery Museum on Friday, January 22.\" (Done means 5)", field_trip_sentence)
+
+    def january_18_as_saved():
+        wrong, count = week_as_saved(datetime.date(2027, 1, 18))
+        screen = widths()["screen"]
+        bad = [w for i in kept["next_week"] for w in faults(i, screen)]
+        return not wrong and count == 7 and not bad, (
+            f"{count} item lines compared; days that differ: {wrong or 'none'}; faults: "
+            f"{bad or 'none'}"
+        )
+
+    step("each item of the week of January 18 shows the title, time, source, tags and "
+         "sentence that are saved for it, with no click", january_18_as_saved)
+
+    # ----- The owner's extra check: the week over New Year -----
+
+    def new_year_week():
+        lines = []
+        for _ in range(3):
+            previous_arrow().click()
+        wait_for_week("December 28")
+        on_new_year = week_line()
+        lines.append(on_new_year)
+        previous_arrow().click()
+        wait_for_week("December 21")
+        before = week_line()
+        lines.append(before)
+        next_arrow().click()
+        wait_for_week("December 28")
+        again = week_line()
+        next_arrow().click()
+        wait_for_week("January 4")
+        after = week_line()
+        lines.append(after)
+        previous_arrow().click()
+        wait_for_week("December 28")
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        after_reload = week_line()
+        days = day_headings()
+        ok = (
+            on_new_year == NEW_YEAR_LINE
+            and again == NEW_YEAR_LINE
+            and after_reload == NEW_YEAR_LINE
+            and re.findall(r"\b\d{4}\b", on_new_year) == ["2026", "2027"]
+            and before == "Monday, December 21 to Sunday, December 27, 2026"
+            and after == PREVIOUS_WEEK_LINE
+            and days[0] == "Monday, December 28" and days[6] == "Sunday, January 3"
+        )
+        return ok, (
+            f"three clicks back from January 18: {on_new_year}; one more back: {before}; "
+            f"forward again: {again}; one more forward: {after}; back, then after a "
+            f"reload: {after_reload}; its days: {days[0]} to {days[6]}"
+        )
+
+    step("owner's extra check: the week that crosses New Year shows both years, "
+         "\"Monday, December 28, 2026 to Sunday, January 3, 2027\", and the weeks "
+         "beside it show one year", new_year_week)
+
+    # ----- Every week that holds a sample item -----
+
+    def every_week_as_saved():
+        # The page is on the week of December 28. Nine weeks, one click each.
+        monday = datetime.date(2026, 12, 28)
+        screen = widths()["screen"]
+        wrong, bad, seen, no_tag = [], [], [], []
+        total = 0
+        while True:
+            differ, count = week_as_saved(monday)
+            total += count
+            items = week_items()
+            wrong += differ
+            bad += [w for i in items for w in faults(i, screen)]
+            bad += [f"{i['title']}: something to click" for i in items if i["clickable"]]
+            no_tag += [i["title"] for i in items if not i["tags"]]
+            seen.append(f"{week_line()} ({count})")
+            if monday >= datetime.date(2027, 2, 22):
+                break
+            monday += datetime.timedelta(days=7)
+            next_arrow().click()
+            wait_for_week(day_words(monday))
+        data = saved()
+        not_applicable = sorted(i["title"] for i in data["items"]
+                                if i.get("notApplicable") and i.get("date"))
+        ok = (
+            not wrong and not bad and total == 27 and len(seen) == 9
+            and sorted(no_tag) == not_applicable and len(not_applicable) == 2
+        )
+        return ok, (
+            f"{len(seen)} weeks, with the number of item lines: {'; '.join(seen)}; "
+            f"{total} item lines in all, each compared with what is saved (title, time, "
+            f"source, tags, sentence); days that differ: {wrong or 'none'}; faults: "
+            f"{bad or 'none'}; items that show no tag: {sorted(no_tag)}; saved as not "
+            f"applicable: {not_applicable}"
+        )
+
+    step("in every week from December 28 to February 22, every item shows its "
+         "original sentence with no click and the tags saved for it; only the two "
+         "\"not applicable\" items show no tag (Done means 6, item rules)",
+         every_week_as_saved)
+
+    # ----- Done means 7: Lily's color is changed -----
+
+    def change_lilys_color():
+        set_week("2027-01-11")
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        before_items = week_items()
+        before_lines = [item_line(i) for i in before_items]
+        before = sorted({t["color"] for i in before_items for t in i["tags"] if t["name"] == "Lily"})
+        page.get_by_role("button", name="Change Lily", exact=True).click()
+        form = page.get_by_role("form", name="Change Lily")
+        form.get_by_label("Color").select_option(label="Green")
+        form.get_by_role("button", name="Save changes").click()
+        form.wait_for(state="detached")
+        # No reload. Read the week again.
+        items = week_items()
+        green = hex_to_rgb("#15803D")
+        lily = [t["color"] for i in items for t in i["tags"] if t["name"] == "Lily"]
+        ava = [t["color"] for i in items for t in i["tags"] if t["name"] == "Ava"]
+        kept["lily_new"] = green
+        ok = (
+            before == [kept["lily"]]
+            and len(lily) >= 5 and set(lily) == {green}
+            and len(ava) >= 5 and set(ava) == {kept["ava"]}
+            and dot_color("Lily") == green
+            and saved_color("Lily") == green
+            and [item_line(i) for i in items] == before_lines
+            and [tag_names(i) for i in items] == [tag_names(i) for i in before_items]
+            and len(saved()["items"]) == 27
+            and week_line() == WEEK_LINE
+        )
+        return ok, (
+            f"Lily's tags before: {before}; after choosing Green in the family list, "
+            f"with no reload: {len(lily)} tags, colors {sorted(set(lily))}; her dot in "
+            f"the family list: {dot_color('Lily')}; Ava's {len(ava)} tags: "
+            f"{sorted(set(ava))}; the same items with the same tag names: "
+            f"{'yes' if [item_line(i) for i in items] == before_lines else 'no'}"
+        )
+
+    step("after Lily's color is changed in the family list, her tags have the new "
+         "color at once, and Ava's are unchanged (Done means 7)", change_lilys_color)
+
+    def new_color_in_another_week_and_after_reload():
+        next_arrow().click()
+        wait_for_week(NEXT_WEEK_LINE)
+        monday = with_title(items_under(page, "Monday, January 18"), NO_SCHOOL)
+        no_reload = [tag_pairs(i) for i in monday]
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        monday = with_title(items_under(page, "Monday, January 18"), NO_SCHOOL)
+        lily = sorted({t["color"] for i in week_items() for t in i["tags"] if t["name"] == "Lily"})
+        expected = [[("Lily", kept["lily_new"]), ("Ava", kept["ava"])]]
+        ok = (
+            no_reload == expected
+            and [tag_pairs(i) for i in monday] == expected
+            and lily == [kept["lily_new"]]
+        )
+        return ok, (
+            f"in the week of January 18, \"{NO_SCHOOL}\" shows {no_reload}; after a "
+            f"reload: {[tag_pairs(i) for i in monday]}; every Lily tag of that week: {lily}"
+        )
+
+    step("the new color is on her tags in another week too, and still after a reload "
+         "(Done means 7)", new_color_in_another_week_and_after_reload)
+
+    # ----- Item rules: a child is removed -----
+
+    def removed_child_loses_tags_only():
+        before = week_items()
+        page.get_by_role("button", name="Remove Ava", exact=True).click()
+        page.get_by_role("group", name="Remove Ava?").get_by_role("button", name="Yes, remove").click()
+        family_row("Ava").wait_for(state="detached")
+        after = week_items()
+        still_ava = [i["title"] for i in after if "Ava" in tag_names(i)]
+        expected_tags = [[n for n in tag_names(i) if n != "Ava"] for i in before]
+        no_tag = [i["title"] for i in after if not i["tags"]]
+        screen = widths()["screen"]
+        bad = [w for i in after for w in faults(i, screen)]
+        ok = (
+            [item_line(i) for i in after] == [item_line(i) for i in before]
+            and [i["sentences"] for i in after] == [i["sentences"] for i in before]
+            and len(after) == 7
+            and not still_ava
+            and [tag_names(i) for i in after] == expected_tags
+            and len(saved()["items"]) == 27
+            and not bad
+        )
+        return ok, (
+            f"item lines before: {len(before)}, after: {len(after)}, the same titles, "
+            f"sources and sentences: "
+            f"{'yes' if [item_line(i) for i in after] == [item_line(i) for i in before] else 'no'}; "
+            f"items still showing an Ava tag: {still_ava or 'none'}; items that now "
+            f"show no tag: {no_tag}; items saved: {len(saved()['items'])}"
+        )
+
+    step("item rules: after Ava is removed, no item is gone, every item still shows "
+         "its sentence, and only her tags are gone", removed_child_loses_tags_only)
+
+    # ----- Made-up children and items, so a typed-in answer would show -----
+
+    def made_up_item(item_id, title, date, child_names, start=None, end=None):
+        return {
+            "id": item_id,
+            "title": title,
+            "date": date,
+            "endDate": None,
+            "startTime": start,
+            "endTime": end,
+            "kind": "event",
+            "actionNeeded": False,
+            "source": "Area Q Schools",
+            "forWhom": "all",
+            "onlyIf": False,
+            "onlyIfCondition": None,
+            "originalSentence": f"{title} is a made-up event, written for this check only.",
+            "childNames": child_names,
+            "notApplicable": len(child_names) == 0,
+            "conflictsWith": [],
+        }
+
+    PINK, BLUE = hex_to_rgb("#BE185D"), hex_to_rgb("#1D4ED8")
+
+    def made_up_family_and_items():
+        data = {
+            "children": [
+                {"name": "Juno", "grade": "K", "school": "Birch Lane School", "color": "#BE185D"},
+                {"name": "Milo", "grade": "5", "school": "Stone Bridge School", "color": "#1D4ED8"},
+            ],
+            "districtSources": ["Area Q Schools"],
+            "items": [
+                made_up_item("made-up-1", "Made-up kite day", "2031-05-08", ["Milo", "Juno"],
+                             "09:05", "10:20"),
+                made_up_item("made-up-2", "Made-up drum day", "2031-05-08", []),
+                made_up_item("made-up-3", "Made-up pond day", "2031-05-08", ["Zed"], "00:30"),
+                made_up_item("made-up-4", "Made-up lantern day", "2031-12-31", ["Juno"]),
+            ],
+            "checkedIds": [],
+        }
+        page.evaluate("([key, text]) => window.localStorage.setItem(key, text)",
+                      [STORAGE_KEY, json.dumps(data)])
+        set_week("2031-05-05")
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        thursday = items_under(page, "Thursday, May 8")
+        seen = [shown(i) for i in thursday]
+        sentence = "{} is a made-up event, written for this check only."
+        expected = [
+            {"title": "Made-up kite day", "source": ["Area Q Schools"],
+             "times": ["9:05 AM to 10:20 AM"], "tags": [("Juno", PINK), ("Milo", BLUE)],
+             "sentences": [sentence.format("Made-up kite day")]},
+            {"title": "Made-up drum day", "source": ["Area Q Schools"], "times": [],
+             "tags": [], "sentences": [sentence.format("Made-up drum day")]},
+            {"title": "Made-up pond day", "source": ["Area Q Schools"], "times": ["12:30 AM"],
+             "tags": [], "sentences": [sentence.format("Made-up pond day")]},
+        ]
+        screen = widths()["screen"]
+        bad = [w for i in thursday for w in faults(i, screen)]
+        ok = (
+            week_line() == "Monday, May 5 to Sunday, May 11, 2031"
+            and seen == expected
+            and not bad
+            and dot_color("Juno") == PINK and dot_color("Milo") == BLUE
+        )
+        return ok, (
+            f"week line: {week_line()}; under Thursday, May 8: "
+            + " ; ".join(
+                f"{i['title']} / time {i['times'] or 'none'} / tags {tag_pairs(i)} / "
+                f"sentence \"{' '.join(i['sentences'])}\""
+                for i in thursday
+            )
+            + f"; faults: {bad or 'none'}"
+        )
+
+    step("with a made-up family and made-up items in the browser storage: the tags "
+         "are the made-up children's names in their colors, in family order; an item "
+         "for no child, or for a name not in the family, shows no tag; the time and "
+         "the sentence are the made-up ones", made_up_family_and_items)
+
+    def made_up_new_year():
+        set_week("2031-12-29")
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        wednesday = items_under(page, "Wednesday, December 31")
+        ok = (
+            week_line() == "Monday, December 29, 2031 to Sunday, January 4, 2032"
+            and [shown(i)["tags"] for i in wednesday] == [[("Juno", PINK)]]
+            and [i["title"] for i in wednesday] == ["Made-up lantern day"]
+        )
+        return ok, (
+            f"week line: {week_line()}; under Wednesday, December 31: "
+            f"{[(i['title'], tag_pairs(i)) for i in wednesday]}"
+        )
+
+    step("owner's extra check with a made-up item in another year: the week over New "
+         "Year 2032 shows both years", made_up_new_year)
+
+    # ----- Nothing is sent anywhere -----
+
+    def nothing_sent():
+        sent = requests_seen[kept["requests_at_start"]:]
+        api = [f"{method} {url}" for method, url in sent
+               if urlsplit(url).path.startswith("/api")]
+        not_get = [
+            f"{method} {url}" for method, url in sent
+            if method != "GET"
+            and not (method == "WEBSOCKET" and urlsplit(url).path.startswith("/_next/"))
+        ]
+        other = [url for _, url in sent if is_other_address(url)]
+        first_parts = sorted({urlsplit(url).path.split("/")[1] for _, url in sent})
+        ok = not api and not not_get and not other
+        return ok, (
+            f"requests since the first Task 13 click: {len(sent)}, all of them page "
+            f"reloads of this computer's own app (first part of each path: {first_parts}); "
+            f"to an /api address: {api or 'none'}; not a plain GET: {not_get or 'none'}; "
+            f"to another address: {other or 'none'}"
+        )
+
+    step("showing tags and sentences, and changing the family, sends nothing to a server",
+         nothing_sent)
+
+    return results
+
+
 def run_checks():
     """Open the app in Chrome and return a list of (name, passed, detail)."""
     errors = []           # Errors the browser showed.
@@ -2077,6 +2979,8 @@ def run_checks():
             task_results += sample_checks(page, requests_seen)
             # Task 12 comes after Task 11, and also starts by emptying the storage.
             task_results += week_arrow_checks(page, requests_seen)
+            # Task 13 comes after Task 12, and also starts by emptying the storage.
+            task_results += tag_and_sentence_checks(page, requests_seen)
         finally:
             browser.close()
 
