@@ -111,6 +111,11 @@ if (pieces.some((piece) => /^(cd|pushd)\s+\S*\.claude\b/.test(piece))) {
   block('a command may not step into the .claude folder.');
 }
 
+// Uploading to GitHub is for the owner. Agents commit, and the owner runs git push.
+if (pieces.some((piece) => /\bgit(\s+-[a-z]\s+\S+|\s+--[a-z-]+(=\S+)?)*\s+push\b/.test(piece))) {
+  block('git push is for the owner to run. Ask the human to upload from their own terminal.');
+}
+
 // Making the repository public is the owner's decision alone.
 const usesGitHubApi = /\bgh\b[^;\n]*\bapi\b/.test(plain) || plain.includes('api.github.com');
 if (

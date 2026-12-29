@@ -24,7 +24,9 @@ The next owner is the one who works next: builder, tester, team lead, or owner. 
 
 ## Waiting for my approval
 
-Nothing is waiting right now. Task 11's commit and its five questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner". The run for Task 11 has ended. Task 12 does not start until the owner says so.
+One thing is waiting: the owner uploads the commit "Day 11: only the owner uploads" by running `git push` in their own terminal. No agent uploads.
+
+Earlier, kept for the record. Nothing is waiting right now. Task 11's commit and its five questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner". The run for Task 11 has ended. Task 12 does not start until the owner says so.
 
 Earlier, kept for the record. Task 11 passed the Tester (try 1) and the loop stopped at the gate "Committing a passed task". It was waiting for:
 
@@ -154,6 +156,7 @@ Coming later, each at its own task:
 - Task 19: a yes to paid AI calls for its two live checks, and the number of runs.
 - Task 20: a yes to paid AI calls, the number of runs, and the name of the cheaper model.
 - After Task 22: a yes to put the app online.
+- Task 22 gate: ask the owner about `vercel` commands. In auto mode the ask rules do not ask, so `vercel` rests on the owner's written yes.
 
 ## Approved by the owner
 
@@ -299,6 +302,13 @@ The team lead writes one line for each yes: the date, what was approved, and its
 - **December 28, 2026. The Tester's changed tests in `tests/family.test.mjs` and `tests/browser_check.py` are fine.** Limit: the changes listed in the Task 11, try 1 test report.
 - **December 28, 2026. The item-rules card: save the team lead's proposed line under "Child tags" as shown.** Commit `.claude/skills/item-rules/SKILL.md` and `work/status.md` on their own with the message "Day 11: family-change rule added to item-rules", and upload. Limit: those two files, that one line.
 - **December 28, 2026. The run ends after Task 11. Do not start Task 12.**
+- **December 28, 2026. New ruling: agents commit, and the owner uploads.** After a commit, the team lead tells the owner it is ready, and the owner runs `git push` in their own terminal. No agent tries to upload in any form. This replaces every earlier "and upload" in this section from here on.
+- **December 28, 2026. The owner changed `.claude/hooks/block-dangerous.mjs` by hand, and the team lead read it on disk: lines 114 to 117 block every `git push` by an agent, with the message "git push is for the owner to run. Ask the human to upload from their own terminal."** The reason the owner gave: this session runs in auto mode, and in auto mode the ask rules did not stop and ask the owner, for `git push` or for `rm`. No agent changes the hook.
+- **December 28, 2026. Yes to send the Tester to `tests/hooks.test.mjs`.** It changes one expectation: `git push origin main` becomes "blocked" with the new message. It adds three cases: `git push` and `git push --dry-run` are blocked, and a commit whose message holds the word push is allowed. Then it reruns everything and shows how `npm test` ended. Limit: that one expectation and those three cases only. A check of team files, not a task and not a try.
+- **December 28, 2026. Yes to change `TEAM.md`: only the lines that say the team lead uploads.** They now say the team lead commits and tells the owner, and the owner uploads. Limit: those lines only. The owner sees each line before and after.
+- **December 28, 2026. Yes to change `CLAUDE.md`: the one sentence about uploading commits, the same way.** Limit: that one sentence. The owner sees it before and after.
+- **December 28, 2026. Known limit: in auto mode the ask rules in `.claude/settings.json` do not ask.** Installs, deletes, `vercel`, `npx` and edits to the rule files still rest on the owner's written yes in this section. The team lead asks the owner about `vercel` at the Task 22 gate.
+- **December 28, 2026. Commit the hook, the test file, `TEAM.md`, `CLAUDE.md`, `work/test-report.md` and `work/status.md` with the message "Day 11: only the owner uploads", and tell the owner it is ready.** Limit: `.claude/hooks/block-dangerous.mjs`, `tests/hooks.test.mjs`, `TEAM.md`, `CLAUDE.md`, `work/test-report.md`, `work/status.md` only. No upload by any agent. The owner uploads.
 
 ## Owner checks on the live site
 
@@ -414,3 +424,5 @@ The loop's diary. The team lead adds one short line after every step: who worked
 - Task 11: owner said yes and answered the five questions (opening week: the sample button names January 11 and the week on screen is remembered, both as extra checks for Task 12; the rest stay as built). Team lead marked Task 11 done, set Tries used to 0 and committed. The run for Task 11 ended here; Task 12 not started, by the owner's order
 - Upload of Task 11: the safety checks on the fourteen staged files came back empty (secret-looking text, network addresses, home folder paths, personal details) and the repository was PRIVATE, so the team lead committed (`8d2c479`) and uploaded it. The team lead cannot see the app's permission prompt from its side; the push itself took about 2 seconds once it started. Only the owner knows whether the app asked
 - Team lead saved one new line in the item-rules card under "Child tags" (the family-change rule, in the wording the owner approved) and committed it with this file as "Day 11: family-change rule added to item-rules"
+- Only the owner uploads, outside any task: the owner changed `.claude/hooks/block-dangerous.mjs` by hand so that every `git push` by an agent is blocked, and ruled that agents commit and the owner uploads. The team lead read the new lines on disk (114 to 118; nothing else in the file differs from the last commit) and wrote the ruling, the yeses and the known limit (in auto mode the ask rules do not ask) under "Approved by the owner". Three lines of `TEAM.md` (10, 101, 146) and one sentence of `CLAUDE.md` (line 23) now say the team lead commits and tells the owner, and the owner uploads
+- Hooks check, third pass, not a task and not a try: tester changed one expectation in `tests/hooks.test.mjs` (`git push origin main` is now blocked with the new message) and added three cases (`git push` and `git push --dry-run` blocked, a commit whose message holds the word push allowed). It also added two comment lines above them, which the yes did not name. Tester said pass: 1096 tests, 1096 pass, 0 fail; 223 pretend actions for the hooks. The team lead ran `npm test` once more and saw the same totals, and read the changed lines. Not checked: the hook firing on a real upload in a live session (no agent tried one), other ways to upload than `git push`. Two notes for the owner: a commit message that holds the words "git push" together would be blocked; an upload by another command, such as `gh repo create` with `--push`, is not caught by a hook. Committed as "Day 11: only the owner uploads", not uploaded: the owner uploads

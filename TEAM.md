@@ -7,7 +7,7 @@ This file describes the team as a graph: who does what, which file carries each 
 | Who | Job | Reads | Writes |
 |---|---|---|---|
 | Owner | Sets the goal and owns every gate | Everything | Decisions |
-| Team lead (the main session) | Hands out one task at a time, keeps the status, commits and uploads | `SPEC.md`, `work/` | `work/status.md` |
+| Team lead (the main session) | Hands out one task at a time, keeps the status, commits and tells the owner, who uploads | `SPEC.md`, `work/` | `work/status.md` |
 | Planner | Turns the spec into small tasks | `SPEC.md`, `CLAUDE.md`, `data/README.md` | `work/tasks.md` |
 | Builder | Builds one task | One task, `SPEC.md`, `data/` (read only), the latest test report on a retry | App code, `work/build-notes.md` |
 | Tester | Checks one finished task | The task, the build notes, the code, `SPEC.md`, `data/` | `tests/`, `work/test-report.md` |
@@ -98,7 +98,7 @@ This file describes the team as a graph: who does what, which file carries each 
 - **Output:** `work/status.md`, and commits.
 - **How it works:** Give the Planner the spec. Give the Builder one task and add one to Tries used. Send each task to the Tester. Act on the answer. Update `work/status.md` after every step.
 - **Approvals:** Take every question and every gated step to the owner. Write each yes under "Approved by the owner" in `work/status.md`: the date, what was approved, and its limit.
-- **Saving:** Commit a task only after the Tester's pass and the owner's yes. Upload the commits to the private GitHub repository at the end of each run of the loop.
+- **Saving:** Commit a task only after the Tester's pass and the owner's yes. After a commit, tell the owner it is ready. The owner uploads the commits to the private GitHub repository by running `git push` in their own terminal. No agent uploads in any form.
 - **Done means:** `work/status.md` matches the latest entries in the other three files, and every commit of a task has a pass and the owner's yes behind it.
 - **When a task fails or is escalated:** Tell the owner in plain words what went wrong, where, and one suggested fix.
 - **Never:** Build or test the task itself. Skip the Tester. Overrule a revise or an escalate. Commit without a pass. Write down a yes the owner did not give. Make the repository public.
@@ -143,7 +143,7 @@ The team lead runs the loop. It is steps 4 to 8 of the Workflow, written as rule
 8. **Write down every step.** After each step, update `work/status.md`: Current task, Tries used, Last verdict, Next owner, and one new line in History.
 9. **Never skip the Tester.**
 10. **The rules do not change while the loop runs.** No agent changes `TEAM.md`, `SPEC.md`, `CLAUDE.md`, or the files in `.claude/agents/`. If a rule looks wrong, stop and tell the owner.
-11. **A run is short.** It covers the number of tasks the owner named, three at most. It stops at every gate and waits for the owner's answer before it continues. Upload the commits at the end of each run.
+11. **A run is short.** It covers the number of tasks the owner named, three at most. It stops at every gate and waits for the owner's answer before it continues. At the end of each run, tell the owner the commits are ready. The owner uploads them.
 12. **The owner can stop the loop at any time.** Nothing is committed without a yes, so stopping is always safe. `work/status.md` says where the loop was.
 
 ## Fixed rules

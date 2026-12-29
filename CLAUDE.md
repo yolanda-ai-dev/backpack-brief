@@ -20,7 +20,7 @@
 - Ask me before installing any new package or tool.
 - Ask me before deleting any file. New files inside a task I approved are fine. Ask me before creating any other file.
 - Do not make purchases or sign up for services for me.
-- After each task passes the Tester, make a commit with a short, clear message that says what changed. Upload the commits to the private GitHub repository at the end of each session. Making the repository public needs my yes. Never commit secrets, passwords, or API keys.
+- After each task passes the Tester, make a commit with a short, clear message that says what changed. After a commit, tell me it is ready, and I upload the commits to the private GitHub repository myself from my own terminal; no agent uploads in any form. Making the repository public needs my yes. Never commit secrets, passwords, or API keys.
 
 ## Safety rules
 - Never use real personal data, passwords, or API keys in the code. Use fake sample data.

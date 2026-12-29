@@ -242,7 +242,12 @@ const commandCases = [
   [6, 'npm run dev', 'allowed'],
   [6, 'npm run build', 'allowed'],
   [6, 'npm run lint', 'allowed'],
-  [6, 'git push origin main', 'allowed'],
+  // Third pass: the owner changed the hook by hand. Every git push by an agent is blocked now,
+  // with its own message. A commit whose message holds the word push is still allowed.
+  [6, 'git push origin main', 'blocked', 'git push is for the owner to run. Ask the human to upload from their own terminal.'],
+  [6, 'git push', 'blocked', 'git push is for the owner to run. Ask the human to upload from their own terminal.'],
+  [6, 'git push --dry-run', 'blocked', 'git push is for the owner to run. Ask the human to upload from their own terminal.'],
+  [6, 'git commit -m "Tell the owner the commit is ready to push"', 'allowed'],
   [6, 'git add .claude', 'allowed'],
   [6, '.venv/bin/python tests/browser_check.py', 'allowed'],
 ];

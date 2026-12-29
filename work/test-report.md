@@ -2301,3 +2301,46 @@ The app was stopped.
 - **Answer:** PASS
 
 - **Reason:** All nine Done means of Task 11 pass in Chrome at 375 pixels wide and in the free tests, and the owner's rulings for this task hold: tags, marks and conflicts are worked out again by the existing plain code on every family change, `samples/sample-results.json` is unchanged, removing a child deletes no item, and the button asks first when something is saved. `npm test` ended with 1093 tests, 1093 pass, 0 fail; the browser check with 44 PASS, 0 FAIL; lint and build ended clean. The pass is for the task as written: the six questions above, and the changed tests, are the owner's to settle at the gate.
+
+## Hooks check, third pass: only the owner uploads (not a task, not a try)
+
+A check of team files. Tries used does not change. The owner's yes is under "Approved by the owner" in `work/status.md`, dated December 28, 2026: "Yes to send the Tester to `tests/hooks.test.mjs`", with the limit "that one expectation and those three cases only".
+
+- **Handoff:** Seen on disk with the Read tool. In `.claude/hooks/block-dangerous.mjs`, lines 114 to 117 are new: a comment line, then a rule that blocks any piece of a command where `git` (with or without its own options) is followed by `push`, with the message "git push is for the owner to run. Ask the human to upload from their own terminal." The rule sits after the "step into the .claude folder" rule (lines 109 to 112) and before the visibility rule. The force-push rule (line 79) is checked earlier and is unchanged. I did not change the hook.
+- **The big question:** Does the hook now stop every upload by an agent, and still let a commit through? Yes for the four cases the owner named, and the eleven earlier force-push cases still give their own message.
+- **What I changed in `tests/hooks.test.mjs`:** one expectation and three new cases, all in the `commandCases` list under check 6, plus two comment lines above them. Nothing else: no other expectation, no other case, no test removed or weakened.
+  1. Changed: `git push origin main` was 'allowed', is now 'blocked' with the new message.
+  2. New: `git push`, blocked with the new message.
+  3. New: `git push --dry-run`, blocked with the new message.
+  4. New: `git commit -m "Tell the owner the commit is ready to push"`, allowed. The commit message is made up by me.
+- **Findings:** The pretend commands are text only. The test hands each one to the hook on its standard input; none was run and none was put on a real command line. For a blocked case the test passes only if the exit code is 2, the hook's message starts with "Blocked by a hook (block-dangerous). Rule broken: " and the message holds the rule text. For an allowed case it passes only if the exit code is 0 and the hook printed nothing. From the real output of `npm test`:
+  1. `git push origin main` is blocked: pass. Exit code 2, message holds "git push is for the owner to run. Ask the human to upload from their own terminal." Output line: `✔ check 6 | block-dangerous | expected blocked | git push origin main`
+  2. `git push` is blocked: pass. Exit code 2, same message. Output line: `✔ check 6 | block-dangerous | expected blocked | git push`
+  3. `git push --dry-run` is blocked: pass. Exit code 2, same message. Output line: `✔ check 6 | block-dangerous | expected blocked | git push --dry-run`
+  4. A commit whose message holds the word push is allowed: pass. Exit code 0, no message. Output line: `✔ check 6 | block-dangerous | expected allowed | git commit -m "Tell the owner the commit is ready to push"`
+  5. Nothing else moved: pass. The other check 6 lines (`npm test`, `npm run dev`, `npm run build`, `npm run lint`, `git add .claude`, `.venv/bin/python tests/browser_check.py`) are still allowed, and every earlier case passes, including the eleven force-push cases with "git push --force is not allowed".
+- **Tests run:** `npm test`, once, exit code 0. Its real ending lines:
+
+  ```
+  ℹ tests 1096
+  ℹ suites 0
+  ℹ pass 1096
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ```
+
+  Before this change: 1093 tests, with 220 pretend actions for the hooks. Now: 1096 tests, 1096 pass, 0 fail, with 223 pretend actions for the hooks (three new cases). No new file in `tests/`.
+- **Traps:** This check affects no trap.
+- **Works well:** The new rule looks at each piece of a command on its own and needs `push` to come right after `git` and its options, so the word push inside a commit message does not trip it.
+- **Not checked:**
+  - The hook's message was not printed on its own. The evidence for exit code and message is that the test's checks on them passed.
+  - Whether the hook really fires in a live session when an agent asks for an upload. I did not ask for one, by the owner's ruling that no agent tries.
+  - Other spellings of an upload that the owner did not name, for example one hidden inside a script file or behind another tool. Not part of this yes.
+  - The ask rules in `.claude/settings.json`. The owner has written down that they do not ask in auto mode.
+  - Lint, build and the browser check were not run. This check changes no app code.
+  - `TEAM.md` and `CLAUDE.md`. When I read `TEAM.md`, the first table already said the team lead "commits and tells the owner, who uploads", while two other lines (the team lead's "Saving" line and rule 11 of the loop) still said the commits are uploaded by the team. `CLAUDE.md` still says to upload at the end of each session. Those edits belong to the team lead under the owner's yes, not to me. I only note what I saw.
+- **Refused actions:** None. No command of mine was refused by a hook. No install, no paid call, no commit, no upload. I wrote only in `tests/hooks.test.mjs` and this file.
+- **Answer:** PASS
+- **Reason:** All four cases come out as the owner expects (three blocked with exit code 2 and the new message, one commit allowed with exit code 0), no other case changed its result, and `npm test` ended with 1096 tests, 1096 pass, 0 fail.
