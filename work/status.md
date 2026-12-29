@@ -24,7 +24,9 @@ The next owner is the one who works next: builder, tester, team lead, or owner. 
 
 ## Waiting for my approval
 
-Waiting for the owner's yes to one ignore line for `.venv/` in `eslint.config.mjs`. The team lead shows the line first. After the yes: save it, run `npm run lint` and `npm run build`, and show how each ended. Task 10 does not start until this is settled.
+Nothing is waiting right now. The lint change is settled and committed. The loop goes on with Task 10 and stops at its commit gate.
+
+Earlier, kept for the record. It was waiting for the owner's yes to one ignore line for `.venv/` in `eslint.config.mjs`, shown first. The owner said yes on December 28, 2026.
 
 Earlier, kept for the record. Answered by the owner on December 28, 2026; the answers are under "Approved by the owner". Task 9 passed the Tester (try 1) and the loop stopped at the gate "Committing a passed task". It was waiting for:
 
@@ -202,6 +204,9 @@ The team lead writes one line for each yes: the date, what was approved, and its
 - **December 28, 2026. Commit Task 9.** Limit: `lib/storage.ts`, `tests/storage.test.mjs`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md` only.
 - **December 28, 2026. New ruling: the district list is saved in the browser next to the family, the items and the checkmarks.** This is choice (a) for Task 9's question: `lib/storage.ts` stays as built.
 - **December 28, 2026. Lint: choice (a), one ignore line for `.venv/` in `eslint.config.mjs`.** The team lead shows the line before saving. After the owner's yes: run `npm run lint` and `npm run build` and show how each ended. If the build also reads `.venv`, tell the owner the one line that would stop it and wait for a yes. It is its own small commit, not part of Task 9, with the message "Keep the lint tool out of .venv". Limit: that one line in that one file. Task 10 does not start until the lint change is settled.
+- **December 28, 2026. Yes to save the one line `".venv/**"` in the ignore list of `eslint.config.mjs`, as shown.** Then run `npm run lint` and `npm run build` and show how each ended. If both end cleanly, commit `eslint.config.mjs` and `work/status.md` on their own with the message "Keep the lint tool out of .venv". If the build reads `.venv`, stop and tell the owner the one line first. Limit: that one line, those two files.
+- **December 28, 2026. The made-up passcode in `tests/storage.test.mjs` (`made-up-word-7391`) is not the owner's. It can stay.**
+- **December 28, 2026. After the lint commit, go on with the loop for Task 10 and stop at the commit gate.**
 
 ## Owner checks on the live site
 
@@ -294,3 +299,4 @@ The loop's diary. The team lead adds one short line after every step: who worked
 - Task 9: builder built it (try 1), ready for testing, no BLOCKED. One new file, `lib/storage.ts`. It saves the district list as a fourth part next to the family, the items and the checkmarks. Two points for the owner noted in the build notes (the district list; `npm run lint` now reads the `.venv/` folder and reports thousands of problems there). Handed to the tester
 - Task 9: tester said pass (try 1), 703 tests pass (93 new, in `tests/storage.test.mjs`; no earlier test changed), `npm run build` ends with no errors. The item-rules card and the browser check did not apply: the task changes nothing the visitor sees. Not checked: the real browser storage, and whether Next.js can bundle `lib/storage.ts` into a page (no page uses it until Task 10). Loop stopped at the commit gate, waiting for the owner. Two questions: the district list as a fourth saved part; lint reading `.venv/`. Notes for later tasks in the test report: one damaged part empties everything; the shape check on load is light; the passcode check covers the top level only (Tasks 18 and 19); no "remove what is saved" function yet (Task 17)
 - Task 9: owner said yes and answered the two questions (the district list stays saved, as a ruling; lint gets one ignore line as its own commit, shown first). Team lead marked Task 9 done, set Tries used to 0 and committed. Task 10 waits until the lint change is settled
+- Lint change, outside any task: team lead showed the owner one line, `".venv/**"`, for the ignore list in `eslint.config.mjs`, and saved it after the owner's yes. `npm run lint` ended with no problems, exit 0 (before: 11298 problems, exit 1). `npm run build` ended with no errors, exit 0. The build does not read `.venv`: its output never names it, and the TypeScript check read 579 files, none of them in `.venv`. Committed on its own as "Keep the lint tool out of .venv"
