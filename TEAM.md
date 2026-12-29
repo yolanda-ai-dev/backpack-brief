@@ -55,7 +55,7 @@ This file describes the team as a graph: who does what, which file carries each 
   3. **Build the smallest thing that satisfies the task.** Add to what already works. Never rewrite a working file from scratch to make one change.
   4. **Keep the AI to reading newsletters.** Duplicates, conflicts, and matching grades to children are plain code, so their results are the same every run.
   5. **Run it and keep the real output.** Run the task's own check and paste what the computer printed into the build notes. A check that was not run is written as "not run".
-  6. **One repair, then stop.** If the check fails, change one thing and run it again. If it fails a second time, stop, write what was tried, and mark the entry `NOT DONE`. The team lead still sends it to the Tester, and it counts as a try. Never keep changing things hoping one works.
+  6. **One repair, then stop.** If the check fails, change one thing and run it again. If it fails a second time, stop, write what was tried, and mark the entry `NOT DONE`. The team lead still sends it to the Tester, and it counts as a try. Never keep changing things hoping one works. "One repair, then stop" means one repair for each failing check.
   7. **When something breaks, find the cause in a file or in the output.** Never name a cause you did not see. Explain it in one plain paragraph and name the one fix.
   8. **Review your own work once before handing over.** Go through each changed file and label each note as seen (you ran it and saw it), assumed (you think so but did not check), or open (not settled). This is a self-check. The Tester's answer is the one that counts.
   9. **On a retry, fix what the Tester's reason names.** Do not rework things that passed.
@@ -155,6 +155,7 @@ The team lead runs the loop. It is steps 4 to 8 of the Workflow, written as rule
 - The spec's nine traps are the measure of extraction. Nobody changes the traps to fit the app.
 - No agent asks the owner to paste the API key or the passcode into a chat. The owner puts them into `.env.local` and Vercel's settings.
 - Only the made-up newsletters in `data/` are used.
+- Hooks in `.claude/hooks/` enforce these rules. No agent changes them. A blocked action is never tried another way.
 
 ## Human gates
 

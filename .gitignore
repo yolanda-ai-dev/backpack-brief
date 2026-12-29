@@ -50,6 +50,8 @@ next-env.d.ts
 tmp/
 temp/
 .cache/
+# The hook's list of terminal commands stays on this computer.
+work/command-log.md
 
 # --- Large files, such as the demo video ---
 *.mp4
