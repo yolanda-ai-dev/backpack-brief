@@ -4,7 +4,7 @@ The team lead updates this file after every step.
 
 ## Current task
 
-Task 6: Match grades to children. Not started. (Tasks 3 and 5 are done. Order approved by the owner: Tasks 5, 6, 7, then Task 4.)
+Task 7: Find conflicts. Not started. (Tasks 3, 5 and 6 are done. Order approved by the owner: Tasks 5, 6, 7, then Task 4.)
 
 ## Tries used (out of 3)
 
@@ -14,7 +14,7 @@ Goes up by one each time the task is handed to the Builder. Goes back to 0 when 
 
 ## Last verdict
 
-pass (Task 5, try 1)
+pass (Task 6, try 1)
 
 ## Next owner
 
@@ -24,7 +24,9 @@ The next owner is the one who works next: builder, tester, team lead, or owner. 
 
 ## Waiting for my approval
 
-Nothing is waiting right now. Task 5's commit and its two questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
+Nothing is waiting right now. Task 6's commit and its five questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
+
+Task 5's commit and its two questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
 
 Task 3's commit and its four questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
 
@@ -33,6 +35,7 @@ The three points raised by Task 1, try 1 were answered by the owner on December 
 Coming later, each at its own task:
 
 - Task 4: a yes to paid AI calls, the number of runs, and the name of the stronger model.
+- Task 8: where the district's source name is kept (the family list holds children only).
 - Task 18: the size limit for pasted text, in characters. Also ask again whether to install the `server-only` package.
 - Task 19: a yes to paid AI calls for its two live checks, and the number of runs.
 - Task 20: a yes to paid AI calls, the number of runs, and the name of the cheaper model.
@@ -70,6 +73,12 @@ The team lead writes one line for each yes: the date, what was approved, and its
 - **December 28, 2026. Commit Task 5.** Limit: `lib/duplicates.ts`, `tests/duplicates.test.mjs`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md` only.
 - **December 28, 2026. Answer on the same title at two schools: choice (a).** Two items from two different schools are never merged. A merge happens only inside one source, or between a school and the district. Task 5 is not sent back. This is built as part of Task 6, where the code first knows which source is the district, and it is an extra check for Task 6, for the Builder and the Tester. Limit: in Task 6 the Builder may change `lib/duplicates.ts` for this rule only.
 - **December 28, 2026. Answer on the dropped sentence: dropping the district's original sentence after a merge is fine.** Limit: version 1.
+- **December 28, 2026. Commit Task 6.** Limit: `lib/child.ts`, `lib/childTags.ts`, `lib/duplicates.ts`, `tests/child-tags.test.mjs`, `tests/duplicates-two-schools.test.mjs`, `tests/duplicates.test.mjs`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md` only.
+- **December 28, 2026. The Tester's replaced test in `tests/duplicates.test.mjs` is fine.** One test ("never looks at an item id or a source name") became three narrower ones. Limit: that one change.
+- **December 28, 2026. The district list stays optional for now.** Task 8 gets an extra check: it always passes the district list to the duplicates and tagging functions.
+- **December 28, 2026. Answer on the district and one school saying the same thing for everyone: choice (a).** A school's item is never merged with a district item that is for all students. This is built as part of Task 7 and is an extra check for Task 7, for the Builder and the Tester. Trap 2 must still pass. Limit: in Task 7 the Builder may change `lib/duplicates.ts` for this rule only.
+- **December 28, 2026. An item from a school no child attends keeps the label "Not applicable".**
+- **December 28, 2026. Where the district's name is kept waits until Task 8.** The team lead asks then.
 
 ## Owner checks on the live site
 
@@ -124,3 +133,7 @@ The loop's diary. The team lead adds one short line after every step: who worked
 - Task 5: builder built it (try 1), ready for testing, no BLOCKED. Two questions for the owner noted in the build notes. Handed to the tester
 - Task 5: tester said pass (try 1), 122 tests pass. Loop stopped at the commit gate, waiting for the owner. Note for Task 4: the merge needs nearly the same title words and the same kind from both newsletters, so trap 2 may fail in a live run. Smaller notes in the test report: a one-word title merges into a longer one, a reminder with no date given twice stays doubled
 - Task 5: owner said yes and answered the two questions, team lead committed. The two-schools merge rule becomes an extra check for Task 6
+- Task 6: gate checked (no yes needed, Question 1 answered), handed to the builder, try 1, with the extra merge check
+- Task 6: builder built it (try 1), ready for testing, no BLOCKED. One Task 5 test now fails (it forbids reading an item's source, which the owner's merge rule needs). Three questions for the owner noted in the build notes. Handed to the tester
+- Task 6: tester said pass (try 1), 177 tests pass, extra merge check passed. The tester replaced one of its own Task 5 tests with three and reported it. Loop stopped at the commit gate, waiting for the owner. Smaller notes: a school name spelled two ways gives no tag; two children with the same name get tags that cannot be told apart
+- Task 6: owner said yes and answered the five questions, team lead committed. The district-for-all merge rule becomes an extra check for Task 7; Task 8 gets an extra check that it always passes the district list

@@ -52,8 +52,33 @@ function audiencesFit(itemA: Item, itemB: Item): boolean {
   return itemA.forWhom.some((grade) => gradesB.includes(grade));
 }
 
+// true when the source name is one of the names in the list.
+// Capital letters and spaces at the ends do not count.
+function isInList(sourceName: string, names: string[]): boolean {
+  const plain = sourceName.trim().toLowerCase();
+  return names.some((name) => name.trim().toLowerCase() === plain);
+}
+
+// true when two items may be merged, going by where they came from.
+// Two items from two different schools are never merged: each school
+// holds its own event, even when the title and the day are the same.
+// A merge is allowed inside one source, or between a school and the
+// district.
+// districtSources is the list of source names that are a district, not a
+// school. When it is not given, this file cannot tell a school from a
+// district, so it does not apply this rule.
+function sourcesAllowMerge(itemA: Item, itemB: Item, districtSources?: string[]): boolean {
+  if (districtSources === undefined) return true;
+  if (isInList(itemA.source, [itemB.source])) return true;
+  return isInList(itemA.source, districtSources) || isInList(itemB.source, districtSources);
+}
+
 // The rule: are these two items the same thing on the same date?
-export function isSameThing(itemA: Item, itemB: Item): boolean {
+// districtSources is explained above. It may be left out.
+export function isSameThing(itemA: Item, itemB: Item, districtSources?: string[]): boolean {
+  // Two different schools are never the same thing.
+  if (!sourcesAllowMerge(itemA, itemB, districtSources)) return false;
+
   // An item with no date is never merged. There is no date to compare.
   if (itemA.date === null || itemB.date === null) return false;
 
@@ -91,8 +116,21 @@ function detailCount(item: Item): number {
 // Merge two items that are the same thing into one.
 // The item with more detail is kept. On a tie, the first one is kept.
 // A last day or a time that the kept item lacks is taken from the other.
-function mergeTwo(first: Item, second: Item): Item {
-  const kept = detailCount(second) > detailCount(first) ? second : first;
+//
+// One more rule, used only when districtSources is given: when one item
+// is from a school and the other is from the district, the school's item
+// is kept. This way a second school can never be merged into the first
+// school's item by going through the district's item.
+function mergeTwo(first: Item, second: Item, districtSources?: string[]): Item {
+  let kept = detailCount(second) > detailCount(first) ? second : first;
+
+  if (districtSources !== undefined) {
+    const firstIsSchool = !isInList(first.source, districtSources);
+    const secondIsSchool = !isInList(second.source, districtSources);
+    if (firstIsSchool && !secondIsSchool) kept = first;
+    if (secondIsSchool && !firstIsSchool) kept = second;
+  }
+
   const other = kept === first ? second : first;
 
   return {
@@ -105,19 +143,23 @@ function mergeTwo(first: Item, second: Item): Item {
 
 // Take a list of items and return a new list with duplicates merged.
 // The order of the list stays the same. The list given is not changed.
-export function removeDuplicates(items: Item[]): Item[] {
+//
+// districtSources is the list of source names that are a district, not a
+// school. Give it so that two different schools are never merged. When it
+// is left out, items are merged whatever their sources are.
+export function removeDuplicates(items: Item[], districtSources?: string[]): Item[] {
   const result: Item[] = [];
 
   for (const item of items) {
     // Is this item the same thing as one we already have?
-    const place = result.findIndex((earlier) => isSameThing(earlier, item));
+    const place = result.findIndex((earlier) => isSameThing(earlier, item, districtSources));
 
     if (place === -1) {
       // No: keep it. Copy it, so the list given is never changed.
       result.push({ ...item });
     } else {
       // Yes: merge the two, in the place of the earlier one.
-      result[place] = mergeTwo(result[place], item);
+      result[place] = mergeTwo(result[place], item, districtSources);
     }
   }
 

@@ -280,8 +280,35 @@ test('the code of lib/duplicates.ts (comments left out) holds no answer from the
   assert.deepEqual(hits, []);
 });
 
-test('the code of lib/duplicates.ts never looks at an item id or a source name', () => {
-  assert.equal(/\.id\b|\.source\b/.test(code), false);
+// Changed by the Tester in Task 6, try 1 (December 28, 2026).
+// Before, this was one test: "the code of lib/duplicates.ts never looks at
+// an item id or a source name". It searched the code for `.id` or `.source`.
+// On December 28, 2026 the owner decided (work/status.md, "Approved by the
+// owner") that two items from two different schools are never merged, and
+// that the Builder may change lib/duplicates.ts for this rule. That rule
+// cannot be built without reading each item's source, so the old test
+// contradicted the owner's written decision.
+// What the old test was for is kept, in three tests: the code still never
+// reads an id; it reads a source only to compare it with another item's
+// source or with the list of district names it is given; and it holds no
+// name typed in quotes that a source could be compared with.
+
+test('the code of lib/duplicates.ts never looks at an item id', () => {
+  assert.equal(/\.id\b/.test(code), false);
+});
+
+test('the code of lib/duplicates.ts reads a source name only to compare it with another item\'s source or with the list of district names it is given', () => {
+  const allowed = /isInList\(\w+\.source, (districtSources|\[\w+\.source\])\)/g;
+  assert.ok(/\.source\b/.test(code), 'the code does not read a source at all');
+  const rest = code.replace(allowed, '');
+  const hits = rest.split('\n').filter((line) => /\.source\b|\bsource\b/.test(line));
+  assert.deepEqual(hits, []);
+});
+
+test('the code of lib/duplicates.ts holds no name typed in quotes: only the small words, an empty text, and its import path', () => {
+  const quoted = code.match(/"[^"\n]*"|'[^'\n]*'|`[^`]*`/g) ?? [];
+  const other = quoted.filter((text) => text !== '""' && text !== '"./item"' && !/^"[a-z]{1,3}"$/.test(text));
+  assert.deepEqual(other, []);
 });
 
 // Keep this test last.

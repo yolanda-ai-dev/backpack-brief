@@ -507,3 +507,145 @@ Written by the Tester on December 28, 2026. Every command below was run in this 
 - **Answer:** PASS
 
 - **Reason:** All six Done-means checks were run in this job and each one passed, with tests behind each and all 122 free tests passing. Nothing in the Done means is unchecked. The probes and questions under "Not checked" are outside the six checks and belong to the owner or to later tasks.
+
+## Task 6, try 1
+
+Written by the Tester on December 28, 2026. Every command below was run in this job. Node was `v24.15.0`. Nothing was installed. No request went to the AI and no network was used: the test files swap the built-in `fetch` for one that counts and refuses. No `.env` file was opened. The Builder's own check script and its output were not used as evidence.
+
+- **Handoff:** The entry "Task 6, try 1" exists in `work/build-notes.md`. The three code files it names exist: `lib/child.ts` (new), `lib/childTags.ts` (new), `lib/duplicates.ts` (changed). Task 6's Status line in `work/tasks.md` says "ready for testing". Question 1 and the extra check (two different schools are never merged; the Builder may change `lib/duplicates.ts` for this rule only) are under "Approved by the owner" in `work/status.md`. `git diff lib/duplicates.ts` shows only that rule: two helpers (`isInList`, `sourcesAllowMerge`), one more optional value `districtSources` on `isSameThing`, `mergeTwo` and `removeDuplicates`, and one more rule in `mergeTwo`. Checksums of `lib/*.ts`, `samples/*`, `data/*`, `SPEC.md`, `TEAM.md`, `CLAUDE.md`, `package.json`, `work/tasks.md`, `work/status.md`, `work/build-notes.md` taken at the start of this job and compared at the end: all the same. The only file that differs is `tests/duplicates.test.mjs`, which this job changed (see "The failing test" below).
+
+- **The big question:** Yes. The task asked for a plain-code function that takes the items and the family list and gives each item its child tags, or marks it not applicable. `tagItems(items, children, districtSources)` in `lib/childTags.ts` does that from the item's source and grades and the child's school and grade. It follows the owner's answer to Question 1: a whole-school item gets each child at that school, a district item gets every child, and an item no child fits has no tag and is marked not applicable. It asks no AI and its code holds no sample name. The owner's extra rule is built in `lib/duplicates.ts`, and it works when the function is told which source is the district. Nothing from a later task was built.
+
+- **The failing test, and what was done about it.** This is said first because it changes a test.
+  - **What was seen.** `npm test`, run as the files were found, before this job wrote anything:
+
+    ```
+    ✖ the code of lib/duplicates.ts never looks at an item id or a source name (0.3545ms)
+    ℹ tests 122
+    ℹ pass 121
+    ℹ fail 1
+    test at tests/duplicates.test.mjs:283:1
+      AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+      true !== false
+    npm test exit: 1
+    ```
+
+  - **What it means.** The Tester wrote that test in Task 5. It searched the code for `.id` or `.source`, to catch an answer typed into the code (for example "if the id is maple-04"). It was not one of Task 5's six Done means. After Task 5 the owner decided, in writing, that two items from two different schools are never merged, and allowed the Builder to change `lib/duplicates.ts` for it. A function cannot tell two schools apart without reading each item's source. So the old test and the owner's written decision cannot both be met. The code is not wrong; the test described a design the owner has since changed.
+  - **What was changed.** In `tests/duplicates.test.mjs` only, that one test was replaced by three, with a comment above them that says so and why. Nothing else in that file was touched. No test was skipped or deleted without a replacement.
+    1. "the code of lib/duplicates.ts never looks at an item id": the same search for `.id` as before. Not loosened.
+    2. "the code of lib/duplicates.ts reads a source name only to compare it with another item's source or with the list of district names it is given": every place the code reads `.source` must be `isInList(x.source, districtSources)` or `isInList(x.source, [y.source])`. Any other use of a source fails.
+    3. "the code of lib/duplicates.ts holds no name typed in quotes: only the small words, an empty text, and its import path": so there is no typed-in name a source could be compared with.
+    - One more, in the new file `tests/duplicates-two-schools.test.mjs`: "giving the three sources other names changes nothing in the result except the names". The saved list was run with the sources renamed to "School P", "School Q", "Area R". The result is the same list.
+  - **Why this is not weakening a test so that it passes.** The part of the old test that the owner's decision made untrue (no `.source` at all) is gone. What the test was for (the answer is worked out, never typed in) is still checked, by four tests where there was one. The Tester's contract forbids weakening a test so that it passes; it also says the owner's written decisions count. **The owner should look at this change at the commit gate.** If the owner wants the old test back as it was, `git checkout tests/duplicates.test.mjs` restores it, and then the two-schools rule cannot stay in `lib/duplicates.ts`.
+
+- **Findings:** All test names in quotes are in the new file `tests/child-tags.test.mjs` unless another file is named. Each one printed a `✔` line in the one `npm test` run made after the tests were written (`tests 177`, `pass 177`, `fail 0`). The table below was printed by a hand run of `removeDuplicates(raw, district)` then `tagItems(...)` on `samples/expected-raw-items.json`, with the sample family and the district name typed into the probe, not into the app:
+
+  ```
+  27 in, 26 out
+  maple-01      ["Lily"]        false  2027-01-08 null | Spirit Day
+  maple-02      ["Lily"]        false  2027-01-12 null | Picture retakes
+  maple-03      ["Lily"]        false  2027-01-12 null | Picture retake order forms due
+  maple-04      ["Lily"]        false  2027-01-13 12:15 | Early release
+  maple-05      ["Lily"]        false  2027-01-14 18:00 | Family Math Night
+  maple-06      ["Lily"]        false  2027-01-22 null | 3rd grade field trip to the Science Discovery Museum
+  maple-07      ["Lily"]        false  2027-01-15 null | Permission slip and $8
+  maple-08      ["Lily"]        false  2027-01-29 null | Lost and found items donated
+  maple-09      ["Lily"]        false  null null | Sneakers on PE days
+  ridgeview-01  ["Ava"]         false  2027-01-11 15:15 | Basketball tryouts
+  ridgeview-02  ["Ava"]         false  null null | Sports physical on file before basketball tryouts
+  ridgeview-03  ["Ava"]         false  2027-01-13 null | Regular full day
+  ridgeview-04  ["Ava"]         false  2027-01-14 18:30 | Winter Band Concert
+  ridgeview-05  ["Ava"]         false  2027-01-14 null | Band students arrive by 5:45 PM in black bottoms and a white shirt
+  ridgeview-06  ["Ava"]         false  2027-01-21 17:00 | Science Fair
+  ridgeview-07  ["Ava"]         false  2027-01-19 null | Science Fair project boards due
+  ridgeview-08  ["Ava"]         false  2027-01-15 null | Quarter ends
+  ridgeview-09  ["Ava"]         false  2027-01-22 null | Report cards go home
+  ridgeview-10  ["Ava"]         false  2027-01-29 null | 7th grade immunization records due to the nurse
+  ridgeview-11  []              true   2027-01-26 18:00 | High School Information Night
+  district-01   ["Lily","Ava"]  false  2027-01-18 null | No school
+  district-03   ["Lily","Ava"]  false  2027-01-12 19:00 | School Board meeting
+  district-04   ["Lily","Ava"]  false  2027-01-19 null | Bus Routes 12 and 27 pick up 10 minutes earlier
+  district-05   ["Lily","Ava"]  false  2027-02-12 null | Snow make-up day
+  district-06   ["Lily","Ava"]  false  2027-01-22 null | Annual family survey closes
+  district-07   []              true   2027-02-01 null | Kindergarten registration opens
+  --- Ava only: Maple Grove items maple-01::true maple-02::true maple-03::true maple-04::true maple-05::true maple-06::true maple-07::true maple-08::true maple-09::true
+  probe exit: 0
+  ```
+
+  The columns are: id, child names, not applicable, date, start time, title. In the "Ava only" line each entry is id, child names (empty), not applicable.
+
+  1. **The January 13 early release is tagged Lily and not Ava: pass.** Table line `maple-04 ["Lily"] false 2027-01-13 12:15`. Tests: "the January 13 early release is tagged Lily and not Ava", "the January 13 early release tagged Lily still has the 12:15 dismissal time", "without the duplicates step, neither of the two early release items is tagged Ava".
+  2. **The January 13 "regular full day" item is tagged Ava and not Lily: pass.** Table line `ridgeview-03 ["Ava"] false 2027-01-13`. Test: "the January 13 "regular full day" item is tagged Ava and not Lily".
+  3. **The 3rd grade field trip is tagged Lily. The 7th grade immunization records item is tagged Ava: pass.** Table lines `maple-06 ["Lily"]` and `ridgeview-10 ["Ava"]`. Tests: "the 3rd grade field trip is tagged Lily only", "the 7th grade immunization records item is tagged Ava only".
+  4. **High School Information Night (8th grade) is marked not applicable and has no child tag: pass.** Table line `ridgeview-11 [] true`. Test: "High School Information Night is marked not applicable and has no child tag".
+  5. **Kindergarten registration is marked not applicable and has no child tag: pass.** Table line `district-07 [] true`. Tests: "kindergarten registration is marked not applicable and has no child tag", "with the sample family, those two are the only items marked not applicable".
+  6. **"No school on January 18" from the district is tagged both Lily and Ava: pass.** Table line `district-01 ["Lily","Ava"] false 2027-01-18`. Tests: ""No school" on January 18 from the district is tagged both Lily and Ava", "every district item that is for all students is tagged both Lily and Ava".
+  7. **With a family of one child, Ava only, every Maple Grove item has no tag for Ava: pass.** The "Ava only" line above: all nine Maple Grove items have no child name. Tests: "with a family of Ava only, no Maple Grove item has a tag for Ava", "with a family of Ava only, Ava still has her own school items and the district items", "with a family of Lily only, no Ridgeview item has a tag for Lily".
+  8. **The function makes no network call: pass.** Tests: "the only imports in lib/childTags.ts and lib/child.ts are types, so no network code can be loaded", "the code of lib/childTags.ts and lib/child.ts holds no word that reaches the network or the settings", "the real network was never used by any test in this file" (the blocked `fetch` was called 0 times).
+  9. **Extra check from the owner (December 28, 2026): two items from two different schools are never merged; a merge happens only inside one source, or between a school and the district: pass, when the function is told which source is the district.** All in the new file `tests/duplicates-two-schools.test.mjs`, with made-up schools and the year 2031:
+     - "the same title on the same day at two different schools stays as two items", "isSameThing says no for the same title on the same day at two different schools".
+     - "two schools and the district with the same title: both schools stay, in every order of the three" (6 orders), "two schools with different times and the district with no time: both schools stay with their own time, in every order", "three schools and the district with the same title: all three schools stay, in every order of the four" (24 orders). So one school cannot be merged into another by going through the district's item.
+     - "a school and the district still merge into one, in both orders, and the school's item is the one kept", "when the district gives a time and the school does not, the one item kept has the time", "the same item twice from one school still comes out once", "the same item twice from the district still comes out once".
+     - Hand probe: `P2 two schools, district list given: s1@School One ; s2@School Two`.
+     - **A limit the owner should know (not a fail of this check, see Reason):** the rule is switched on only when the caller gives the list of district names. With the list left out, two schools are still merged, as in Task 5. Hand probe: `P1 two schools, district list left out: s1@School One`. Nothing in the app calls `removeDuplicates` yet. Task 8 must give the list.
+  10. **Everything Task 5 required still holds: pass.** The 27 older tests of `tests/duplicates.test.mjs` that were not changed all pass (they call the function the Task 5 way, with no district list). The same checks were run again with the district told, in `tests/duplicates-two-schools.test.mjs`: "with the district told, the January 13 early release appears once and has 12:15" (26 items, kept item from Maple Grove, its sentence found in `data/maple-grove-elementary.txt`), "with the district told, whatever order the saved items come in, one early release is left and it has 12:15" (27 orders), "with the district told, Family Math Night and the Winter Band Concert are both still in the list", "with the district told, the field trip (2027-01-22) and the permission slip (2027-01-15) are both still in the list", "with the district told, every item other than the two early releases comes out exactly as it went in", "with the district told, running twice gives the same result and the saved list is not changed". The table above shows it too: `27 in, 26 out`, one early release, `maple-04`, `12:15`.
+
+  **Tried with something different** (made up inside `tests/child-tags.test.mjs`): "a made-up family of three gets the right tags on ten made-up items" (Noor in kindergarten and Sam in 5th at one school, Kai in 10th at another, a district, and a school no child goes to), "child names come out in the order of the family list", "the "1" in a grade list does not match a child in 10th or 11th grade", "with an 8th grader at Ridgeview in the family, High School Information Night gets that child's tag", "with a kindergartner at Maple Grove in the family, kindergarten registration gets that child's tag", "an 8th grader at a different school does not get Ridgeview's High School Information Night", "when no source is named as a district, a district item reaches no child", "an empty family gives every item no tag, and an empty item list gives an empty list", "isForChild says yes and no for single made-up pairs". The two "not applicable" items become tagged when the family changes, so the answer is worked out and not typed in. Also: "the code of lib/childTags.ts and lib/child.ts (comments left out) holds no answer from the sample newsletters", "the code of lib/childTags.ts never looks at an item id or an item title", "the code of lib/childTags.ts holds no text typed in quotes other than "all" and its two import paths", "every item keeps its thirteen fields unchanged and gains only the child names and the not applicable mark", "an item is marked not applicable exactly when it has no child name", "tagging twice gives the same result, and the lists given are not changed".
+
+- **Tests run:** `npm test`, twice, for two different purposes, and both results are reported here.
+  - First, as the files were found, to see the failure the Builder reported: `tests 122`, `pass 121`, `fail 1`, `npm test exit: 1` (output above).
+  - Second, after the new tests were written and the one old test was replaced: `tests 177`, `pass 177`, `fail 0`, `cancelled 0`, `skipped 0`, `npm test exit: 0`. It was not run again after that, and no test was edited after that run.
+  - Tests per file (counted with `grep -cE "^test\("`): `tests/child-tags.test.mjs` 33 (new), `tests/duplicates-two-schools.test.mjs` 20 (new), `tests/duplicates.test.mjs` 30 (was 28: one test replaced by three), `tests/expected-raw-items-times.test.mjs` 5, `tests/expected-raw-items.test.mjs` 36, `tests/extract.test.mjs` 46, `tests/setup.test.mjs` 7. All are free tests. No live extraction test exists or was run.
+  - Also run: `./node_modules/.bin/tsc --noEmit --incremental false` printed nothing, `tsc exit: 0`.
+
+- **Traps:** No extraction ran. This task reaches traps 2, 3 and 6, from the saved hand-written results only.
+  1. Conflict: not run. (Family Math Night is tagged Lily and the Winter Band Concert is tagged Ava, which Task 7 needs.)
+  2. Duplicate: **pass, from the saved hand-written results.** With the district told, the app's plain code gave one January 13 early release, `maple-04`, with 12:15. Not run with a real AI reply.
+  3. Different days: **pass, from the saved hand-written results.** On January 13 the app's plain code gave `maple-04 "Early release" 12:15` tagged Lily only, and `ridgeview-03 "Regular full day"` tagged Ava only. Not run with a real AI reply, and not seen on a page (Task 13).
+  4. Relative dates: not run.
+  5. Correction: not run.
+  6. Not for these children: **pass, from the saved hand-written results.** `ridgeview-11 "High School Information Night"` and `district-07 "Kindergarten registration opens"` came out with no child name and not applicable set to true, and no other item did. Not run with a real AI reply, and the "Not applicable" label on the page is Task 15.
+  7. Conditional: not run.
+  8. No date: not run.
+  9. Deadline apart from event: not run.
+
+- **Works well:**
+  - `lib/childTags.ts` is short and general: place first (district reaches everyone, a school reaches its own children), then grade. It holds no name and reads no id or title.
+  - The district is told to the code as a list of names. The code never guesses it from a word like "district" in a name.
+  - The lists given are not changed, the order is kept, and the thirteen fields of an item are left as they were. Two fields are added.
+  - In `lib/duplicates.ts`, keeping the school's item when a school and the district merge is what stops a second school being merged in through the district. It held in every order tried.
+  - The change to `lib/duplicates.ts` was added to the file, not a rewrite, and the Task 5 way of calling it still gives the Task 5 result.
+  - The Builder reported the failing test plainly and did not touch `tests/`.
+
+- **Not checked:**
+  - **A real AI reply:** not run. Tasks 4 and 8.
+  - **How tags and "Not applicable" look on a page:** not run. No page uses this code yet (Tasks 13 and 15). Not checked in a real browser.
+  - **`npm run build`, `npm run lint`, `npm run dev`:** not run. No Done-means line of Task 6 needs them, and no file in `app/` imports the new code. The type check passed. No program was started, so none had to be stopped (`lsof -i :3000` exit 1, nothing listening).
+  - **The Builder's one-line "How to try it" command:** not run as typed. The probe above did the same steps.
+  - **Probes with made-up items.** None is a Done-means check. Run once by hand:
+
+    ```
+    P1 two schools, district list left out: s1@School One
+    P2 two schools, district list given: s1@School One ; s2@School Two
+    P3 district "No school" for all + School One "No school", family at two schools: s1@School One:["Noor"]
+    P4 school name spelled differently from the child's school: s1@School One Elementary:[]
+    P5 two children with the same name: d@The Area:["Noor","Noor"]
+    P6 district name not given to tagItems (empty list): d@The Area:[]
+    ```
+
+    What they show:
+    - P1: with the district list left out, two schools are still merged. The owner's rule only works when the caller gives the list.
+    - P3: when the district and one school both announce the same thing for all students, the two merge, the school's item is kept, and the child at the other school gets nothing. Here Kai, at School Two, has no "No school" item. The Builder reported this.
+    - P4: a school name spelled two ways gives no tag, and the item shows as not applicable.
+    - P5: two children with the same name get tags that cannot be told apart.
+    - P6: if the caller forgets the district name, every district item is marked not applicable.
+  - **Questions this task raises for the owner** (the team lead carries them):
+    1. **The changed test.** Is replacing the old "never looks at an item id or a source name" test with the three tests described above fine? (It follows from your two-schools decision.)
+    2. **Should the district list be required?** Today, leaving it out quietly switches the two-schools rule off (P1) and marks district items not applicable (P6). The other choice is to make both functions refuse to run without it. That would mean the Tester updates the Task 5 tests to give the list. Either way, Task 8's Done means should include "two different schools are never merged" so the joined steps are checked.
+    3. **District item for all students merged into one school's item (P3).** Choose: (a) do not merge a school's item with a district item that is for all students, so at worst one child sees the same thing twice; or (b) leave it for version 1. The sample newsletters hold no such pair.
+    4. **An item from a school no child goes to** is marked "Not applicable" (with Ava only, all nine Maple Grove items). Your answer to Question 1 covers "a grade no child is in". Is the same label right for a school no child is in, or should such items not be shown?
+    5. **Where the district's name is kept.** The family list has children only. Tasks 8 and 19 need to know the district's source name. Not settled.
+
+- **Answer:** PASS
+
+- **Reason:** All eight Done-means checks of Task 6 were run in this job and each one passed, with tests behind each. The owner's extra check passed with the district told, in every order tried, and everything Task 5 required still holds. All 177 free tests pass. Nothing in the Done means is unchecked. The one test that failed at the start contradicted the owner's written two-schools decision; it was replaced by three tests that keep its purpose, and that change is laid out above for the owner to accept or reverse at the commit gate. The limit in finding 9 (the rule needs the district list) is not counted as a fail because no code calls the function yet and the code cannot know the district unless told; it is question 2 for the owner and a must for Task 8.

@@ -194,7 +194,7 @@ These are gaps the spec does not fill. None is big enough to be one of the three
 - **Trap affected:** 3 Different days, 6 Not for these children.
 - **Depends on:** Task 2, and the owner's answer to Question 1.
 - **Needs the owner's yes first:** No.
-- **Status:** todo
+- **Status:** done
 
 ### Task 7: Find conflicts
 
