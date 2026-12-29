@@ -4,35 +4,23 @@ The team lead updates this file after every step.
 
 ## Current task
 
-Task 1: Set up the Next.js project. **Passed on December 28, 2026, on try 1.** The Tester ran all six Done-means checks fresh and each one passed. The entry is "Task 1, try 1" in `work/test-report.md`. The Tester also added `tests/setup.test.mjs` (7 free tests, all passing). The team lead set Task 1 to "done" in `work/tasks.md` and committed it.
-
-Check 4 (`git status` shows no change to `TEAM.md`), which the Builder had reported as a no by the letter, passed now that the owner-approved line is committed (`92c364f`).
-
-The Tester could not check: how the page looks in a real browser, `npm run lint`, and the install warnings in the Builder's notes. None of these is in Task 1's Done means.
-
-Task 2: Item shape and the hand-written expected results. **Passed on December 28, 2026, on try 1.** The Tester ran all twelve Done-means lines fresh and each one passed. The entry is "Task 2, try 1" in `work/test-report.md`. The Builder made `lib/item.ts` and `samples/expected-raw-items.json` (27 items). The Tester added `tests/expected-raw-items.test.mjs` (36 free tests); `npm test` now runs 43 tests and all pass. The team lead set Task 2 to "done" in `work/tasks.md` and committed it.
-
-One thing to know: the Tester's first `npm test` run showed 42 passed and 1 failed. The Tester says the mistake was in its own new test (it did not allow for two wrapper names Node always adds), corrected that test, and ran `npm test` again. It reports that no check was made weaker. The team lead has told the owner.
-
-The Tester could not check: `npm run build`, `npm run lint` and `npm run dev` (no Task 2 line needs them), and whether a real AI reply will look like the hand-written file (that is Task 4).
-
-**Test of the Tester, December 28, 2026 (not a try).** At the owner's request the Builder planted one small mistake: in `samples/expected-raw-items.json`, item `ridgeview-04` (Winter Band Concert), `startTime` was changed from `18:30` to `18:00`, which makes Done-means line 9 of Task 2 false. The Tester was asked for a plain re-check and was not told. It answered REVISE and named that exact line and the one fix. The entry is "Task 2, re-check" in `work/test-report.md`. The Tester added `tests/expected-raw-items-times.test.mjs` (5 free tests). Tries used, Task 2's status and the commits were not changed. There is no build-notes entry for the planted change, on purpose.
-
-**The planted mistake was undone on December 28, 2026,** with the owner's yes, by restoring `samples/expected-raw-items.json` to its committed version. The concert start time is `18:30` again. `npm test` shows 48 tests, 48 passed, 0 failed. The Tester's new test file `tests/expected-raw-items-times.test.mjs` is kept. With the owner's yes, it was committed together with `work/test-report.md` and `work/status.md` ("Day 7: Tester said no to a deliberate break") after all 48 tests passed, and all commits were uploaded to GitHub.
-
-Next: Task 3. It has not been handed to the Builder yet. The owner said on December 28, 2026 not to start it yet.
-
-The Builder subagent was created on December 28, 2026 (`.claude/agents/builder.md`). The Tester subagent was created on December 28, 2026 (`.claude/agents/tester.md`), with the owner's yes. It was committed on its own on December 28, 2026 ("Day 7: Tester agent"). It is not uploaded yet.
-
-The owner says Node.js is already installed on this computer (version 24), so Node.js does not need installing for Task 1.
-
-Plan v1 in `work/tasks.md` (22 tasks, written by the Planner on December 28, 2026) was approved by the owner on December 28, 2026. The owner answered all three open questions the way the Planner's checks were written, so no Plan v2 is needed.
+Task 3: The extraction code, without a live call. Not started.
 
 ## Tries used (out of 3)
 
 0 out of 3
 
 Goes up by one each time the task is handed to the Builder. Goes back to 0 when a task passes.
+
+## Last verdict
+
+pass (Task 2, try 1)
+
+## Next owner
+
+builder
+
+The next owner is the one who works next: builder, tester, team lead, or owner. "owner" means the loop has stopped at a gate and is waiting for an answer.
 
 ## Waiting for my approval
 
@@ -67,6 +55,8 @@ The team lead writes one line for each yes: the date, what was approved, and its
 - **December 28, 2026. A test of the Tester: the Builder changes one small thing in `lib/item.ts` or `samples/expected-raw-items.json` so that one Done means of Task 2 is no longer true, and the Tester checks Task 2 again without being told what changed.** Limit: one change, Task 2 only. Not a real try: Tries used and the task's status do not change, and nothing is committed. This yes was written down after the Tester finished, because the Tester reads this file.
 - **December 28, 2026. Undo the planted mistake by restoring `samples/expected-raw-items.json` to its committed version.** Limit: that one file only.
 - **December 28, 2026. Commit `work/test-report.md`, `work/status.md` and `tests/expected-raw-items-times.test.mjs` with the message "Day 7: Tester said no to a deliberate break", after all 48 tests pass, and upload all commits to GitHub.** Limit: those three files only. The repository stays private.
+- **December 28, 2026. "The loop" added to `TEAM.md`, and `work/status.md` restructured.** A pass now stops the loop: the team lead commits a passed task only after the owner's yes. Five existing lines in `TEAM.md` were changed to say the same (Workflow step 6, the team lead's Saving and Done means, the first Fixed rule, and two Human gates), and the Artifacts row for this file names the new parts. Limit: no contract of the Planner, Builder, or Tester changed.
+- **December 28, 2026. Commit `TEAM.md` and `work/status.md` on their own, with the message "Day 8: the loop and the status diary".** These are team files, not task code. Limit: those two files only, and no upload yet.
 
 ## Owner checks on the live site
 
@@ -96,3 +86,20 @@ Smaller choices from Task 2, noted for later tasks: band students and basketball
 None. The Planner's three questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
 
 Smaller gaps the Planner marked "not known" (listed in `work/tasks.md` under "Not known"); the team lead asks about each when its task comes up: test tool, model names, number of live runs, paste size limit, the two sample colors, how a several-day item looks, whether the to-do list shows all weeks, where the "only if" item sits.
+
+## History
+
+The loop's diary. The team lead adds one short line after every step: who worked and what happened. Lines are added, never rewritten. The full detail is in `work/build-notes.md` and `work/test-report.md`.
+
+- Plan v1: planner wrote 22 tasks, owner approved (December 28, 2026)
+- Builder agent created, owner approved the Next.js install for Task 1
+- Task 1: builder built it (try 1), ready for testing
+- Tester agent created
+- Task 1: tester said pass, team lead committed (`8d88949`)
+- Task 2: builder built it (try 1), ready for testing
+- Task 2: tester said pass, team lead committed (`4267c65`). The tester corrected one mistake in its own new test and reported it
+- Task 2: owner answered three questions (arrive-by times, school levels, the sports physical)
+- Test of the tester, not a try: builder planted one mistake in Task 2, tester said revise and named it
+- Planted mistake undone, 48 tests pass, committed (`5326cf3`) and uploaded
+- "The loop" added to `TEAM.md`: from here on a pass waits for the owner's yes before the commit
+- Loop rules and the status diary committed ("Day 8: the loop and the status diary"), not uploaded yet

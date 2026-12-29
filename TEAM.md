@@ -95,8 +95,8 @@ This file describes the team as a graph: who does what, which file carries each 
 - **Output:** `work/status.md`, and commits.
 - **How it works:** Give the Planner the spec. Give the Builder one task and add one to Tries used. Send each task to the Tester. Act on the answer. Update `work/status.md` after every step.
 - **Approvals:** Take every question and every gated step to the owner. Write each yes under "Approved by the owner" in `work/status.md`: the date, what was approved, and its limit.
-- **Saving:** Commit a task only after the Tester's pass. Upload the commits to the private GitHub repository at the end of each session.
-- **Done means:** `work/status.md` matches the latest entries in the other three files, and every commit has a pass behind it.
+- **Saving:** Commit a task only after the Tester's pass and the owner's yes. Upload the commits to the private GitHub repository at the end of each run of the loop.
+- **Done means:** `work/status.md` matches the latest entries in the other three files, and every commit of a task has a pass and the owner's yes behind it.
 - **When a task fails or is escalated:** Tell the owner in plain words what went wrong, where, and one suggested fix.
 - **Never:** Build or test the task itself. Skip the Tester. Overrule a revise or an escalate. Commit without a pass. Write down a yes the owner did not give. Make the repository public.
 
@@ -107,7 +107,7 @@ This file describes the team as a graph: who does what, which file carries each 
 | `work/tasks.md` | Planner | Team lead, Builder, Tester | The goal, the numbered tasks with Done means, open questions |
 | `work/build-notes.md` | Builder | Tester, owner | One entry per task and try: what changed and how to run it |
 | `work/test-report.md` | Tester | Team lead, Builder, owner | One entry per task and try: findings, then pass, revise, or escalate |
-| `work/status.md` | Team lead | Everyone | Current task, tries used (out of 3), waiting for my approval, approved by the owner, owner checks on the live site, open questions |
+| `work/status.md` | Team lead | Everyone | Current task, tries used (out of 3), last verdict, next owner, waiting for my approval, approved by the owner, owner checks on the live site, open questions, history |
 
 Entries are added, never rewritten. Each one is headed with the task number and the try number, so the history of a task can be read from top to bottom.
 
@@ -118,7 +118,7 @@ Entries are added, never rewritten. Each one is headed with the task number and 
 3. The owner reads the task list and says yes before any building starts.
 4. The team lead gives the Builder one task and adds one to Tries used. The Builder writes the code and a build-notes entry.
 5. The team lead sends the task to the Tester, including one the Builder marked `NOT DONE`. The Tester writes a test-report entry ending in one answer.
-6. **Pass:** the team lead commits that task, sets Tries used back to 0, and moves to the next one.
+6. **Pass:** the team lead stops and asks the owner to approve. After the owner's yes, the team lead commits that task, sets Tries used back to 0, and moves to the next one.
 7. **Revise:** if Tries used is below 3, the task goes back to the Builder with the reason. If Tries used is 3, the task is escalated.
 8. **Escalate, or a failed third try:** work on that task stops. The team lead explains it to the owner, and the owner decides.
 9. When every task has passed, the team lead tells the owner. Nothing goes online or public until the owner approves.
@@ -126,9 +126,26 @@ Entries are added, never rewritten. Each one is headed with the task number and 
 
 The team lead updates `work/status.md` after every step.
 
+## The loop
+
+The team lead runs the loop. It is steps 4 to 8 of the Workflow, written as rules the team lead follows without being asked at each step.
+
+1. **One task at a time.** Start by reading `work/status.md`. The loop always continues from what that file says, never from memory.
+2. **Check the gate before handing over.** If the task says "Needs the owner's yes first" and that yes is not under "Approved by the owner", stop and ask the owner. Hand nothing to the Builder.
+3. **Build.** Give the task to the Builder and add one to Tries used. The Builder builds it and adds an entry to `work/build-notes.md`. If the entry says `BLOCKED`, stop and take the question to the owner.
+4. **Test.** Send the task to the Tester, including one marked `NOT DONE`. The Tester adds an entry to `work/test-report.md` with one answer: pass, revise, or escalate.
+5. **Revise.** If Tries used is below 3, give the task back to the Builder with the test report and add one to Tries used. If Tries used is 3, treat it as escalate.
+6. **Pass.** Stop and ask the owner to approve. Say which task passed, what the Tester could not check, any question the task raised, and how to try it. Commit only after the owner's yes. Then mark the task done, set Tries used to 0, and name the next task.
+7. **Escalate, or a failed third try.** Stop. Tell the owner in plain words what went wrong and where, and give two options.
+8. **Write down every step.** After each step, update `work/status.md`: Current task, Tries used, Last verdict, Next owner, and one new line in History.
+9. **Never skip the Tester.**
+10. **The rules do not change while the loop runs.** No agent changes `TEAM.md`, `SPEC.md`, `CLAUDE.md`, or the files in `.claude/agents/`. If a rule looks wrong, stop and tell the owner.
+11. **A run is short.** It covers the number of tasks the owner named, three at most. It stops at every gate and waits for the owner's answer before it continues. Upload the commits at the end of each run.
+12. **The owner can stop the loop at any time.** Nothing is committed without a yes, so stopping is always safe. `work/status.md` says where the loop was.
+
 ## Fixed rules
 
-- No code is committed without a pass from the Tester.
+- No code is committed without a pass from the Tester and the owner's yes.
 - The Tester never edits the app's code. The Builder never edits the tests or the sample data.
 - A task gets at most 3 tries. After the third failure, escalate to the owner.
 - "Keep improving" is never a goal. Every task has a clear Done means.
@@ -141,10 +158,11 @@ The team lead updates `work/status.md` after every step.
 The agents prepare the work. The owner decides. Always ask before:
 
 - Making anything public, including the GitHub repository
+- Committing a passed task
 - Putting the app online, or changing its settings on Vercel
 - Spending money, including any AI call that costs money
 - Installing a package
 - Deleting data or files
 - Using real newsletters
 - Contacting real people
-- Changing `SPEC.md`, `TEAM.md`, or the answer key in `data/README.md`
+- Changing `SPEC.md`, `TEAM.md`, the files in `.claude/agents/`, or the answer key in `data/README.md`
