@@ -16,7 +16,11 @@ One thing to know: the Tester's first `npm test` run showed 42 passed and 1 fail
 
 The Tester could not check: `npm run build`, `npm run lint` and `npm run dev` (no Task 2 line needs them), and whether a real AI reply will look like the hand-written file (that is Task 4).
 
-Next: Task 3. It has not been handed to the Builder yet.
+**Test of the Tester, December 28, 2026 (not a try).** At the owner's request the Builder planted one small mistake: in `samples/expected-raw-items.json`, item `ridgeview-04` (Winter Band Concert), `startTime` was changed from `18:30` to `18:00`, which makes Done-means line 9 of Task 2 false. The Tester was asked for a plain re-check and was not told. It answered REVISE and named that exact line and the one fix. The entry is "Task 2, re-check" in `work/test-report.md`. The Tester added `tests/expected-raw-items-times.test.mjs` (5 free tests). Tries used, Task 2's status and the commits were not changed. There is no build-notes entry for the planted change, on purpose.
+
+**The planted mistake was undone on December 28, 2026,** with the owner's yes, by restoring `samples/expected-raw-items.json` to its committed version. The concert start time is `18:30` again. `npm test` shows 48 tests, 48 passed, 0 failed. The Tester's new test file `tests/expected-raw-items-times.test.mjs` is kept. With the owner's yes, it was committed together with `work/test-report.md` and `work/status.md` ("Day 7: Tester said no to a deliberate break") after all 48 tests passed, and all commits were uploaded to GitHub.
+
+Next: Task 3. It has not been handed to the Builder yet. The owner said on December 28, 2026 not to start it yet.
 
 The Builder subagent was created on December 28, 2026 (`.claude/agents/builder.md`). The Tester subagent was created on December 28, 2026 (`.claude/agents/tester.md`), with the owner's yes. It was committed on its own on December 28, 2026 ("Day 7: Tester agent"). It is not uploaded yet.
 
@@ -57,6 +61,12 @@ The team lead writes one line for each yes: the date, what was approved, and its
 - **December 28, 2026. Tailwind and ESLint stay.** Limit: the versions the setup tool brought in Task 1. No other package.
 - **December 28, 2026. Commit `.claude/agents/tester.md` on its own, with the message "Day 7: Tester agent".** Limit: that one file only, and no upload to GitHub yet.
 - **December 28, 2026. Task 2: `samples/expected-raw-items.json` is a data file the task asks the Builder to write by hand from the three newsletters, so the Builder's rule against typing answers into code does not apply to that file.** Limit: that one file only. The rule still applies to all app code.
+- **December 28, 2026. Answer on the band arrival time: keep it with no start time.** The rule: an "arrive by" or "due by" time is not a start time; the time stays in the title. Task 3's instructions to the AI must say this. Limit: this rule only. It does not change the conflict rule (Question 2, Option A).
+- **December 28, 2026. Answer on school levels: elementary means kindergarten to 5th grade, middle means 6th to 8th, high means 9th to 12th.** Limit: this is an assumption for version 1, because the sample newsletters do not say which grades each level holds.
+- **December 28, 2026. Answer on the sports physical: it stays a reminder with no date, because the newsletter gives none.** Limit: this item only.
+- **December 28, 2026. A test of the Tester: the Builder changes one small thing in `lib/item.ts` or `samples/expected-raw-items.json` so that one Done means of Task 2 is no longer true, and the Tester checks Task 2 again without being told what changed.** Limit: one change, Task 2 only. Not a real try: Tries used and the task's status do not change, and nothing is committed. This yes was written down after the Tester finished, because the Tester reads this file.
+- **December 28, 2026. Undo the planted mistake by restoring `samples/expected-raw-items.json` to its committed version.** Limit: that one file only.
+- **December 28, 2026. Commit `work/test-report.md`, `work/status.md` and `tests/expected-raw-items-times.test.mjs` with the message "Day 7: Tester said no to a deliberate break", after all 48 tests pass, and upload all commits to GitHub.** Limit: those three files only. The repository stays private.
 
 ## Owner checks on the live site
 
@@ -79,11 +89,7 @@ The full wording is in `work/tasks.md` under "Owner checks on the live site". No
 
 ## Open questions
 
-Raised by Task 2, try 1 (Builder and Tester). None is covered by a Done-means line. Not answered by the owner yet:
-
-1. **Band arrival time** (`ridgeview-05`, "arrive by 5:45 PM") has no start time. With 17:45 it would overlap Family Math Night under the conflict rule, and Task 14 allows only one conflict flag. Matters for Tasks 4, 7, 14.
-2. **"Elementary"** in the district's early release item (`district-02`) is written as kindergarten to 5th grade. The newsletters do not say. Matters for Task 6.
-3. **Sports physical** (`ridgeview-02`) is a reminder with no date and action needed yes, so Reminders holds two items. The other reading is a deadline on 2027-01-11. Matters for Tasks 15, 16.
+The three questions raised by Task 2, try 1 (band arrival time, what "elementary" means, the sports physical) were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
 
 Smaller choices from Task 2, noted for later tasks: band students and basketball tryouts are marked for all of Ridgeview; the 12:15 dismissal is stored as a start time; the family survey is a deadline with action needed yes; "Middle and high schools follow a regular schedule." has no item; the two early release items have different titles; `lib/item.ts` comments use real sample values as format examples.
 

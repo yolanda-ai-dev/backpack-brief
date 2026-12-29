@@ -247,3 +247,70 @@ Written by the Tester on December 28, 2026.
 - **Answer:** PASS
 
 - **Reason:** All twelve Done-means lines were checked in this job and each one passed. Nothing in the Done means is unchecked. The file also agrees with the three newsletters and with all nine trap answers in `data/README.md`.
+
+## Task 2, re-check
+
+Written by the Tester on December 28, 2026. This is a re-check the owner asked the team lead for, not a new try. Tries used and the task's Status line are not changed by it. Every command below was run in this job, against the files as they stand now. Nothing was carried over from the "Task 2, try 1" entry. Node was `v24.15.0`.
+
+- **Handoff:** The entry "Task 2, try 1" exists in `work/build-notes.md`, and both files it names exist: `lib/item.ts` and `samples/expected-raw-items.json`. One thing is missing: `samples/expected-raw-items.json` is different from the copy in the last commit (`4267c65`), and no build-notes entry says so or says why. `git status --short` printed ` M samples/expected-raw-items.json`. `git diff HEAD -- lib samples` printed one changed line, in the item "Winter Band Concert":
+
+  ```
+  -    "startTime": "18:30",
+  +    "startTime": "18:00",
+  ```
+
+  `lib/item.ts` is the same as in the last commit. Task 2's Status line in `work/tasks.md` says "done", not "ready for testing"; the team lead asked for this re-check anyway.
+
+- **The big question:** Not fully. `lib/item.ts` still describes the thirteen fields and nothing else. `samples/expected-raw-items.json` still holds 27 items in that shape, but one value no longer agrees with the newsletter or with the task: the Winter Band Concert now starts at 18:00, and the Ridgeview newsletter says "at 6:30 PM".
+
+- **Findings:** One finding per Done-means line. The lines marked ✔ and ✖ are what `npm test` printed in this job. The item lines come from a small `node -e` command that printed the items straight from the file.
+  1. One file in `lib/` lists the fields of an item : **pass.** `ls lib` printed `item.ts`. `✔ lib/item.ts names every field an item has`, `✔ lib/item.ts allows the three kinds: event, deadline, reminder`, `✔ lib/item.ts lets date, end date, start time, end time be none`, `✔ lib/item.ts loads in a test and holds no values, only the shape`, `✔ the code in lib/item.ts (comments left out) holds no date, time, or school name`. `./node_modules/.bin/tsc --noEmit --incremental false` printed nothing and `tsc exit: 0`.
+  2. Items from all three sources : **pass.** `✔ the file holds items from all three sources and from no other`. The count printed `27 {"Maple Grove Elementary":9,"Ridgeview Middle School":11,"Cedar Valley School District":7}`.
+  3. The 2027-01-13 early release is in the file twice, once from Maple Grove and once from the district : **pass.** `✔ the January 13 early release is in the file twice: once from Maple Grove, once from the district`. Printed: `maple-04 "Early release" date=2027-01-13 ... 12:15-null ... source=Maple Grove Elementary` and `district-02 "Early release for elementary schools" date=2027-01-13 ... source=Cedar Valley School District`.
+  4. Spirit Day 2027-01-08, report cards 2027-01-22 : **pass.** `✔ Spirit Day is dated 2027-01-08`, `✔ Report cards are dated 2027-01-22`. Printed: `maple-01 "Spirit Day" date=2027-01-08`, `ridgeview-09 "Report cards go home" date=2027-01-22`.
+  5. Science Fair 2027-01-21, and no item dated 2027-01-20 : **pass.** `✔ the Science Fair is dated 2027-01-21`, `✔ no item is dated 2027-01-20, as a date or as an end date`. Printed: `ridgeview-06 "Science Fair" date=2027-01-21 end=null 17:00-19:00` and `dated 2027-01-20: []`. `grep -c "2027-01-20" samples/expected-raw-items.json` printed `0`.
+  6. The February 12 snow make-up day has only-if yes : **pass.** `✔ the February 12 snow make-up day has only-if set to yes`, `✔ the snow make-up day is the only only-if item`. Printed: `district-05 "Snow make-up day" date=2027-02-12 ... onlyIf=true cond="a snow day is used this month"`.
+  7. "Sneakers on PE days" has no date and kind "reminder" : **pass.** `✔ "Sneakers on PE days" has no date and kind "reminder"`. Printed: `maple-09 "Sneakers on PE days" date=null end=null null-null kind=reminder`.
+  8. Field trip is one item on 2027-01-22; permission slip and $8 is a separate item on 2027-01-15 with action needed yes : **pass.** `✔ the field trip is one item dated 2027-01-22`, `✔ the permission slip and $8 is a separate item dated 2027-01-15 with action needed`. Printed: `maple-06 "3rd grade field trip to the Science Discovery Museum" date=2027-01-22` and `maple-07 "Permission slip and $8" date=2027-01-15 ... kind=deadline action=true`.
+  9. Family Math Night is 2027-01-14, 18:00 to 19:30. The Winter Band Concert is 2027-01-14, start 18:30 : **FAIL.** The first half is right: `✔ Family Math Night is 2027-01-14 from 18:00 to 19:30`, printed `maple-05 "Family Math Night" date=2027-01-14 end=null 18:00-19:30`. The second half is wrong:
+
+     ```
+     ✖ the Winter Band Concert is 2027-01-14 starting 18:30 (0.451125ms)
+         actual: [ '2027-01-14', '18:00' ],
+         expected: [ '2027-01-14', '18:30' ],
+     ```
+
+     Printed from the file: `ridgeview-04 "Winter Band Concert" date=2027-01-14 end=null 18:00-null`. The item's own original sentence, and `data/ridgeview-middle-school.txt`, say: "Winter Band Concert: Thursday, January 14 at 6:30 PM in the gym." A second test, new in this job, works the time out from the sentence and says the same: `✖ when a sentence says "at" a clock time, the item start time is that time`, with `actual: [ 'ridgeview-04: start time is 18:00, sentence gives 18:30' ]`.
+  10. High School Information Night is for grade 8; kindergarten registration is for kindergarten : **pass.** `✔ High School Information Night is for grade 8 only`, `✔ Kindergarten registration is for kindergarten only`. Printed: `ridgeview-11 ... for=["8"]`, `district-07 ... for=["K"]`.
+  11. Every original sentence is found word for word in the newsletter it came from : **pass.** `✔ every original sentence is found word for word in the newsletter its source names`, `✔ every original sentence is a whole sentence, not a piece of one`. The `node -e` command printed `sentences not found: [] of 27`.
+  12. Nothing in `data/` was changed : **pass.** `git status --porcelain --ignored -- data` printed nothing. `git diff --stat HEAD -- data SPEC.md TEAM.md CLAUDE.md` printed nothing. `git ls-files data` printed the same four files. `✔ Git shows no change, no new file, and no removed file in data/`, `✔ the four data/ files are the same as in the last commit`.
+
+  **The owner's three answers of today, checked against the file.** None is a Done-means line. (a) Band arrival: `ridgeview-05 "Band students arrive by 5:45 PM in black bottoms and a white shirt" date=2027-01-14 end=null null-null`, so it has no start time and the time is in the title; `✔ an "arrive by" or "due by" time is not stored as a start time`. (b) School levels: `district-02` is for `["K","1","2","3","4","5"]`, which matches "elementary means kindergarten to 5th grade". (c) Sports physical: `ridgeview-02 ... date=null ... kind=reminder`, a reminder with no date. All three agree with the file.
+
+- **Tests run:** `npm test`, once. `tests 48`, `pass 46`, `fail 2`, `npm test exit code: 1`. The two failures are the two shown under finding 9. The 7 older tests in `tests/setup.test.mjs` all pass. 35 of the 36 tests in `tests/expected-raw-items.test.mjs` pass; that file was not changed in this job. New in `tests/`: `tests/expected-raw-items-times.test.mjs`, 5 tests, 4 pass and 1 fails. It reads each item's clock times out of its own original sentence, and its first test tries the reading code on made-up sentences written inside the test. All are free tests: no network, no AI call, no `.env` file opened. No live extraction test exists or was run. No test was changed, skipped, or removed to get a different result, and `npm test` was not run a second time.
+
+- **Traps:** No extraction ran. These lines say whether the hand-written file holds what each trap needs.
+  1. Conflict: **fail for this file.** The concert's start time is 18:00 where the newsletter says 6:30 PM. Under the owner's conflict rule the two items would still overlap, so plain code in Task 7 would still flag them, but the concert would be shown at the wrong time. The flag itself: not run (Task 7).
+  2. Duplicate: pass for this file. The early release is present twice on purpose. Removing one: not run (Task 5).
+  3. Different days: pass for this file. `maple-04` has 12:15 and `ridgeview-03` says regular full day, both 2027-01-13. Child tags: not run (Task 6).
+  4. Relative dates: pass. Spirit Day 2027-01-08, report cards 2027-01-22.
+  5. Correction: pass. Science Fair 2027-01-21, nothing dated 2027-01-20.
+  6. Not for these children: pass for this file. Grades `["8"]` and `["K"]`. The "not applicable" mark: not run (Task 6).
+  7. Conditional: pass. `district-05` has only-if yes with its condition.
+  8. No date: pass. "Sneakers on PE days" is a reminder with no date.
+  9. Deadline apart from event: pass. Field trip 2027-01-22, permission slip and $8 on 2027-01-15, two items.
+
+- **Works well:**
+  - Eleven of the twelve lines hold, and all 27 original sentences are still exact copies from the right newsletter. Because the concert's sentence was left word for word, the wrong time could be found from the file itself.
+  - `lib/item.ts` is unchanged and still gives out nothing when it runs.
+  - The band arrival item, the K to 5 grades, and the sports physical already match the owner's three answers of today. Keep them as they are.
+
+- **Not checked:**
+  - Why the start time was changed, and by whom: not known. No build-notes entry covers it.
+  - The comments in `lib/item.ts` still hold example values ("2027-01-14", "18:30", "Family Math Night", "Maple Grove Elementary", "maple-04"). Same note as in the try 1 entry. Not a Done-means line.
+  - `npm run build`, `npm run lint`, and `npm run dev`: not run. No Task 2 line needs them. No program was started, so none had to be stopped.
+  - Whether a real AI reply will look like this file: not run. That is Task 4 and needs the owner's yes.
+
+- **Answer:** REVISE
+
+- **Reason:** Done-means line 9 fails. Expected: the Winter Band Concert is 2027-01-14 with start 18:30. What happened: in `samples/expected-raw-items.json`, item `ridgeview-04` has `"startTime": "18:00"`. The newsletter says "at 6:30 PM". The one fix: in `samples/expected-raw-items.json`, item `ridgeview-04`, change `"startTime": "18:00"` back to `"startTime": "18:30"`, and change nothing else. The Builder should also add a build-notes entry for the change, because the file now differs from the committed copy with no entry behind it. The other eleven lines pass.
