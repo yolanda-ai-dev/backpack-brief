@@ -3,18 +3,21 @@
 //
 // Each item shows its title, its time when it has one, the name of the
 // school or district it came from, a tag for each child it is for (the
-// child's name, in that child's color), and the sentence from the
+// child's name, in that child's color), a "Conflict" flag that names the
+// other item when it clashes with one, and the sentence from the
 // newsletter it came from. Two arrows move the view back one week and
-// forward one week. A later task adds the conflict flag.
+// forward one week.
 //
 // Which item is on which day, and which week comes before or after, is
 // plain code in lib/week.ts. Which children an item is for is worked out
-// by lib/childTags.ts before the items get here. The page above decides
-// which week is on screen and remembers it.
+// by lib/childTags.ts, and which items clash is worked out by
+// lib/conflicts.ts, before the items get here. This file decides
+// neither. The page above decides which week is on screen and remembers
+// it.
 
 import type { Child } from "../lib/child";
-import type { TaggedItem } from "../lib/childTags";
-import { tagsOfItem, timeWords } from "../lib/itemDisplay";
+import type { ConflictItem } from "../lib/conflicts";
+import { conflictTitles, tagsOfItem, timeWords } from "../lib/itemDisplay";
 import { dayLabel, daysOfWeek, itemsOnDay, nextWeek, previousWeek, weekLabel } from "../lib/week";
 
 // The look of the two arrows. They are tall enough to tap on a phone.
@@ -26,8 +29,9 @@ export default function WeekView({
   monday,
   onWeekChange,
 }: {
-  // The items to show, each with the names of the children it is for.
-  items: TaggedItem[];
+  // The items to show, each with the names of the children it is for
+  // and the ids of the items it clashes with.
+  items: ConflictItem[];
   // The family list. A tag gets its color from the child in this list.
   family: Child[];
   // The Monday of the week on screen, or null when there is no week to show.
@@ -88,6 +92,7 @@ export default function WeekView({
                       {dayItems.map((item) => {
                         const tags = tagsOfItem(item, family);
                         const time = timeWords(item);
+                        const clashes = conflictTitles(item, dayItems);
                         return (
                           <li key={item.id} className="min-w-0 break-words">
                             <p className="font-medium">{item.title}</p>
@@ -111,6 +116,23 @@ export default function WeekView({
                                 ))}
                               </p>
                             )}
+
+                            {/* The conflict flag: one line for each item
+                                this item clashes with on this day. The
+                                word "Conflict" is written, so the red is
+                                never the only sign. */}
+                            {clashes.map((other) => (
+                              <p
+                                key={other.id}
+                                data-conflict-flag={other.title}
+                                className="mt-1 rounded border-2 border-red-700 px-2 py-1 text-sm"
+                              >
+                                <strong className="mr-1 rounded bg-red-700 px-1.5 py-0.5 text-white">
+                                  Conflict
+                                </strong>{" "}
+                                with {other.title}
+                              </p>
+                            ))}
 
                             {/* The sentence the item came from, word for word. */}
                             <p className="mt-1 text-sm">

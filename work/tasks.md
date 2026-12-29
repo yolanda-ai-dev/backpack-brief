@@ -329,7 +329,7 @@ These are gaps the spec does not fill. None is big enough to be one of the three
 - **Trap affected:** 1 Conflict.
 - **Depends on:** Tasks 7 and 11, and the owner's answer to Question 2.
 - **Needs the owner's yes first:** No.
-- **Status:** todo
+- **Status:** done
 
 ### Task 15: Reminders section, "Only if", and "Not applicable"
 

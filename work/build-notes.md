@@ -2790,3 +2790,154 @@ Written by the Builder on December 28, 2026. This is still try 1. The entry abov
 - **Hook refusals:** None in this job.
 
 - **Handoff:** READY FOR TESTING
+
+## Task 14, try 1
+
+- **Success was meant to look like:** After "Load sample newsletters", Family Math Night shows a flag with the word "Conflict" that names the Winter Band Concert, and the Winter Band Concert shows one that names Family Math Night. Both are on screen in the week of January 11 with nothing clicked, and no other item in any week shows a flag. The word "Conflict" is written, so the red is never the only sign. Which items clash is not decided on the page: it is the list `conflictsWith` that `lib/conflicts.ts` (Task 7) already puts on each item, worked out again whenever the family changes (Task 11, choice (a)). The page only looks up the other item's title. Files to change: `lib/itemDisplay.ts` (one small function) and `app/WeekView.tsx` (the flag). The proof: my own run of the plain code over every week, and a look in Chrome at 375 pixels wide.
+
+- **Gates checked:** The task says "Needs the owner's yes first: No". Tasks 7 and 11 are done, and the answer to Question 2 (Option A) is under "Approved by the owner". No install and no paid call were needed. `.env.local` was not opened.
+
+- **Files created or changed:**
+  - `lib/itemDisplay.ts`, changed. One new function, `conflictTitles(item, itemsOnSameDay)`, and its small type `OtherItem`. It reads the ids in the item's `conflictsWith` and returns the id and title of each of those items that is in the list it is given. It decides nothing about what a conflict is. The comment at the top of the file got two more lines.
+  - `app/WeekView.tsx`, changed. For each item, one flag line for each item it clashes with on that day: the word "Conflict" in bold, white on red, then "with <the other item's title>", inside a red border. The flag sits under the child tags and above the sentence. Each flag carries the mark `data-conflict-flag` with the other item's title, so a check can find it. The type of `items` went from `TaggedItem[]` to `ConflictItem[]`, and the comment at the top was brought up to date. The `data-child-tag` mark is unchanged.
+  - `work/build-notes.md`, this entry.
+  - `work/tasks.md`, the Status line of Task 14 only.
+  - Not changed: `app/BackpackApp.tsx`, `lib/conflicts.ts`, `lib/appData.ts`, `samples/sample-results.json`, and everything in `data/`, `tests/` and `.claude/`.
+  - Outside the project folder, in the session's scratch folder: two throwaway scripts of my own (`check14.mjs`, `look14.py`) and two screenshots. Nothing of them is in the project.
+
+- **How to try it:**
+  1. In a terminal, in the `backpack-brief` folder, type `npm run dev` and wait for the line that says it is ready.
+  2. Open `http://localhost:3000` in a browser.
+  3. Click "Load sample newsletters". If it asks, click "Yes, replace".
+  4. The page shows the week of January 11. Scroll to Thursday, January 14. Under "Family Math Night in the cafeteria" there is a red box: "Conflict with Winter Band Concert in the gym". Under "Winter Band Concert in the gym" there is one that says "Conflict with Family Math Night in the cafeteria". Nothing was clicked to see them.
+  5. Click "Next week" and "Previous week" a few times. No other week shows a red box.
+  6. Go back to the week of January 11. In the family section, click "Remove" next to Ava, then "Yes, remove". Both red boxes go, and the concert stays on the page.
+  7. Stop the app with Ctrl and C in the terminal.
+
+- **Output of the checks:**
+
+  Check 1, my own run of the plain code, the way the page uses it (`dataFromSamples`, then `itemsOnDay` and `conflictTitles` for every day), with `node check14.mjs`:
+
+  ```
+  items loaded: 27
+  A. flags in every week from 2026-11-30 to 2027-03-29:
+     Thursday, January 14: "Family Math Night in the cafeteria" -> Conflict with "Winter Band Concert in the gym"
+     Thursday, January 14: "Winter Band Concert in the gym" -> Conflict with "Family Math Night in the cafeteria"
+  B. flags with one child only: 0
+  C. made-up items, week of 2031-05-05:
+     Tuesday, May 6: "Made-up camp" -> Conflict with "Made-up play"
+     Tuesday, May 6: "Made-up camp" -> Conflict with "Made-up quiz"
+     Tuesday, May 6: "Made-up play" -> Conflict with "Made-up camp"
+     Tuesday, May 6: "Made-up quiz" -> Conflict with "Made-up camp"
+  D. damaged: no list -> []  unknown id -> []
+  ```
+
+  Part C is a made-up family (two children at two made-up schools, in 2031), so a flag typed into the code would show. The made-up camp runs Monday to Wednesday at 16:00; the play and the quiz are on Tuesday only. The camp is flagged on Tuesday and not on Monday or Wednesday. A made-up walk at 09:00 on the same Tuesday gets no flag.
+
+  Check 2, my own look in Chrome at 375 pixels wide (`.venv/bin/python -B look14.py`; it starts `npm run dev` with `ANTHROPIC_API_KEY` set to empty, clicks "Load sample newsletters", the two arrows and "Remove Ava" only, and stops the app). The colors and positions of the second flag were the same as the first and are left out here:
+
+  ```
+  1. Straight after the click, nothing else clicked. Week line: Monday, January 11 to Sunday, January 17, 2027
+      {'day': 'Thursday, January 14', 'item': 'Family Math Night in the cafeteria', 'flag': 'Conflict with Winter Band Concert in the gym', 'names': 'Winter Band Concert in the gym', 'word': 'Conflict', 'shown': True, 'left': 37, 'right': 338, 'border': 'lab(40.4273 67.2623 53.7441) 2px', 'wordColor': 'rgb(255, 255, 255)', 'wordBack': 'lab(40.4273 67.2623 53.7441)', 'wordWeight': '700'}
+      {'day': 'Thursday, January 14', 'item': 'Winter Band Concert in the gym', 'flag': 'Conflict with Family Math Night in the cafeteria', 'names': 'Family Math Night in the cafeteria', 'word': 'Conflict', 'shown': True, 'left': 37, 'right': 338, ...}
+     page width 375 screen 375
+  2. Flags in each week, Dec 28 to Feb 22:
+      Monday, December 28, 2026 to Sunday, January 3, 2027 -> 0 flag(s) []
+      Monday, January 4 to Sunday, January 10, 2027 -> 0 flag(s) []
+      Monday, January 11 to Sunday, January 17, 2027 -> 2 flag(s) ['Family Math Night in the cafeteria => Conflict with Winter Band Concert in the gym', 'Winter Band Concert in the gym => Conflict with Family Math Night in the cafeteria']
+      Monday, January 18 to Sunday, January 24, 2027 -> 0 flag(s) []
+      Monday, January 25 to Sunday, January 31, 2027 -> 0 flag(s) []
+      Monday, February 1 to Sunday, February 7, 2027 -> 0 flag(s) []
+      Monday, February 8 to Sunday, February 14, 2027 -> 0 flag(s) []
+      Monday, February 15 to Sunday, February 21, 2027 -> 0 flag(s) []
+      Monday, February 22 to Sunday, February 28, 2027 -> 0 flag(s) []
+      flags in all nine weeks: 2
+  3. Back on Monday, January 11 to Sunday, January 17, 2027 - flags: 2
+  4. After a reload, flags: ['Family Math Night in the cafeteria => Conflict with Winter Band Concert in the gym', 'Winter Band Concert in the gym => Conflict with Family Math Night in the cafeteria']
+  5. After Ava is removed, with no reload: flags on screen: 0 ; concert still on screen: 1
+  6. Buttons, checkboxes in the week section: 2 0
+  7. Words on the page that belong to later tasks: {'Not applicable': 0, 'Only if': 0, 'Reminders': 0}
+  8. Browser errors: none
+  The app was stopped.
+  ```
+
+  The five Done means, from checks 1 and 2:
+  - Family Math Night shows a "Conflict" flag that names the Winter Band Concert: yes.
+  - The Winter Band Concert shows a "Conflict" flag that names Family Math Night: yes.
+  - The flag can be seen in the week of January 11 without clicking anything: yes (line 1 was read straight after the sample button, and `shown` is True).
+  - No other item in any week shows a conflict flag: yes for the nine weeks on screen (2 flags in all) and for every week from November 30 to March 29 in the plain code.
+  - The flag uses a word, not color alone: yes, the word "Conflict" is written in bold on every flag.
+
+  I also opened my screenshot of Thursday, January 14: each of the two items shows its title, time, source, tag, then the red box, then the sentence. The band arrival item under them has no box.
+
+  Check 3, `npm test`: it ended with
+
+  ```
+  ℹ tests 1205
+  ℹ pass 1204
+  ℹ fail 1
+  ```
+
+  That is the run after my change. Before I changed anything, the same command gave `ℹ pass 1205`, `ℹ fail 0`. The one failing test:
+
+  ```
+  test at tests/week-arrows.test.mjs:597:1
+  ✖ nothing is built ahead of Task 13: the week view shows no conflict flag, no label and no checkbox yet
+    AssertionError [ERR_ASSERTION]: conflictsWith
+    true !== false
+  ```
+
+  Why I believe it is out of date: seen in the file (lines 597 to 603), it forbids the texts `conflictsWith` and `Conflict` in `app/WeekView.tsx`, `app/BackpackApp.tsx` and `lib/itemDisplay.ts`. Task 14 is the conflict flag, so those two texts must now be there. The other eight texts it forbids (`notApplicable`, `onlyIf`, `Not applicable`, `Only if`, `Reminders`, `type="checkbox"`, `textarea`, `Clear the app`) are still not in those files; that the test would pass with only the first two taken out is assumed, not seen. I did not repair anything for it and did not work around it.
+
+  Check 4, `npm run lint`: it printed `> eslint` and nothing else, exit 0.
+
+  Check 5, `npm run build`: it ended with
+
+  ```
+  ✓ Compiled successfully in 166ms
+    Running TypeScript ...
+    Finished TypeScript in 472ms ...
+  ✓ Generating static pages using 5 workers (4/4) in 67ms
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+  ```
+
+  Check 6, the Tester's `tests/browser_check.py`, not edited, run once with `.venv/bin/python -B tests/browser_check.py`: exit 1, 82 lines starting with PASS, 7 starting with FAIL, and it ended with "The app was stopped." Port 3000 was free afterwards. No repair was made for it. The 7 FAIL lines, each for the Tester, with the cause I saw. In all seven the cause is the same: the check's helper `item_line` (lines 899 to 907) keeps "any other line the item shows" next to the title and the source, and the flag is a new line. So the two items now read "Family Math Night in the cafeteria | Maple Grove Elementary | Conflict with Winter Band Concert in the gym" and "Winter Band Concert in the gym | Ridgeview Middle School | Conflict with Family Math Night in the cafeteria", where the checks expect "title | source".
+  1. "Task 11: Family Math Night (Maple Grove Elementary) and the Winter Band Concert (Ridgeview Middle School) are under Thursday, January 14, and the Board meeting (Cedar Valley district) is under Tuesday, January 12 (Done means 3)". It looks for the exact line "title | source" (lines 1070 to 1071). The output shows both items under Thursday, January 14, and "on a wrong day: none".
+  2. "Task 11: each item shows the name of the school or district it came from, and the week holds items from all three (Done means 4)". It wants exactly two parts in each line (line 1124). The output says "14 item lines on screen, 2 without the right source name"; the two are the flagged items, which have three parts.
+  3. "Task 11: removing a child deletes no item: the item stays on screen, and its tag and the conflict go". It compares the lines on screen after Ava is removed with the lines kept straight after the first click (line 1430). The lines kept then held the two flags; after the removal the flags are gone, as the owner's ruling says, so the two lists differ. The output shows 27 items saved before and after, "in a conflict []" after, the concert "still on screen under Thursday: yes", and 14 item lines.
+  4. "Task 11: after a reload with one child removed, all the items and the same week are still there". The same comparison with the same kept lines (line 1455). The output shows the same week line, 14 item lines and 27 items.
+  5. "Task 12: nine weeks in a row, each one click on, each show their own first and last date, their seven days, and exactly the saved items of those days (Done means 5)". It builds "title | source" from what is saved (lines 1673 to 1684) and compares. The output says the only wrong week is "2027-01-11: the items differ from what is saved"; the other eight weeks agree.
+  6. "Task 13: each item of the week of January 11 shows the title, the time, the source, the tags (in family order, in each child's color) and the sentence that are saved for it". The output says "days that differ: ['Thursday, January 14']", the day with the two flags. I did not read this check's comparing helper line by line; that the flag line is the only difference is taken from the output of check 2 above and is otherwise assumed.
+  7. "Task 13: in every week from December 28 to February 22, every item shows its original sentence with no click and the tags saved for it; only the two "not applicable" items show no tag (Done means 6, item rules)". The same: "days that differ: ['Thursday, January 14']; faults: none". Assumed in the same way as number 6.
+
+  The Tester's script also saved its own screenshot over `tmp/browser_check.png`, as it does on every run.
+
+- **Repairs made in this job:** None. No check of my own failed. The failing test in check 3 and the 7 FAIL lines in check 6 are in the Tester's files, which I may not edit; by the owner's ruling of December 29, 2026 they are listed above for the Tester to decide.
+
+- **Seen:**
+  - `lib/itemDisplay.ts`: `conflictTitles` gives the two sample flags and no other in every week from November 30, 2026 to March 29, 2027; none for a family of one child; the right ones for a made-up family in 2031; an empty list for an item with no `conflictsWith` and for an id that is not in the list (check 1).
+  - `app/WeekView.tsx`: both flags on screen in Chrome at 375 pixels wide straight after the sample button, with the word "Conflict" in bold white on red inside a 2 pixel red border, from 37 to 338 pixels across, so inside the screen; the page does not scroll sideways (375 and 375). Still there after going to other weeks and back, and after a reload. Gone at once, with no reload, when Ava is removed, while the concert stays (check 2).
+  - Nothing built ahead on screen: 2 buttons and 0 checkboxes in the week section, and the words "Not applicable", "Only if" and "Reminders" are on the page 0 times.
+  - The band arrival item (no start time, "5:45 PM" in its title) shows no flag, on screen and in the plain code. This is the example on the item-rules card.
+  - `git status` shows only `app/WeekView.tsx`, `lib/itemDisplay.ts` and `work/` files changed. `data/`, `tests/`, `.claude/` and `samples/sample-results.json` are unchanged.
+  - The app was stopped after each run; nothing was listening on port 3000 at the end.
+- **Assumed:**
+  - The built app (`npm run start`) behaves like `npm run dev`. Only the build was run.
+  - A real phone, a wide window, dark mode and a screen reader were not tried. In dark mode the page turns dark; the white word on red should still read, but the red border on a dark page was not looked at.
+  - The contrast of the white word on the red was not measured. The red is the page tool's "red 700".
+  - An item that clashes with two others shows two flag lines. Seen in the plain code with made-up items only, not on screen.
+  - Adding Ava back brings both flags back on screen. Not seen on screen by me in this job; the Tester's own Task 11 check "adding the child back brings the tags and the conflict back" passed for what is saved.
+  - A district item, a "Not applicable" item and an "only if" item never show a flag because `lib/conflicts.ts` never lists them. Seen for the samples (2 flags in all); not tried with made-up items in this job, since that code did not change.
+- **Open:** (questions for the owner, through the team lead)
+  1. The flag reads "Conflict with <the other item's title>", for example "Conflict with Winter Band Concert in the gym". Are these the right words?
+  2. The flag sits under the child tag and above the sentence, so an item reads: title, time, source, tag, flag, sentence. Is that the right place, or should it be straight under the title?
+  3. The flag names the other item by its title only. It does not repeat the other item's time, child or school, because that item is a few lines away under the same day. Enough, or should the flag also say the time or the child?
+  4. The look: the word "Conflict" in bold white on red, inside a red border. Right look? Orange was kept free too and is not used.
+  5. An item that runs over several days is flagged only under a day the other item is also on. For example, tryouts from Monday to Wednesday that clash with something on Tuesday show the flag under Tuesday only. No sample item is in this case. Is that right, or should the flag show under every day of the longer item?
+  6. The Tester's files end with 1 failing test in `npm test` (`tests/week-arrows.test.mjs`, line 597) and 7 FAIL lines in `tests/browser_check.py`, all in checks written for the screen of Tasks 11 to 13 (listed above). I may not edit them. Should the Tester bring them up to date?
+- **Left unfinished:** Nothing in this task. Not built, on purpose: Reminders, "Only if" and "Not applicable" (Task 15), the to-do list and checkboxes (Task 16), "Clear the app" (Task 17).
+- **Hook refusals:** None in this job.
+
+- **Handoff:** READY FOR TESTING

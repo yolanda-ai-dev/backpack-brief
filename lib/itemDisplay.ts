@@ -1,10 +1,12 @@
 // The plain code behind what one item shows on screen: its child tags
-// with their colors, and its time in words.
+// with their colors, its time in words, and the titles of the items it
+// clashes with.
 //
 // This file decides nothing about who an item is for. That is worked
 // out by lib/childTags.ts, which puts the children's names on the item.
 // This file only looks up each name in the family list to find the
-// child's color.
+// child's color. It decides nothing about conflicts either: see
+// conflictTitles below.
 //
 // This is plain code. It does not ask the AI and it does not use the
 // network, so the same input always gives the same result.
@@ -38,6 +40,34 @@ export function tagsOfItem(item: { childNames?: unknown }, children: Child[]): C
       name: child.name,
       color: isColor(child.color) ? child.color : TAG_FALLBACK_COLOR,
     }));
+}
+
+// One item that another item clashes with: its id and its title.
+export type OtherItem = {
+  id: string;
+  title: string;
+};
+
+// The titles of the items this item clashes with, for the conflict flag.
+//
+// This file does not decide what a conflict is. That is worked out by
+// lib/conflicts.ts, which puts the ids of the clashing items on the item
+// (conflictsWith). This function only looks each id up to find the
+// other item's title, so the flag can name it.
+//
+// Give it the items that are on the same day on screen. Then an item
+// that runs over several days is flagged only on a day the other item
+// is also on. The others come back in the order of the list given,
+// each with its id and its title. An item with no clash gives an empty
+// list, and so does an id that is not in the list.
+export function conflictTitles(
+  item: { conflictsWith?: unknown },
+  itemsOnSameDay: { id: string; title: string }[],
+): OtherItem[] {
+  const ids = Array.isArray(item.conflictsWith) ? item.conflictsWith : [];
+  return itemsOnSameDay
+    .filter((other) => ids.includes(other.id))
+    .map((other) => ({ id: other.id, title: other.title }));
 }
 
 // Turn a time on a 24-hour clock, like "18:30", into words: "6:30 PM".

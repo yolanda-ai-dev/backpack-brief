@@ -10,6 +10,23 @@ What it does, in order:
   4. Saves one screenshot in tmp/browser_check.png.
   5. Stops the app, even if something went wrong on the way.
 
+Task 14, try 1: a fifth block of checks, for the conflict flag. It
+starts from an empty browser storage and uses "Load sample newsletters",
+the two arrows and the family section. Its last checks put a made-up
+family and made-up items with no tag and no conflict into the browser
+storage and then change one child's color in the family section, so the
+page works the tags and the conflicts out itself; a flag typed into the
+page would show. The screenshot is now taken once more, with the two
+flags of the week of January 11 on screen.
+One earlier helper was brought up to date in Task 14, with a note
+beside it: items_under (used by the checks of Tasks 11, 12 and 13) now
+reads a marked conflict flag apart from the other lines of an item, the
+way it already reads a child tag. Before, the flag line was counted as
+"a line nobody expects" next to the source name, so seven checks of
+Tasks 11 to 13 failed on the two flagged items. What those checks
+expect of the title, the source, the time, the tags and the sentence is
+unchanged.
+
 Task 13, try 1: a fourth block of checks, for the child tag in the
 child's color and the original sentence on every item, and for the
 owner's extra check (a week that crosses New Year shows both years).
@@ -822,6 +839,7 @@ READ_ITEMS = """(boxes) => boxes.map((box) => {
         const s = getComputedStyle(el);
         return {
             left: r.left, right: r.right, width: r.width, height: r.height,
+            top: r.top + window.scrollY,
             shown: r.width > 0 && r.height > 0 && s.visibility !== "hidden"
                 && s.display !== "none" && Number(s.opacity) > 0,
         };
@@ -839,9 +857,56 @@ READ_ITEMS = """(boxes) => boxes.map((box) => {
             && el.innerText.trim().length > "From the newsletter:".length
     );
     const holder = holders.length ? holders[holders.length - 1] : null;
+    // Added in Task 14, try 1: the conflict flags of the item. A color is
+    // painted on one dot and read back, so that every color comes out as
+    // "rgb(r, g, b)" whatever way the page writes it.
+    const paint = (color) => {
+        const c = document.createElement("canvas");
+        c.width = 1; c.height = 1;
+        const x = c.getContext("2d", { willReadFrequently: true });
+        x.clearRect(0, 0, 1, 1);
+        x.fillStyle = color;
+        x.fillRect(0, 0, 1, 1);
+        const d = x.getImageData(0, 0, 1, 1).data;
+        return { rgb: `rgb(${d[0]}, ${d[1]}, ${d[2]})`, alpha: d[3] };
+    };
+    // The color behind an element: its own background, or the nearest
+    // one behind it that is not see-through. White when there is none.
+    const behind = (el) => {
+        for (let at = el; at; at = at.parentElement) {
+            const p = paint(getComputedStyle(at).backgroundColor);
+            if (p.alpha > 0) return p.rgb;
+        }
+        return "rgb(255, 255, 255)";
+    };
+    const flags = Array.from(box.querySelectorAll("[data-conflict-flag]")).map((el) => {
+        const s = getComputedStyle(el);
+        // The smallest part of the flag whose text is the one word "Conflict".
+        const parts = Array.from(el.querySelectorAll("*")).filter(
+            (part) => part.innerText && part.innerText.trim() === "Conflict"
+        );
+        const word = parts.length ? parts[parts.length - 1] : null;
+        const ws = word ? getComputedStyle(word) : null;
+        return {
+            text: el.innerText.replace(/\\s+/g, " ").trim(),
+            mark: el.getAttribute("data-conflict-flag"),
+            words_color: paint(s.color).rgb,
+            back: behind(el),
+            border: `${s.borderTopWidth} ${s.borderTopStyle} ${paint(s.borderTopColor).rgb}`,
+            word: word ? word.innerText.trim() : "",
+            word_color: ws ? paint(ws.color).rgb : null,
+            word_back: word ? behind(word) : null,
+            word_weight: ws ? ws.fontWeight : null,
+            word_seen: word ? seen(word).shown : false,
+            inside_clickable: el.closest("button, a, summary, details, [role=button]") !== null,
+            hidden_from_readers: el.closest("[aria-hidden=true]") !== null,
+            ...seen(el),
+        };
+    });
     return {
         text: box.innerText,
         tags,
+        flags,
         sentence_box: holder ? seen(holder) : null,
         clickable: box.querySelectorAll(
             "button, a, summary, details, input, [role=button], [onclick]"
@@ -881,12 +946,25 @@ def items_under(page, day):
                 rest.remove(tag["name"])
             else:
                 tag_lines_missing.append(tag["name"])
+        # Added in Task 14, try 1. A conflict flag is one line of the
+        # item ("Conflict with <the other item's title>"), found by its
+        # mark data-conflict-flag. Take each one out once, the same way as
+        # a tag. A line with the word "Conflict" that is not a marked flag
+        # stays in rest, and so still fails the Task 11 to 13 checks.
+        flag_lines_missing = []
+        for flag in raw["flags"]:
+            if flag["text"] in rest:
+                rest.remove(flag["text"])
+            else:
+                flag_lines_missing.append(flag["text"])
         found.append({
             "day": day,
             "title": title,
             "times": times,
             "tags": raw["tags"],
             "tag_lines_missing": tag_lines_missing,
+            "flags": raw["flags"],
+            "flag_lines_missing": flag_lines_missing,
             "sentences": sentences,
             "sentence_box": raw["sentence_box"],
             "clickable": raw["clickable"],
@@ -900,9 +978,10 @@ def item_line(item):
     """ "title | source" for one item on screen.
 
     The time, the child tags and the sentence are left out; the Task 13
-    checks look at those. Any other line the item shows stays in, so an
-    item with no source name, or with a line nobody expects, still makes
-    the Task 11 and Task 12 checks fail.
+    checks look at those. Since Task 14, try 1, a marked conflict flag is
+    left out too; the Task 14 checks look at it. Any other line the item
+    shows stays in, so an item with no source name, or with a line nobody
+    expects, still makes the Task 11 and Task 12 checks fail.
     """
     return " | ".join([item["title"]] + item["rest"])
 
@@ -2908,6 +2987,663 @@ def tag_and_sentence_checks(page, requests_seen):
     return results
 
 
+# ---------------------------------------------------------------------
+# Task 14: the conflict flag.
+# It clicks the sample button, the two arrows, and "Change", "Remove"
+# and "Add child" in the family section. It types no passcode and sends
+# no paste. Its last checks put a made-up family and made-up items into
+# the browser storage, the way the Task 10 and Task 13 checks do.
+# ---------------------------------------------------------------------
+
+FLAG_WORD = "Conflict"
+BAND_ARRIVAL = "Band students arrive by 5:45 PM in black bottoms and a white shirt"
+
+
+def conflict_flag_checks(page, requests_seen):
+    """The on-screen checks for Task 14. Returns a list of (name, passed, detail)."""
+    import datetime
+
+    results = []
+    kept = {}
+
+    def step(name, check):
+        """Run one check. A crash in a check is a FAIL, not the end of the run."""
+        try:
+            passed, detail = check()
+        except Exception as error:
+            first_line = str(error).strip().splitlines()[0] if str(error).strip() else repr(error)
+            passed, detail = False, f"could not finish: {first_line}"
+        results.append((f"Task 14: {name}", bool(passed), detail))
+
+    def saved_text():
+        return page.evaluate("key => window.localStorage.getItem(key)", STORAGE_KEY)
+
+    def saved():
+        return json.loads(saved_text())
+
+    def set_week(monday):
+        page.evaluate("([key, text]) => window.localStorage.setItem(key, text)",
+                      [WEEK_KEY, monday])
+
+    def reload():
+        page.reload(wait_until="load")
+        page.wait_for_load_state("networkidle")
+        page.get_by_role("form", name="Add a child").wait_for()
+
+    def sample_button():
+        return page.get_by_role("button", name=BUTTON_WORDS, exact=True)
+
+    def previous_arrow():
+        return page.get_by_role("button", name=PREVIOUS_WORDS, exact=True)
+
+    def next_arrow():
+        return page.get_by_role("button", name=NEXT_WORDS, exact=True)
+
+    def week_section():
+        return page.locator('section[aria-labelledby="week-heading"]')
+
+    def week_line():
+        return week_section().locator("p").first.inner_text().strip()
+
+    def wait_for_week(line):
+        week_section().locator("p").first.filter(has_text=line).wait_for()
+
+    def day_headings():
+        return [
+            text.strip()
+            for text in page.get_by_role("list", name="Days of the week")
+            .get_by_role("heading").all_inner_texts()
+        ]
+
+    def week_items():
+        return [item for day in day_headings() for item in items_under(page, day)]
+
+    def with_title(items, title):
+        return [item for item in items if item["title"] == title]
+
+    def family_row(name):
+        return page.get_by_role("list", name="Children").get_by_role("listitem") \
+            .filter(has_text=name)
+
+    def widths():
+        return page.evaluate(
+            """() => ({
+                page: Math.max(
+                    document.documentElement.scrollWidth,
+                    document.body.scrollWidth
+                ),
+                screen: document.documentElement.clientWidth,
+            })"""
+        )
+
+    def day_words(day):
+        return f"{day.strftime('%A')}, {day.strftime('%B')} {day.day}"
+
+    def week_days(monday):
+        return [monday + datetime.timedelta(days=n) for n in range(7)]
+
+    def flags_of(items):
+        """Every flag on screen: (day, the item's title, the words of the flag)."""
+        return [(i["day"], i["title"], f["text"]) for i in items for f in i["flags"]]
+
+    def conflict_words_in_week():
+        """How many times the week section holds the word "conflict", in any letters."""
+        return week_section().inner_text().lower().count("conflict")
+
+    def expected_flags(day):
+        """The flags one day should show, worked out here from what is saved."""
+        text = day.isoformat()
+        on_day = []
+        for item in saved()["items"]:
+            first = item.get("date")
+            if first is None:
+                continue
+            last = item.get("endDate") or first
+            if first <= text <= last:
+                on_day.append(item)
+        return [
+            (day_words(day), item["title"], f"{FLAG_WORD} with {other['title']}")
+            for item in on_day
+            for other in on_day
+            if other["id"] in item.get("conflictsWith", [])
+        ]
+
+    def flag_faults(item, screen_width):
+        """What is wrong with how one item shows its flags."""
+        wrong = []
+        for flag in item["flags"]:
+            if not flag["shown"]:
+                wrong.append("a flag cannot be seen")
+            if flag["text"] != f"{FLAG_WORD} with {flag['mark']}":
+                wrong.append(f"a flag marked \"{flag['mark']}\" reads \"{flag['text']}\"")
+            if flag["word"] != FLAG_WORD or not flag["word_seen"]:
+                wrong.append("the word Conflict is not written on a flag, or cannot be seen")
+            elif contrast(flag["word_color"], flag["word_back"]) < 4.5:
+                wrong.append("the word Conflict is hard to read")
+            if contrast(flag["words_color"], flag["back"]) < 4.5:
+                wrong.append("the name of the other item is hard to read")
+            if flag["left"] < 0 or flag["right"] > screen_width + 0.5:
+                wrong.append("a flag runs off the screen")
+            if flag["inside_clickable"]:
+                wrong.append("a flag is inside something to click")
+            if flag["hidden_from_readers"]:
+                wrong.append("a flag is hidden from a screen reader")
+            if flag["mark"] == item["title"]:
+                wrong.append("a flag names its own item")
+        if item["flag_lines_missing"]:
+            wrong.append(f"flag words not in the item's text: {item['flag_lines_missing']}")
+        return [f"{item['title']}: {w}" for w in wrong]
+
+    # ----- The samples: one click, then look -----
+
+    def load_samples():
+        page.evaluate("() => window.localStorage.clear()")
+        reload()
+        kept["requests_at_start"] = len(requests_seen)
+        sample_button().click()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        # Read at once. Nothing else has been clicked.
+        kept["week"] = week_items()
+        kept["body"] = page.inner_text("body")
+        ok = week_line() == WEEK_LINE and len(kept["week"]) == 14
+        return ok, f"week line: {week_line()}; item lines: {len(kept['week'])}"
+
+    step("the samples are loaded with one click and the week of January 11 is on screen",
+         load_samples)
+
+    def one_flag(title, other):
+        items = with_title([i for i in kept["week"] if i["day"] == "Thursday, January 14"], title)
+        flags = [f for i in items for f in i["flags"]]
+        ok = (
+            len(items) == 1
+            and [(f["mark"], f["text"]) for f in flags] == [(other, f"{FLAG_WORD} with {other}")]
+            and flags[0]["shown"]
+            and flags[0]["word"] == FLAG_WORD
+            and f"{FLAG_WORD} with {other}" in items[0]["text"]
+        )
+        return ok, (
+            f"under Thursday, January 14, \"{title}\" shows {len(flags)} flag(s): "
+            f"{[f['text'] for f in flags]}; the flag names: {[f['mark'] for f in flags]}; "
+            f"the lines of the item on screen: "
+            f"{' / '.join(p.strip() for i in items for p in i['text'].splitlines() if p.strip())}"
+        )
+
+    step("Family Math Night shows a \"Conflict\" flag that names the Winter Band Concert "
+         "(Done means 1, trap 1)", lambda: one_flag(MATH_NIGHT, CONCERT))
+    step("the Winter Band Concert shows a \"Conflict\" flag that names Family Math Night "
+         "(Done means 2, trap 1)", lambda: one_flag(CONCERT, MATH_NIGHT))
+
+    def seen_with_no_click():
+        screen = widths()["screen"]
+        flagged = [i for i in kept["week"] if i["flags"]]
+        flags = [f for i in flagged for f in i["flags"]]
+        wrong = [w for i in kept["week"] for w in flag_faults(i, screen)]
+        clickable = [i["title"] for i in flagged if i["clickable"]]
+        in_body = [
+            f"{FLAG_WORD} with {CONCERT}" in kept["body"],
+            f"{FLAG_WORD} with {MATH_NIGHT}" in kept["body"],
+        ]
+        ok = (
+            len(flags) == 2
+            and all(f["shown"] and f["height"] > 0 and f["width"] > 0 for f in flags)
+            and not wrong and not clickable and all(in_body)
+        )
+        return ok, (
+            f"read straight after the one click on \"{BUTTON_WORDS}\", with nothing else "
+            f"clicked, tapped or pointed at: {len(flags)} flags, each "
+            f"{sorted({(round(f['width']), round(f['height'])) for f in flags})} pixels "
+            f"(width, height); both are in the plain text of the page: "
+            f"{'yes' if all(in_body) else 'no'}; things to click inside a flagged item: "
+            f"{clickable or 'none'}; faults: {wrong or 'none'}"
+        )
+
+    step("the flag can be seen in the week of January 11 without clicking anything "
+         "(Done means 3)", seen_with_no_click)
+
+    def seen_after_reload_with_no_click():
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        items = week_items()
+        flags = flags_of(items)
+        ok = (
+            week_line() == WEEK_LINE
+            and flags == flags_of(kept["week"])
+            and len(flags) == 2
+            and all(f["shown"] for i in items for f in i["flags"])
+        )
+        return ok, (
+            f"after a reload, with nothing clicked at all: week line: {week_line()}; "
+            f"flags: {[f'{title} => {words}' for _, title, words in flags]}"
+        )
+
+    step("after a reload the page opens on the same week with both flags showing, with "
+         "no click (Done means 3)", seen_after_reload_with_no_click)
+
+    def word_not_color_alone():
+        flags = [f for i in kept["week"] for f in i["flags"]]
+        starts = all(f["text"].startswith(f"{FLAG_WORD} with ") for f in flags)
+        word_ok = all(f["word"] == FLAG_WORD and f["word_seen"] for f in flags)
+        lowest_word = min(contrast(f["word_color"], f["word_back"]) for f in flags)
+        lowest_rest = min(contrast(f["words_color"], f["back"]) for f in flags)
+        looks = sorted({
+            f"the word in {f['word_color']} on {f['word_back']}, weight {f['word_weight']}; "
+            f"the rest in {f['words_color']} on {f['back']}; border {f['border']}"
+            for f in flags
+        })
+        ok = len(flags) == 2 and starts and word_ok and lowest_word >= 4.5 and lowest_rest >= 4.5
+        return ok, (
+            f"{len(flags)} flags; each reads, as text: {sorted(f['text'] for f in flags)}; "
+            f"the word \"{FLAG_WORD}\" is written out on each and can be seen: "
+            f"{'yes' if word_ok else 'no'}; contrast of the word against what is behind "
+            f"it: {lowest_word:.1f} to 1; of the other item's name: {lowest_rest:.1f} to 1; "
+            f"the look: {looks}"
+        )
+
+    step("the flag uses the word \"Conflict\", written out and readable, not color alone "
+         "(Done means 5)", word_not_color_alone)
+
+    def fits_and_screenshot():
+        screen = widths()
+        flags = [f for i in week_items() for f in i["flags"]]
+        SCREENSHOT.parent.mkdir(exist_ok=True)
+        page.screenshot(path=str(SCREENSHOT), full_page=True)
+        ok = (
+            len(flags) == 2
+            and all(f["left"] >= 0 and f["right"] <= screen["screen"] + 0.5 for f in flags)
+            and screen["page"] <= screen["screen"]
+        )
+        return ok, (
+            f"the flags run from {sorted({round(f['left']) for f in flags})} to "
+            f"{sorted({round(f['right']) for f in flags})} pixels across; page "
+            f"{screen['page']}, screen {screen['screen']}; screenshot taken with the two "
+            "flags on screen"
+        )
+
+    step(f"the flags fit the screen and nothing scrolls sideways at {PHONE_WIDTH} pixels "
+         "wide", fits_and_screenshot)
+
+    def only_those_two_in_the_week():
+        flags = flags_of(kept["week"])
+        expected = [f for day in week_days(datetime.date(2027, 1, 11)) for f in expected_flags(day)]
+        words = conflict_words_in_week()
+        band = with_title(kept["week"], BAND_ARRIVAL)
+        board = with_title(kept["week"], BOARD)
+        ok = (
+            flags == [
+                ("Thursday, January 14", MATH_NIGHT, f"{FLAG_WORD} with {CONCERT}"),
+                ("Thursday, January 14", CONCERT, f"{FLAG_WORD} with {MATH_NIGHT}"),
+            ]
+            and flags == expected
+            and words == 2
+            and len(band) == 1 and band[0]["flags"] == []
+            and len(board) == 1 and board[0]["flags"] == []
+        )
+        return ok, (
+            f"14 item lines, flags on {len({(d, t) for d, t, _ in flags})} of them: "
+            f"{[f'{title} => {text}' for _, title, text in flags]}; the same as worked out "
+            f"here from what is saved: {'yes' if flags == expected else 'no'}; the word "
+            f"\"conflict\" is in the week section {words} time(s); the band \"arrive by "
+            f"5:45 PM\" item shows {len(band[0]['flags']) if band else '?'} flag(s); the "
+            f"district's Board meeting shows {len(board[0]['flags']) if board else '?'}"
+        )
+
+    step("in the week of January 11 no other item shows a flag: not the band \"arrive "
+         "by\" item, not a district item (Done means 4, item rules)",
+         only_those_two_in_the_week)
+
+    # ----- Done means 4: every week -----
+
+    def no_other_flag_in_any_week():
+        set_week("2026-12-28")
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        monday = datetime.date(2026, 12, 28)
+        screen = widths()["screen"]
+        seen, every_flag, differ, bad, stray = [], [], [], [], []
+        total = 0
+        while True:
+            items = week_items()
+            total += len(items)
+            flags = flags_of(items)
+            every_flag += flags
+            expected = [f for day in week_days(monday) for f in expected_flags(day)]
+            if flags != expected:
+                differ.append(monday.isoformat())
+            bad += [w for i in items for w in flag_faults(i, screen)]
+            words = conflict_words_in_week()
+            if words != len(flags):
+                stray.append(f"{monday.isoformat()}: the word is there {words} time(s)")
+            seen.append(f"{week_line()} ({len(items)} items, {len(flags)} flags)")
+            if monday >= datetime.date(2027, 2, 22):
+                break
+            monday += datetime.timedelta(days=7)
+            next_arrow().click()
+            wait_for_week(day_words(monday))
+        data = saved()
+        dated = [i for i in data["items"] if i.get("date")]
+        outside = [
+            i["title"] for i in dated
+            if i["date"] < "2026-12-28" or (i.get("endDate") or i["date"]) > "2027-02-28"
+        ]
+        undated_in_conflict = [
+            i["title"] for i in data["items"] if not i.get("date") and i.get("conflictsWith")
+        ]
+        ok = (
+            every_flag == [
+                ("Thursday, January 14", MATH_NIGHT, f"{FLAG_WORD} with {CONCERT}"),
+                ("Thursday, January 14", CONCERT, f"{FLAG_WORD} with {MATH_NIGHT}"),
+            ]
+            and not differ and not bad and not stray
+            and total == 27 and len(seen) == 9
+            and len(dated) == 25 and not outside and not undated_in_conflict
+        )
+        return ok, (
+            f"{len(seen)} weeks, one click each: {'; '.join(seen)}; {total} item lines in "
+            f"all; flags in all nine weeks: {len(every_flag)}, "
+            f"{[f'{day}: {title} => {text}' for day, title, text in every_flag]}; weeks "
+            f"where the flags differ from what is saved: {differ or 'none'}; the word "
+            f"\"conflict\" anywhere outside a flag: {stray or 'none'}; faults: "
+            f"{bad or 'none'}; saved items with a date: {len(dated)}, outside these nine "
+            f"weeks: {outside or 'none'}; saved items with no date that are in a conflict: "
+            f"{undated_in_conflict or 'none'}"
+        )
+
+    step("in every week from December 28 to February 22, which hold every sample item "
+         "with a date, no other item shows a flag (Done means 4)",
+         no_other_flag_in_any_week)
+
+    def back_to_the_week():
+        set_week("2027-01-18")
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        away = flags_of(week_items())
+        previous_arrow().click()
+        wait_for_week(WEEK_LINE)
+        back = flags_of(week_items())
+        ok = away == [] and back == flags_of(kept["week"])
+        return ok, (
+            f"in the week of January 18: {len(away)} flags; one click on the previous "
+            f"arrow, back in the week of January 11: "
+            f"{[f'{title} => {text}' for _, title, text in back]}"
+        )
+
+    step("the two flags are there again when the arrows come back to the week of "
+         "January 11", back_to_the_week)
+
+    def nothing_built_ahead():
+        body = page.inner_text("body")
+        later = {words: body.count(words) for words in ("Not applicable", "Only if", "Reminders")}
+        boxes = page.locator('input[type="checkbox"]').count()
+        paste = page.locator("textarea").count()
+        passcode = page.locator('input[type="password"]').count()
+        buttons = week_section().get_by_role("button").count()
+        ok = (
+            boxes == 0 and paste == 0 and passcode == 0 and buttons == 2
+            and not any(later.values())
+        )
+        return ok, (
+            f"checkboxes on the page: {boxes}; paste boxes: {paste}; passcode boxes: "
+            f"{passcode}; buttons in the week section: {buttons} (the two arrows); words "
+            f"of later tasks on the page: {later}"
+        )
+
+    step("nothing is built ahead on screen: no label of Task 15, no Reminders, no "
+         "checkbox, no paste box", nothing_built_ahead)
+
+    # ----- The owner's ruling, choice (a): the family changes -----
+
+    def remove_ava_flags_go():
+        before = week_items()
+        page.get_by_role("button", name="Remove Ava", exact=True).click()
+        page.get_by_role("group", name="Remove Ava?").get_by_role("button", name="Yes, remove").click()
+        family_row("Ava").wait_for(state="detached")
+        after = week_items()
+        concert = with_title([i for i in after if i["day"] == "Thursday, January 14"], CONCERT)
+        no_reload = flags_of(after)
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        reloaded = flags_of(week_items())
+        ok = (
+            len(flags_of(before)) == 2
+            and no_reload == [] and reloaded == []
+            and [item_line(i) for i in after] == [item_line(i) for i in before]
+            and len(after) == 14 and len(concert) == 1
+            and conflict_words_in_week() == 0
+            and len(saved()["items"]) == 27
+        )
+        return ok, (
+            f"flags before: {len(flags_of(before))}; after Ava is removed, with no "
+            f"reload: {len(no_reload)}; after a reload: {len(reloaded)}; item lines "
+            f"before {len(before)}, after {len(after)}, the same titles and sources: "
+            f"{'yes' if [item_line(i) for i in after] == [item_line(i) for i in before] else 'no'}; "
+            f"the Winter Band Concert is still under Thursday, January 14: "
+            f"{'yes' if len(concert) == 1 else 'no'}; items saved: {len(saved()['items'])}"
+        )
+
+    step("when Ava is removed both flags go at once and no item is lost (a family of "
+         "one child has no conflict; owner ruling, choice (a))", remove_ava_flags_go)
+
+    def add_ava_back_flags_return():
+        form = page.get_by_role("form", name="Add a child")
+        form.get_by_label("Name").fill("Ava")
+        form.get_by_label("Grade").select_option(label="7th grade")
+        form.get_by_label("School").fill("Ridgeview Middle School")
+        form.get_by_label("Color").select_option(label="Purple")
+        form.get_by_role("button", name="Add child").click()
+        family_row("Ava").wait_for()
+        flags = flags_of(week_items())
+        ok = flags == flags_of(kept["week"]) and len(flags) == 2
+        return ok, (
+            f"after Ava is added again, with no reload: "
+            f"{[f'{title} => {text}' for _, title, text in flags]}"
+        )
+
+    step("when Ava is added back both flags return at once (owner ruling, choice (a))",
+         add_ava_back_flags_return)
+
+    def change_school(name, school):
+        page.get_by_role("button", name=f"Change {name}", exact=True).click()
+        form = page.get_by_role("form", name=f"Change {name}")
+        form.get_by_label("School").fill(school)
+        form.get_by_role("button", name="Save changes").click()
+        form.wait_for(state="detached")
+
+    def same_school_no_flag():
+        change_school("Ava", "Maple Grove Elementary")
+        same = flags_of(week_items())
+        lines = len(week_items())
+        change_school("Ava", "Ridgeview Middle School")
+        back = flags_of(week_items())
+        ok = same == [] and lines == 14 and back == flags_of(kept["week"])
+        return ok, (
+            f"with Ava's school changed to Maple Grove Elementary in the family list: "
+            f"{len(same)} flags, {lines} item lines; changed back to Ridgeview Middle "
+            f"School: {[f'{title} => {text}' for _, title, text in back]}"
+        )
+
+    step("only two different schools can clash: with both children at one school "
+         "there is no flag, and it returns when the school is changed back (owner "
+         "ruling)", same_school_no_flag)
+
+    # ----- A made-up family and made-up items, so a typed-in flag would show -----
+
+    def made_up_item(item_id, title, source, date, start=None, end=None, **more):
+        item = {
+            "id": item_id,
+            "title": title,
+            "date": date,
+            "endDate": None,
+            "startTime": start,
+            "endTime": end,
+            "kind": "event",
+            "actionNeeded": False,
+            "source": source,
+            "forWhom": "all",
+            "onlyIf": False,
+            "onlyIfCondition": None,
+            "originalSentence": f"{title} is a made-up event, written for this check only.",
+            # No tag and no conflict is saved. The page has to work them out.
+            "childNames": [],
+            "notApplicable": False,
+            "conflictsWith": [],
+        }
+        item.update(more)
+        return item
+
+    CAMP, PLAY, QUIZ = "Made-up camp", "Made-up play", "Made-up quiz evening"
+    NO_FLAG_TITLES = [
+        "Made-up walk", "Made-up district fair", "Made-up make-up lesson",
+        "Made-up upper grades evening", "Made-up players arrive by 4:15 PM",
+    ]
+
+    def made_up_flags():
+        birch, stone, district = "Birch Lane School", "Stone Bridge School", "Area Q Schools"
+        data = {
+            "children": [
+                {"name": "Juno", "grade": "2", "school": birch, "color": "#BE185D"},
+                {"name": "Milo", "grade": "5", "school": stone, "color": "#1D4ED8"},
+            ],
+            "districtSources": [district],
+            "items": [
+                # Juno's school, Monday to Wednesday, 4:00 PM to 5:00 PM.
+                made_up_item("q-camp", CAMP, birch, "2031-05-05", "16:00", "17:00",
+                             endDate="2031-05-07"),
+                # Milo's school, Tuesday. No end time counts as one hour.
+                made_up_item("q-play", PLAY, stone, "2031-05-06", "16:30"),
+                made_up_item("q-quiz", QUIZ, stone, "2031-05-06", "16:45", "17:15"),
+                # In the morning: no overlap.
+                made_up_item("q-walk", NO_FLAG_TITLES[0], stone, "2031-05-06", "09:00", "10:00"),
+                # From the district, at the same time as everything.
+                made_up_item("q-fair", NO_FLAG_TITLES[1], district, "2031-05-06", "16:00", "18:00"),
+                # Only if.
+                made_up_item("q-maybe", NO_FLAG_TITLES[2], stone, "2031-05-06", "16:00", "17:00",
+                             onlyIf=True, onlyIfCondition="a made-up storm closes the school"),
+                # For a grade no child is in.
+                made_up_item("q-upper", NO_FLAG_TITLES[3], stone, "2031-05-06", "16:00", "17:00",
+                             forWhom=["8"]),
+                # An "arrive by" item: no start time.
+                made_up_item("q-arrive", NO_FLAG_TITLES[4], stone, "2031-05-06"),
+            ],
+            "checkedIds": [],
+        }
+        page.evaluate("([key, text]) => window.localStorage.setItem(key, text)",
+                      [STORAGE_KEY, json.dumps(data)])
+        set_week("2031-05-05")
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        as_saved = flags_of(week_items())
+        # One change in the family section: Juno's color. The page then
+        # works the tags and the conflicts out again by its plain code.
+        page.get_by_role("button", name="Change Juno", exact=True).click()
+        form = page.get_by_role("form", name="Change Juno")
+        form.get_by_label("Color").select_option(label="Green")
+        form.get_by_role("button", name="Save changes").click()
+        form.wait_for(state="detached")
+        items = week_items()
+        kept["made_up"] = items
+        flags = flags_of(items)
+        tuesday = [i for i in items if i["day"] == "Tuesday, May 6"]
+        tags = {i["title"]: [t["name"] for t in i["tags"]] for i in tuesday}
+        screen = widths()["screen"]
+        bad = [w for i in items for w in flag_faults(i, screen)]
+        expected = [
+            ("Tuesday, May 6", CAMP, f"{FLAG_WORD} with {PLAY}"),
+            ("Tuesday, May 6", CAMP, f"{FLAG_WORD} with {QUIZ}"),
+            ("Tuesday, May 6", PLAY, f"{FLAG_WORD} with {CAMP}"),
+            ("Tuesday, May 6", QUIZ, f"{FLAG_WORD} with {CAMP}"),
+        ]
+        days_of_camp = [i["day"] for i in items if i["title"] == CAMP]
+        ok = (
+            week_line() == "Monday, May 5 to Sunday, May 11, 2031"
+            and flags == expected
+            and flags == [f for day in week_days(datetime.date(2031, 5, 5)) for f in expected_flags(day)]
+            and len(tuesday) == 8
+            and all(with_title(tuesday, title)[0]["flags"] == [] for title in NO_FLAG_TITLES)
+            and tags[CAMP] == ["Juno"] and tags[PLAY] == ["Milo"] and tags[QUIZ] == ["Milo"]
+            and tags[NO_FLAG_TITLES[1]] == ["Juno", "Milo"] and tags[NO_FLAG_TITLES[3]] == []
+            and days_of_camp == ["Monday, May 5", "Tuesday, May 6", "Wednesday, May 7"]
+            and not bad
+        )
+        return ok, (
+            f"week line: {week_line()}; flags on screen as first saved (no tag and no "
+            f"conflict saved): {len(as_saved)}; after one change in the family section "
+            f"(Juno's color), with no reload: "
+            f"{[f'{day}: {title} => {text}' for day, title, text in flags]}; under "
+            f"Tuesday, May 6 there are {len(tuesday)} items; with no flag: "
+            f"{[i['title'] for i in tuesday if not i['flags']]}; the camp is under "
+            f"{days_of_camp}; tags: {tags}; faults: {bad or 'none'}"
+        )
+
+    step("with a made-up family and made-up items saved with no conflict: after one "
+         "change in the family section the page flags the made-up clashes itself, an "
+         "item that clashes with two shows two flags, and the district item, the \"only "
+         "if\" item, the \"not applicable\" item, the \"arrive by\" item and the morning "
+         "item show none (owner rulings, item rules)", made_up_flags)
+
+    def made_up_two_flags_readable():
+        camp = [i for i in kept["made_up"] if i["title"] == CAMP and i["day"] == "Tuesday, May 6"]
+        flags = camp[0]["flags"] if camp else []
+        tops = [round(f["top"]) for f in flags]
+        screen = widths()
+        ok = (
+            len(flags) == 2
+            and all(f["shown"] for f in flags)
+            and tops[0] + round(flags[0]["height"]) <= tops[1]
+            and screen["page"] <= screen["screen"]
+        )
+        return ok, (
+            f"the camp's two flags: {[f['text'] for f in flags]}; each is its own line, "
+            f"the first from {tops[0] if tops else '?'} pixels down, "
+            f"{round(flags[0]['height']) if flags else '?'} tall, the second from "
+            f"{tops[1] if len(tops) > 1 else '?'}; page {screen['page']}, screen "
+            f"{screen['screen']}"
+        )
+
+    step("an item with two flags shows them as two lines, one under the other, and "
+         "nothing scrolls sideways", made_up_two_flags_readable)
+
+    def made_up_one_child():
+        page.get_by_role("button", name="Remove Milo", exact=True).click()
+        page.get_by_role("group", name="Remove Milo?").get_by_role("button", name="Yes, remove").click()
+        family_row("Milo").wait_for(state="detached")
+        items = week_items()
+        tuesday = [i for i in items if i["day"] == "Tuesday, May 6"]
+        ok = flags_of(items) == [] and len(tuesday) == 8 and len(saved()["items"]) == 8
+        return ok, (
+            f"after Milo is removed: {len(flags_of(items))} flags; items under Tuesday, "
+            f"May 6: {len(tuesday)}; items saved: {len(saved()['items'])}"
+        )
+
+    step("with the made-up family down to one child no flag is left and no item is "
+         "lost", made_up_one_child)
+
+    # ----- Nothing is sent anywhere -----
+
+    def nothing_sent():
+        sent = requests_seen[kept["requests_at_start"]:]
+        api = [f"{method} {url}" for method, url in sent
+               if urlsplit(url).path.startswith("/api")]
+        not_get = [
+            f"{method} {url}" for method, url in sent
+            if method != "GET"
+            and not (method == "WEBSOCKET" and urlsplit(url).path.startswith("/_next/"))
+        ]
+        other = [url for _, url in sent if is_other_address(url)]
+        first_parts = sorted({urlsplit(url).path.split("/")[1] for _, url in sent})
+        ok = not api and not not_get and not other
+        return ok, (
+            f"requests since the first Task 14 click: {len(sent)}, all of them page "
+            f"reloads of this computer's own app (first part of each path: {first_parts}); "
+            f"to an /api address: {api or 'none'}; not a plain GET: {not_get or 'none'}; "
+            f"to another address: {other or 'none'}"
+        )
+
+    step("showing the flags, and changing the family, sends nothing to a server",
+         nothing_sent)
+
+    return results
+
+
 def run_checks():
     """Open the app in Chrome and return a list of (name, passed, detail)."""
     errors = []           # Errors the browser showed.
@@ -2981,6 +3717,8 @@ def run_checks():
             task_results += week_arrow_checks(page, requests_seen)
             # Task 13 comes after Task 12, and also starts by emptying the storage.
             task_results += tag_and_sentence_checks(page, requests_seen)
+            # Task 14 comes after Task 13, and also starts by emptying the storage.
+            task_results += conflict_flag_checks(page, requests_seen)
         finally:
             browser.close()
 

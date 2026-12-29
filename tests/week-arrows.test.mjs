@@ -594,9 +594,21 @@ test('the week code that is saved never names a passcode or a key', () => {
 // are no longer forbidden. The other ten are still not built and are
 // still forbidden, now also in the new file lib/itemDisplay.ts. What
 // Task 13 added is checked in tests/item-display.test.mjs.
-test('nothing is built ahead of Task 13: the week view shows no conflict flag, no label and no checkbox yet', () => {
+//
+// Changed again by the Tester in Task 14, try 1.
+// Before, this test was named "nothing is built ahead of Task 13: the
+// week view shows no conflict flag, no label and no checkbox yet" and
+// forbade ten texts in the same three files: conflictsWith,
+// notApplicable, onlyIf, Conflict, Not applicable, Only if, Reminders,
+// type="checkbox", textarea, Clear the app.
+// Task 14 is the conflict flag, so conflictsWith and Conflict are no
+// longer forbidden. The other eight are still not built (Task 15: the
+// labels and Reminders; Task 16: checkboxes; Task 17: Clear the app;
+// Task 19: the paste box) and are still forbidden in the same three
+// files. What Task 14 added is checked in tests/conflict-flag.test.mjs.
+test('nothing is built ahead of Task 14: the week view shows no label, no Reminders and no checkbox yet', () => {
   const code = ['app/WeekView.tsx', 'app/BackpackApp.tsx', 'lib/itemDisplay.ts'].map(codeOnly).join('\n');
-  for (const word of ['conflictsWith', 'notApplicable', 'onlyIf', 'Conflict',
+  for (const word of ['notApplicable', 'onlyIf',
     'Not applicable', 'Only if', 'Reminders', 'type="checkbox"', 'textarea', 'Clear the app']) {
     assert.equal(code.includes(word), false, word);
   }
