@@ -12,6 +12,9 @@
 // The passcode is never saved. saveData writes the four parts named
 // above and nothing else, whatever else is handed to it.
 //
+// One more small thing is kept, under its own name: which week is on
+// screen, so the page shows the same week again after a reload.
+//
 // This file holds no names, no dates, and no answers.
 
 import type { Child } from "./child";
@@ -150,5 +153,36 @@ export function loadData(store: TextStore | null = browserStore()): SavedData {
   } catch {
     // The text was not readable, or the browser refused the read.
     return emptyData();
+  }
+}
+
+// ---------- The week on screen ----------
+
+// The name the week on screen is kept under in the browser's storage.
+export const WEEK_KEY = "backpack-brief-week";
+
+// Save which week is on screen, as the Monday of that week, written like
+// an item's date. Returns true when it was written. It never throws.
+export function saveWeek(monday: string, store: TextStore | null = browserStore()): boolean {
+  if (store === null) return false;
+  try {
+    store.setItem(WEEK_KEY, monday);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Load which week was on screen. Gives null when none was ever saved,
+// when there is no storage, or when the saved text is not written like
+// a day. It never throws.
+export function loadWeek(store: TextStore | null = browserStore()): string | null {
+  if (store === null) return null;
+  try {
+    const text = store.getItem(WEEK_KEY);
+    if (text === null || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return null;
+    return text;
+  } catch {
+    return null;
   }
 }

@@ -592,10 +592,31 @@ test('the question before replacing is on the page, with no browser pop-up', () 
   assert.match(code, /hasSomethingSaved\(data\)/);
 });
 
-test('this task does not build ahead: no paste box, no clear button, no week arrows', () => {
+// Changed in Task 12, try 1. Before, this was one test, "this task does
+// not build ahead: no paste box, no clear button, no week arrows". It
+// forbade five things in the page code: 'textarea', 'Clear the app',
+// 'Previous week', 'Next week' and 'type="checkbox"'. Task 12 is the
+// week arrows, so the two arrow words are now meant to be there. The
+// one test became two: the first still forbids the three things that
+// are not built yet, in the same files; the second says where the two
+// arrow words may be, and that they are nowhere else.
+
+test('nothing is built ahead: no paste box, no clear button, no checkbox', () => {
   const code = CLICK_PATH.map(codeOnly).join('\n');
-  for (const word of ['textarea', 'Clear the app', 'Previous week', 'Next week', 'type="checkbox"']) {
+  for (const word of ['textarea', 'Clear the app', 'type="checkbox"']) {
     assert.equal(code.includes(word), false, word);
+  }
+});
+
+test('the week arrows of Task 12 are in the week view only, once each, and in no other page file', () => {
+  const weekView = codeOnly('app/WeekView.tsx');
+  assert.equal(weekView.split('Previous week').length - 1, 1);
+  assert.equal(weekView.split('Next week').length - 1, 1);
+  for (const name of [...CLICK_PATH.filter((file) => file !== 'app/WeekView.tsx'), 'app/FamilySection.tsx', 'lib/sampleSettings.ts', 'lib/storage.ts']) {
+    const code = codeOnly(name);
+    for (const word of ['Previous week', 'Next week']) {
+      assert.equal(code.includes(word), false, `${name} holds "${word}"`);
+    }
   }
 });
 

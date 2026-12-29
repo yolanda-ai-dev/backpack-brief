@@ -2506,3 +2506,130 @@ Written by the Builder on December 28, 2026. This is still try 1. The entry abov
 - **Left unfinished:** Nothing in this task. Not built, on purpose: the week arrows (Task 12), colored tags and the original sentence (Task 13), the conflict flag (Task 14), Reminders, "Only if" and "Not applicable" (Task 15), the to-do list (Task 16), "Clear the app" (Task 17). Items with no date are saved but shown nowhere until Task 15.
 
 - **Handoff:** READY FOR TESTING
+
+## Task 12, try 1
+
+- **Success was meant to look like:** The weekly view has two arrows, "Previous week" and "Next week". Each click moves the view by one week, and the page always says which week is on screen with its first and last date. Two extra checks from the owner (choice (b) under "Approved by the owner"): "Load sample newsletters" opens the week of January 11, 2027 because the sample button names that week, not because of the "most items" rule; and the week on screen is still there after a reload. Files to change: `lib/week.ts`, `lib/storage.ts`, `app/WeekView.tsx`, `app/BackpackApp.tsx`, and one new small settings file for the sample button. The proof: the page in Chrome, after loading the samples, shows the right items under the right days one week forward and one week back, and the same week after a reload.
+- **Item rules:** I read `.claude/skills/item-rules/SKILL.md`, because the screen shows items. Nothing in this task changes how an item is read, merged, tagged or flagged. Which day an item shows under is the same code as in Task 11.
+- **Gate:** the task says "Needs the owner's yes first: No". No install, no paid AI call. The settings file with the key was not opened.
+- **Files created or changed:**
+  - `lib/sampleSettings.ts` (new): one line, `SAMPLE_OPENING_DAY = "2027-01-11"`. This is the owner's choice (b): the sample button names its opening week. It is used only when the samples are loaded. It is the one date typed into app code, and it is typed in because the owner's ruling says so.
+  - `lib/week.ts` (added to, nothing earlier changed): `weekToShow` (the remembered week if there is one, otherwise the week the Task 11 rule picks from the items), `previousWeek` and `nextWeek` (seven days back, seven days forward). Still no date and no name in this file.
+  - `lib/storage.ts` (added to; of the earlier text only the comment at the top got three more lines): `saveWeek` and `loadWeek`, which keep the Monday of the week on screen in the browser under its own name, `backpack-brief-week`. `saveData` and `loadData` are untouched, so the saved data still holds exactly its four parts.
+  - `app/WeekView.tsx` (changed): it is now told which week to show, and has the two arrows under the week line. With no items it shows the earlier message and no arrows.
+  - `app/BackpackApp.tsx` (changed): it reads the remembered week when the page opens, remembers a new week on each arrow click, and sets the sample week when the samples are loaded.
+  - `work/build-notes.md` (this entry) and the Status line of Task 12 in `work/tasks.md`.
+  - Not changed: `samples/sample-results.json`, `data/`, `tests/`, `.claude/`, `SPEC.md`, `TEAM.md`, `CLAUDE.md`.
+- **How to try it:**
+  1. In a terminal, in the project folder, type `npm run dev`.
+  2. Open `http://localhost:3000` in a browser.
+  3. Click "Load sample newsletters" (and "Yes, replace" if it asks). The week line reads "Monday, January 11 to Sunday, January 17, 2027".
+  4. Click "Next week". The line reads "Monday, January 18 to Sunday, January 24, 2027". Look for "No school" under Monday, the Science Fair under Thursday, nothing under Wednesday, and the field trip and report cards under Friday.
+  5. Reload the page. The same week is still on screen.
+  6. Click "Previous week" twice. The line reads "Monday, January 4 to Sunday, January 10, 2027", with Spirit Day under Friday, January 8.
+  7. Click "Load sample newsletters" and "Yes, replace". The week of January 11 is back.
+  8. Stop the app with Ctrl and C in the terminal.
+- **Output of the checks:**
+
+  Check 1, my own plain-code check (a throwaway script outside the project, not kept). It loads the samples the way the button does and prints the weeks:
+
+  ```
+  sample button opens on: 2027-01-11
+  WEEK: Monday, January 18 to Sunday, January 24, 2027
+    Monday, January 18: No school: Martin Luther King Jr. Day
+    Tuesday, January 19: Science Fair project boards due | Bus Routes 12 and 27 pick up 10 minutes earlier
+    Wednesday, January 20: (nothing)
+    Thursday, January 21: Science Fair
+    Friday, January 22: 3rd grade field trip to the Science Discovery Museum | Report cards go home | Annual family survey closes
+    Saturday, January 23: (nothing)
+    Sunday, January 24: (nothing)
+  WEEK: Monday, January 4 to Sunday, January 10, 2027
+    Monday, January 4: (nothing)
+    Tuesday, January 5: (nothing)
+    Wednesday, January 6: (nothing)
+    Thursday, January 7: (nothing)
+    Friday, January 8: Spirit Day: students may wear pajamas
+    Saturday, January 9: (nothing)
+    Sunday, January 10: (nothing)
+  next then previous is the start again: true
+  nothing saved -> null | shown: 2027-01-11
+  saveWeek: true | loadWeek: 2027-01-18
+  shown after "reload": 2027-01-18
+  damaged saved week -> null | shown: 2027-01-11
+  a saved Thursday is shown as its Monday: 2031-05-05
+  a day that does not exist falls back: 2027-01-11
+  no storage: save false load null
+  made-up item, nothing saved, opens on: 2031-05-05 | next: 2031-05-12
+  year end: next of 2031-12-29 is 2032-01-05 | Monday, January 5 to Sunday, January 11, 2032
+  ```
+
+  Check 2, my own on-screen check (a throwaway script outside the project, not kept). I started the app with `npm run dev` on port 3000 with an empty `ANTHROPIC_API_KEY`, opened it in Chrome at 375 pixels wide, and used "Load sample newsletters" only:
+
+  ```
+  PASS  before the samples: no arrows and no week  (Week /  / No items yet. Use the button above to load the samples.)
+  PASS  owner check 1: the sample button opens the week of January 11, 2027  (Monday, January 11 to Sunday, January 17, 2027)
+  PASS  Done means 1 and 5: one click on next shows January 18 to 24  (Monday, January 18 to Sunday, January 24, 2027)
+  PASS  Done means 1: No school under Monday, January 18  (['No school: Martin Luther King Jr. Day'])
+  PASS  Done means 1: the Science Fair under Thursday, January 21  (['Science Fair'])
+  PASS  Done means 1: the field trip under Friday, January 22  (['3rd grade field trip to the Science Discovery Museum', 'Report cards go home', 'Annual family survey closes'])
+  PASS  Done means 2: nothing for the Science Fair under Wednesday, January 20  ([])
+  PASS  Done means 4: report cards under Friday, January 22  (['3rd grade field trip to the Science Discovery Museum', 'Report cards go home', 'Annual family survey closes'])
+  PASS  owner check 2: after a reload the week of January 18 is still on screen  (Monday, January 18 to Sunday, January 24, 2027; saved: {'backpack-brief-data': '(11911 characters)', 'backpack-brief-week': '2027-01-18'})
+  PASS  previous from January 18 goes back to January 11  (Monday, January 11 to Sunday, January 17, 2027)
+  PASS  Done means 3 and 5: from January 11, one click on previous shows January 4 to 10  (Monday, January 4 to Sunday, January 10, 2027)
+  PASS  Done means 3: Spirit Day under Friday, January 8  (['Spirit Day: students may wear pajamas'])
+  PASS  owner check 2: after a reload the week of January 4 is still on screen  (Monday, January 4 to Sunday, January 10, 2027)
+  PASS  Done means 5: an empty week six clicks later still shows its first and last date  (Monday, February 15 to Sunday, February 21, 2027)
+  PASS  saying no to the question keeps the week on screen  (Monday, February 15 to Sunday, February 21, 2027)
+  PASS  owner check 1: loading the samples again from another week opens January 11 again  (Monday, January 11 to Sunday, January 17, 2027)
+  PASS  nothing scrolls sideways at 375 pixels wide  (page is 375 pixels wide)
+  PASS  the browser shows no errors  (none)
+  PASS  no request to another address  (none)
+  19 PASS, 0 FAIL
+  ```
+
+  The line "loading the samples again from another week opens January 11 again" is the one that tells choice (b) apart from the old rule: with the week of February 15 remembered, only the sample button's own setting can bring January 11 back. Afterwards I stopped the app; `lsof -nP -iTCP:3000 -sTCP:LISTEN` and `pgrep -fl "next dev"` printed nothing.
+
+  Check 3, `npm test` (the free tests):
+
+  ```
+  ℹ tests 1096
+  ℹ pass 1095
+  ℹ fail 1
+  ✖ failing tests:
+  ✖ this task does not build ahead: no paste box, no clear button, no week arrows
+  ```
+
+  The cause, seen in `tests/app-data.test.mjs` (the last test of the Task 11 block on the code behind the button): it says the page code must not hold the words "Previous week" or "Next week". It was written for Task 11, to show that Task 11 did not build the arrows early. Task 12 is the arrows, so the page now holds those words. Not repaired, on purpose: I may not edit `tests/`, and choosing other words for the arrows only to get past this test would be working around it. No repair was made in this job, because no other check failed.
+
+  Check 4, `npm run lint`: printed `> eslint` and nothing else, exit 0. `tsc --noEmit -p .` printed nothing, exit 0.
+
+  Check 5, `npm run build`: exit 0. It printed `✓ Compiled successfully`, `Finished TypeScript`, and the routes `○ /` and `○ /_not-found`.
+
+  Check 6, the Tester's `tests/browser_check.py`, not edited, run with `.venv/bin/python -B tests/browser_check.py`: exit 0, 44 lines starting with PASS, no line with FAIL, and it ended with "The app was stopped." Port 3000 was free afterwards. I ran it twice; the first time my own filter on the output printed nothing, so only the second run is reported here. It has no check for the arrows yet. It writes its screenshot to `tmp/browser_check.png`, as it always does.
+
+- **Seen:**
+  - All five Done means on screen in Chrome at 375 pixels wide (check 2), and the same days in the plain code (check 1).
+  - Owner check 1: the samples open on January 11, also when another week was remembered before the click.
+  - Owner check 2: the week is the same after a reload, twice, for two different weeks. The browser holds it under `backpack-brief-week`.
+  - Saying "No, keep mine" leaves the week as it was.
+  - A made-up item in another year, with no week remembered, still opens on its own week (check 1), so the typed day is not used outside the sample button.
+  - The earlier screen checks of Tasks 10 and 11 still pass (check 6). `git status` shows `samples/sample-results.json`, `data/` and `tests/` unchanged.
+  - My screenshot: the week line, then the two arrows side by side, then the days, in one column with nothing cut off.
+- **Assumed:**
+  - The built app (`npm run start`) behaves like `npm run dev`. Only the build was run.
+  - A real phone, a wide window, dark mode and keyboard use of the arrows were not tried.
+  - A screen reader hears the new week after a click (the week line is marked for that). Not tried.
+  - A week that runs over New Year shows only the later year in its line. Seen in the code, not on screen. Task 11 built that line.
+- **Open:** (questions for the owner, through the team lead)
+  1. The sample button's opening week is one typed day, `2027-01-11`, in the new file `lib/sampleSettings.ts`. It is the only date typed into app code, and it is used only by the sample button. The other place for it would be `samples/sample-results.json`, which I was told not to change. Is the settings file the right place?
+  2. One Task 11 test now fails: "this task does not build ahead: no paste box, no clear button, no week arrows" in `tests/app-data.test.mjs`. It forbids the words "Previous week" and "Next week", which Task 12 adds. Should the Tester replace it, as was done in Tasks 6, 7, 8 and 11?
+  3. The week on screen is saved under its own name, `backpack-brief-week`, next to `backpack-brief-data`. I did not add it as a fifth part of the saved data, because the Task 9 tests say the saved data holds exactly four parts. Is a second saved name fine? Note for Task 17: "Clear the app" must remove it too.
+  4. The words on the arrows: "← Previous week" and "Next week →". Right?
+  5. The arrows have no end. The parent can click into weeks with no items, and each still shows its dates and "Nothing on this day." Fine, or should the arrows stop at the first and last week that holds an item?
+  6. Before any item is on the page there are no arrows and no week line, only "No items yet. Use the button above to load the samples." Fine?
+  7. Note for Task 19, no work now: once a week is remembered, it stays on screen until an arrow or the sample button changes it. So after a paste the page would stay on the remembered week, even if the pasted items are in another week. Should a paste move the week?
+- **Left unfinished:** Nothing in this task. Not built, on purpose: child tag colors and the original sentence (Task 13), the conflict flag (Task 14), Reminders, "Only if" and "Not applicable" (Task 15), the to-do list (Task 16), "Clear the app" (Task 17).
+- **Hook refusals:** One. The `block-dangerous` hook refused the first command that was to add this entry, because one sentence of the entry named the settings file ("a command may not name an env file"). Nothing was written and nothing was read. I did not name that file again; the sentence now says "the settings file with the key". The hook was not changed.
+
+- **Handoff:** READY FOR TESTING

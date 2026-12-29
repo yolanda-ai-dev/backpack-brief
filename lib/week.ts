@@ -149,3 +149,23 @@ export function openingWeek(items: Item[]): string | null {
   }
   return best;
 }
+
+// The week to show on screen, as its Monday.
+//
+// When a week was saved earlier (the parent used the arrows, or loaded
+// the samples), that week is shown again. Otherwise the page opens on
+// the week openingWeek picks from the items. null when there is neither.
+export function weekToShow(savedWeek: string | null, items: Item[]): string | null {
+  // mondayOf also checks that the saved text is a real day.
+  const saved = mondayOf(savedWeek);
+  if (saved !== null) return saved;
+  return openingWeek(items);
+}
+
+// The week before a week, and the week after it, given its Monday.
+export function previousWeek(monday: string): string {
+  return addDays(monday, -7);
+}
+export function nextWeek(monday: string): string {
+  return addDays(monday, 7);
+}

@@ -1,19 +1,33 @@
 // The weekly view: one week on screen, Monday to Sunday, with each item
 // under its day.
 //
-// For now each item shows its title and the name of the school or
-// district it came from. Later tasks add the week arrows, the child
-// tags, the original sentence, and the conflict flag.
+// Each item shows its title and the name of the school or district it
+// came from. Two arrows move the view back one week and forward one
+// week. Later tasks add the child tags, the original sentence, and the
+// conflict flag.
 //
-// Which week is shown, and which item is on which day, is plain code in
-// lib/week.ts.
+// Which item is on which day, and which week comes before or after, is
+// plain code in lib/week.ts. The page above decides which week is on
+// screen and remembers it.
 
 import type { Item } from "../lib/item";
-import { dayLabel, daysOfWeek, itemsOnDay, openingWeek, weekLabel } from "../lib/week";
+import { dayLabel, daysOfWeek, itemsOnDay, nextWeek, previousWeek, weekLabel } from "../lib/week";
 
-export default function WeekView({ items }: { items: Item[] }) {
-  // The Monday of the week to show, worked out from the items.
-  const monday = openingWeek(items);
+// The look of the two arrows. They are tall enough to tap on a phone.
+const arrowLook = "min-h-11 rounded border border-gray-400 px-3 py-2 text-base font-medium";
+
+export default function WeekView({
+  items,
+  monday,
+  onWeekChange,
+}: {
+  // The items to show.
+  items: Item[];
+  // The Monday of the week on screen, or null when there is no week to show.
+  monday: string | null;
+  // Called with the Monday of the new week when an arrow is clicked.
+  onWeekChange: (monday: string) => void;
+}) {
 
   return (
     <section aria-labelledby="week-heading" className="mt-6 w-full max-w-2xl">
@@ -21,7 +35,7 @@ export default function WeekView({ items }: { items: Item[] }) {
         Week
       </h2>
 
-      {monday === null ? (
+      {monday === null || items.length === 0 ? (
         <p className="mt-2">
           {items.length === 0
             ? "No items yet. Use the button above to load the samples."
@@ -29,7 +43,31 @@ export default function WeekView({ items }: { items: Item[] }) {
         </p>
       ) : (
         <>
-          <p className="mt-1 font-medium">{weekLabel(monday)}</p>
+          {/* Which week is on screen, with its first and last date. */}
+          <p aria-live="polite" className="mt-1 font-medium">
+            {weekLabel(monday)}
+          </p>
+
+          {/* The two arrows. Each moves the view by one week. */}
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={arrowLook}
+              onClick={() => onWeekChange(previousWeek(monday))}
+            >
+              <span aria-hidden="true">&larr; </span>
+              Previous week
+            </button>
+            <button
+              type="button"
+              className={arrowLook}
+              onClick={() => onWeekChange(nextWeek(monday))}
+            >
+              Next week
+              <span aria-hidden="true"> &rarr;</span>
+            </button>
+          </div>
+
           <ol aria-label="Days of the week" className="mt-3 space-y-3">
             {daysOfWeek(monday).map((day) => {
               const dayItems = itemsOnDay(items, day);

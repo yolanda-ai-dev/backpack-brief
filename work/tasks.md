@@ -296,7 +296,7 @@ These are gaps the spec does not fill. None is big enough to be one of the three
 - **Trap affected:** 4 Relative dates, 5 Correction (as seen on screen).
 - **Depends on:** Task 11.
 - **Needs the owner's yes first:** No.
-- **Status:** todo
+- **Status:** done
 
 ### Task 13: Child tag color and the original sentence on every item
 

@@ -10,6 +10,14 @@ What it does, in order:
   4. Saves one screenshot in tmp/browser_check.png.
   5. Stops the app, even if something went wrong on the way.
 
+Task 12, try 1: a third block of checks, for the previous and next week
+arrows. It starts from an empty browser storage, clicks "Load sample
+newsletters" and the two arrows only, and reads the screen and what is
+saved. It also checks the owner's two extra points: the sample button
+opens the week of January 11, 2027, and the week on screen is still
+there after a reload. The screenshot is now taken once more, with the
+week of January 18 and the arrows on screen. No earlier check changed.
+
 Task 11, try 1: the app is started with ANTHROPIC_API_KEY set to empty,
 so the sample button is seen working with no key. The Task 11 checks
 start from an empty browser storage, click "Load sample newsletters"
@@ -1410,6 +1418,594 @@ def sample_checks(page, requests_seen):
     return results
 
 
+# ---------------------------------------------------------------------
+# Task 12: the previous and next week arrows, the sample button's
+# opening week, and the week remembered after a reload.
+# It clicks the sample button and the two arrows only. It types no
+# passcode and sends no paste.
+# ---------------------------------------------------------------------
+
+WEEK_KEY = "backpack-brief-week"
+PREVIOUS_WORDS = "Previous week"
+NEXT_WORDS = "Next week"
+NEXT_WEEK_LINE = "Monday, January 18 to Sunday, January 24, 2027"
+PREVIOUS_WEEK_LINE = "Monday, January 4 to Sunday, January 10, 2027"
+
+
+def week_arrow_checks(page, requests_seen):
+    """The on-screen checks for Task 12. Returns a list of (name, passed, detail)."""
+    import datetime
+
+    results = []
+    kept = {}
+
+    def step(name, check):
+        """Run one check. A crash in a check is a FAIL, not the end of the run."""
+        try:
+            passed, detail = check()
+        except Exception as error:
+            first_line = str(error).strip().splitlines()[0] if str(error).strip() else repr(error)
+            passed, detail = False, f"could not finish: {first_line}"
+        results.append((f"Task 12: {name}", bool(passed), detail))
+
+    def saved_text():
+        return page.evaluate("key => window.localStorage.getItem(key)", STORAGE_KEY)
+
+    def saved_week():
+        return page.evaluate("key => window.localStorage.getItem(key)", WEEK_KEY)
+
+    def saved_names():
+        return sorted(page.evaluate("() => Object.keys(window.localStorage)"))
+
+    def reload():
+        page.reload(wait_until="load")
+        page.wait_for_load_state("networkidle")
+        page.get_by_role("form", name="Add a child").wait_for()
+
+    def sample_button():
+        return page.get_by_role("button", name=BUTTON_WORDS, exact=True)
+
+    def previous_arrow():
+        return page.get_by_role("button", name=PREVIOUS_WORDS, exact=True)
+
+    def next_arrow():
+        return page.get_by_role("button", name=NEXT_WORDS, exact=True)
+
+    def question():
+        return page.get_by_role("group", name=QUESTION)
+
+    def week_section():
+        return page.locator('section[aria-labelledby="week-heading"]')
+
+    def week_line():
+        return week_section().locator("p").first.inner_text().strip()
+
+    def wait_for_week(line):
+        week_section().locator("p").first.filter(has_text=line).wait_for()
+
+    def day_headings():
+        return [
+            text.strip()
+            for text in page.get_by_role("list", name="Days of the week")
+            .get_by_role("heading").all_inner_texts()
+        ]
+
+    def lines_on(day):
+        """The items under one day: "title | source" for each."""
+        items = page.get_by_role("list", name=f"Items on {day}", exact=True)
+        if items.count() == 0:
+            return []
+        return [
+            " | ".join(part.strip() for part in text.splitlines() if part.strip())
+            for text in items.get_by_role("listitem").all_inner_texts()
+        ]
+
+    def all_lines():
+        return [line for day in day_headings() for line in lines_on(day)]
+
+    def widths():
+        return page.evaluate(
+            """() => ({
+                page: Math.max(
+                    document.documentElement.scrollWidth,
+                    document.body.scrollWidth
+                ),
+                screen: document.documentElement.clientWidth,
+            })"""
+        )
+
+    # Worked out here, apart from the app's own code: the words for a day
+    # and for a week, from Python's own calendar.
+    def day_words(day):
+        return f"{day.strftime('%A')}, {day.strftime('%B')} {day.day}"
+
+    def week_words(monday):
+        sunday = monday + datetime.timedelta(days=6)
+        return f"{day_words(monday)} to {day_words(sunday)}, {sunday.year}"
+
+    def week_days(monday):
+        return [monday + datetime.timedelta(days=n) for n in range(7)]
+
+    def expected_lines(day):
+        """What should be under one day, worked out from what is saved."""
+        text = day.isoformat()
+        lines = []
+        for item in json.loads(saved_text())["items"]:
+            first = item.get("date")
+            if first is None:
+                continue
+            last = item.get("endDate") or first
+            if first <= text <= last:
+                lines.append(f"{item['title']} | {item['source']}")
+        return lines
+
+    # ----- Before any item -----
+
+    def before_the_samples():
+        page.evaluate("() => window.localStorage.clear()")
+        reload()
+        arrows = previous_arrow().count() + next_arrow().count()
+        words = " / ".join(
+            part.strip() for part in week_section().inner_text().splitlines() if part.strip()
+        )
+        ok = arrows == 0 and saved_week() is None and saved_text() is None
+        return ok, (
+            f"arrows on screen: {arrows}; the week section says: {words}; "
+            f"saved in the browser: {saved_names() or 'nothing'}"
+        )
+
+    step("as built: before any item there are no arrows, and no week is remembered",
+         before_the_samples)
+
+    # ----- Owner check 1: the sample button opens January 11 -----
+
+    def samples_open_january_11():
+        kept["requests_at_start"] = len(requests_seen)
+        sample_button().click()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        kept["data"] = saved_text()
+        kept["sample_week_lines"] = all_lines()
+        arrows = (previous_arrow().count(), next_arrow().count())
+        texts = [previous_arrow().inner_text().strip(), next_arrow().inner_text().strip()]
+        ok = (
+            week_line() == WEEK_LINE
+            and day_headings() == WEEK_DAYS
+            and saved_week() == "2027-01-11"
+            and arrows == (1, 1)
+            and len(kept["sample_week_lines"]) == 14
+        )
+        return ok, (
+            f"week line: {week_line()}; the browser remembers the week as "
+            f"{saved_week()}; arrows on screen: {arrows[0]} previous, {arrows[1]} next, "
+            f"with the words {texts}; item lines: {len(kept['sample_week_lines'])}"
+        )
+
+    step(
+        '"Load sample newsletters" opens the week of January 11, 2027, with one '
+        "previous arrow and one next arrow (owner check 1)",
+        samples_open_january_11,
+    )
+
+    # ----- Done means 1, 2, 4 and 5: one click on next -----
+
+    def one_click_next():
+        next_arrow().click()
+        wait_for_week(NEXT_WEEK_LINE)
+        days = day_headings()
+        kept["next_week_lines"] = {day: lines_on(day) for day in days}
+        ok = (
+            week_line() == NEXT_WEEK_LINE
+            and days == ["Monday, January 18", "Tuesday, January 19", "Wednesday, January 20",
+                         "Thursday, January 21", "Friday, January 22", "Saturday, January 23",
+                         "Sunday, January 24"]
+        )
+        return ok, f"week line: {week_line()}; days: {'; '.join(days)}"
+
+    step(
+        "one click on the next arrow shows January 18 to January 24, and the page "
+        "says so with the first and last date (Done means 1 and 5)",
+        one_click_next,
+    )
+
+    def no_school_monday():
+        lines = lines_on("Monday, January 18")
+        ok = len([l for l in lines if l.startswith("No school")]) == 1 \
+            and lines[0].endswith("| Cedar Valley School District")
+        return ok, f"Monday, January 18: {lines}"
+
+    step('"No school" is under Monday, January 18 (Done means 1)', no_school_monday)
+
+    def science_fair_thursday():
+        lines = lines_on("Thursday, January 21")
+        ok = lines == ["Science Fair | Ridgeview Middle School"]
+        return ok, f"Thursday, January 21: {lines}"
+
+    step("the Science Fair is under Thursday, January 21 (Done means 1, trap 5)",
+         science_fair_thursday)
+
+    def field_trip_friday():
+        lines = lines_on("Friday, January 22")
+        trips = [l for l in lines if "field trip" in l.lower()]
+        ok = (
+            len(trips) == 1
+            and trips[0].endswith("| Maple Grove Elementary")
+            and "permission" not in trips[0].lower()
+        )
+        return ok, f"Friday, January 22: {lines}"
+
+    step("the field trip is under Friday, January 22 (Done means 1, trap 9 in part)",
+         field_trip_friday)
+
+    def nothing_on_wednesday():
+        lines = lines_on("Wednesday, January 20")
+        box = page.get_by_role("list", name="Days of the week").get_by_role("listitem") \
+            .filter(has=page.get_by_role("heading", name="Wednesday, January 20", exact=True))
+        words = " / ".join(
+            part.strip() for part in box.first.inner_text().splitlines() if part.strip()
+        )
+        # Where the words "Science Fair" are in this week at all.
+        where = [
+            f"{line} under {day}"
+            for day, day_lines in kept["next_week_lines"].items()
+            for line in day_lines
+            if "science fair" in line.lower()
+        ]
+        ok = (
+            not [l for l in lines if "science fair" in l.lower()]
+            and "science fair" not in words.lower()
+            and where == [
+                "Science Fair project boards due | Ridgeview Middle School under Tuesday, January 19",
+                "Science Fair | Ridgeview Middle School under Thursday, January 21",
+            ]
+        )
+        return ok, (
+            f"the Wednesday box says: {words}; item lines under it: {lines}; the words "
+            f'"Science Fair" in this week: {where}'
+        )
+
+    step(
+        "nothing is shown under Wednesday, January 20 for the Science Fair "
+        "(Done means 2, trap 5)",
+        nothing_on_wednesday,
+    )
+
+    def report_cards_friday():
+        lines = lines_on("Friday, January 22")
+        cards = [l for l in lines if "report cards" in l.lower()]
+        elsewhere = [
+            f"{line} under {day}"
+            for day, day_lines in kept["next_week_lines"].items()
+            for line in day_lines
+            if "report cards" in line.lower() and day != "Friday, January 22"
+        ]
+        ok = cards == ["Report cards go home | Ridgeview Middle School"] and not elsewhere
+        return ok, f"Friday, January 22: {lines}; report cards under another day: {elsewhere or 'none'}"
+
+    step("report cards show under Friday, January 22 (Done means 4, trap 4)",
+         report_cards_friday)
+
+    def next_week_whole():
+        per_day = {day: len(lines) for day, lines in kept["next_week_lines"].items()}
+        monday = datetime.date(2027, 1, 18)
+        wrong = [
+            day_words(day) for day in week_days(monday)
+            if kept["next_week_lines"].get(day_words(day)) != expected_lines(day)
+        ]
+        fits = widths()
+        SCREENSHOT.parent.mkdir(exist_ok=True)
+        page.screenshot(path=str(SCREENSHOT), full_page=True)
+        ok = not wrong and sum(per_day.values()) == 7 and fits["page"] <= fits["screen"]
+        return ok, (
+            f"item lines per day: {per_day}; days that differ from what is saved: "
+            f"{wrong or 'none'}; page {fits['page']}, screen {fits['screen']}; "
+            "screenshot taken with this week and the arrows on screen"
+        )
+
+    step(
+        "the week of January 18 holds exactly the saved items of those seven days, "
+        f"and nothing scrolls sideways at {PHONE_WIDTH} pixels wide",
+        next_week_whole,
+    )
+
+    # ----- Owner check 2: remembered after a reload -----
+
+    def remembered_after_reload():
+        before = saved_week()
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        lines = {day: lines_on(day) for day in day_headings()}
+        ok = (
+            before == "2027-01-18"
+            and saved_week() == "2027-01-18"
+            and week_line() == NEXT_WEEK_LINE
+            and lines == kept["next_week_lines"]
+            and saved_text() == kept["data"]
+            and saved_names() == sorted([STORAGE_KEY, WEEK_KEY])
+        )
+        return ok, (
+            f"after the reload: week line: {week_line()}; the same item lines as before: "
+            f"{'yes' if lines == kept['next_week_lines'] else 'no'}; the browser remembers "
+            f"the week as {saved_week()}; names saved in the browser: {saved_names()}; "
+            f"the saved family and items are unchanged: "
+            f"{'yes' if saved_text() == kept['data'] else 'no'}"
+        )
+
+    step(
+        "after a reload the week of January 18 is still on screen (owner check 2)",
+        remembered_after_reload,
+    )
+
+    # ----- Done means 3: one click on previous from January 11 -----
+
+    def back_to_january_11():
+        previous_arrow().click()
+        wait_for_week(WEEK_LINE)
+        lines = all_lines()
+        ok = (
+            week_line() == WEEK_LINE
+            and day_headings() == WEEK_DAYS
+            and lines == kept["sample_week_lines"]
+            and saved_week() == "2027-01-11"
+        )
+        return ok, (
+            f"week line: {week_line()}; the same {len(lines)} item lines as right after "
+            f"the samples were loaded: {'yes' if lines == kept['sample_week_lines'] else 'no'}"
+        )
+
+    step("one click on the previous arrow from January 18 goes back to January 11, "
+         "with the same items as before", back_to_january_11)
+
+    def one_click_previous():
+        previous_arrow().click()
+        wait_for_week(PREVIOUS_WEEK_LINE)
+        days = day_headings()
+        friday = lines_on("Friday, January 8")
+        every = all_lines()
+        ok = (
+            week_line() == PREVIOUS_WEEK_LINE
+            and days == ["Monday, January 4", "Tuesday, January 5", "Wednesday, January 6",
+                         "Thursday, January 7", "Friday, January 8", "Saturday, January 9",
+                         "Sunday, January 10"]
+            and len(friday) == 1
+            and friday[0].startswith("Spirit Day")
+            and friday[0].endswith("| Maple Grove Elementary")
+            and every == friday
+        )
+        return ok, (
+            f"week line: {week_line()}; Friday, January 8: {friday}; item lines in the "
+            f"whole week: {len(every)}"
+        )
+
+    step(
+        "from January 11, one click on the previous arrow shows January 4 to "
+        "January 10, with Spirit Day under Friday, January 8 (Done means 3 and 5, trap 4)",
+        one_click_previous,
+    )
+
+    def previous_week_after_reload():
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        ok = (
+            week_line() == PREVIOUS_WEEK_LINE
+            and saved_week() == "2027-01-04"
+            and len(lines_on("Friday, January 8")) == 1
+        )
+        return ok, (
+            f"after the reload: week line: {week_line()}; the browser remembers the week "
+            f"as {saved_week()}; Friday, January 8: {lines_on('Friday, January 8')}"
+        )
+
+    step("after a reload the week of January 4 is still on screen (owner check 2)",
+         previous_week_after_reload)
+
+    # ----- Done means 5: every week says which week it is -----
+
+    def every_week_says_its_dates():
+        # One more click back, to the week that runs over New Year, then
+        # eight clicks forward, one week at a time, to February 22.
+        previous_arrow().click()
+        monday = datetime.date(2026, 12, 28)
+        wait_for_week(week_words(monday))
+        kept["new_year_line"] = week_line()
+        wrong = []
+        seen = []
+        while True:
+            line = week_line()
+            days = day_headings()
+            on_screen = {day: lines_on(day) for day in days}
+            expected = {day_words(day): expected_lines(day) for day in week_days(monday)}
+            if line != week_words(monday) or days != [day_words(d) for d in week_days(monday)]:
+                wrong.append(f"{monday.isoformat()}: the page says {line}")
+            elif on_screen != expected:
+                wrong.append(f"{monday.isoformat()}: the items differ from what is saved")
+            empty_words = page.get_by_text("Nothing on this day.").count()
+            if empty_words != len([d for d in on_screen if not on_screen[d]]):
+                wrong.append(f"{monday.isoformat()}: an empty day does not say so")
+            seen.append(f"{line} ({sum(len(v) for v in on_screen.values())})")
+            if monday >= datetime.date(2027, 2, 22):
+                break
+            monday += datetime.timedelta(days=7)
+            next_arrow().click()
+            wait_for_week(week_words(monday))
+        kept["far_week_line"] = week_line()
+        dated = len([i for i in json.loads(saved_text())["items"] if i.get("date")])
+        return not wrong and len(seen) == 9, (
+            f"{len(seen)} weeks in a row, one click each, with the number of item lines: "
+            f"{'; '.join(seen)}; weeks that were wrong: {wrong or 'none'}; saved items "
+            f"with a date: {dated}"
+        )
+
+    step(
+        "nine weeks in a row, each one click on, each show their own first and last "
+        "date, their seven days, and exactly the saved items of those days "
+        "(Done means 5)",
+        every_week_says_its_dates,
+    )
+
+    def no_date_items_under_no_day():
+        # Read from the walk above: no item without a date was under a day,
+        # because every day matched what is saved for that day. Here: the
+        # words of the two undated sample items are not on the page.
+        body = page.inner_text("body").lower()
+        undated = [i["title"] for i in json.loads(saved_text())["items"] if not i.get("date")]
+        found = [title for title in undated if title.lower() in body]
+        return len(undated) == 2 and not found, (
+            f"saved items with no date: {undated}; on the page now: {found or 'none'}"
+        )
+
+    step("an item with no date is under no day (item rules; Reminders come in Task 15)",
+         no_date_items_under_no_day)
+
+    # ----- The keyboard -----
+
+    def keyboard_works():
+        before = week_line()
+        previous_arrow().focus()
+        page.keyboard.press("Enter")
+        wait_for_week("Monday, February 15 to Sunday, February 21, 2027")
+        middle = week_line()
+        next_arrow().focus()
+        page.keyboard.press("Space")
+        wait_for_week(before)
+        ok = middle == "Monday, February 15 to Sunday, February 21, 2027" and week_line() == before
+        return ok, f"from {before}: Enter on the previous arrow gave {middle}; Space on the next arrow gave {week_line()}"
+
+    step("the arrows work from the keyboard, with Enter and with Space", keyboard_works)
+
+    # ----- The question and the week -----
+
+    def saying_no_keeps_the_week():
+        before_line, before_week = week_line(), saved_week()
+        sample_button().click()
+        question().wait_for()
+        while_asking = (week_line(), saved_week())
+        question().get_by_role("button", name="No, keep mine").click()
+        question().wait_for(state="detached")
+        ok = (
+            while_asking == (before_line, before_week)
+            and week_line() == before_line
+            and saved_week() == before_week == "2027-02-22"
+            and saved_text() == kept["data"]
+        )
+        return ok, (
+            f"before: {before_line}; while the question shows: {while_asking[0]}; after "
+            f'"No, keep mine": {week_line()}; the browser remembers the week as {saved_week()}'
+        )
+
+    step('saying "No, keep mine" keeps the week on screen', saying_no_keeps_the_week)
+
+    def samples_again_open_january_11():
+        before = week_line()
+        sample_button().click()
+        question().get_by_role("button", name="Yes, replace").click()
+        question().wait_for(state="detached")
+        wait_for_week(WEEK_LINE)
+        lines = all_lines()
+        ok = (
+            before == "Monday, February 22 to Sunday, February 28, 2027"
+            and week_line() == WEEK_LINE
+            and saved_week() == "2027-01-11"
+            and lines == kept["sample_week_lines"]
+            and saved_text() == kept["data"]
+        )
+        return ok, (
+            f"before: {before}; after \"Yes, replace\": {week_line()}; the browser "
+            f"remembers the week as {saved_week()}; item lines: {len(lines)}"
+        )
+
+    step(
+        "loading the samples again from another week opens January 11 again "
+        "(owner check 1: the button names its week)",
+        samples_again_open_january_11,
+    )
+
+    def samples_reload_january_11():
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        ok = week_line() == WEEK_LINE and saved_week() == "2027-01-11"
+        return ok, f"after a reload: week line: {week_line()}; remembered: {saved_week()}"
+
+    step("after a reload the week of January 11 is still on screen (owner checks 1 and 2)",
+         samples_reload_january_11)
+
+    # ----- A remembered week that is damaged, or missing -----
+
+    def damaged_week():
+        page.evaluate("([key, text]) => window.localStorage.setItem(key, text)",
+                      [WEEK_KEY, "not a week"])
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        with_damage = week_line()
+        page.evaluate("key => window.localStorage.removeItem(key)", WEEK_KEY)
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        with_none = week_line()
+        arrows = previous_arrow().count() + next_arrow().count()
+        ok = with_damage == WEEK_LINE and with_none == WEEK_LINE and arrows == 2 \
+            and saved_text() == kept["data"]
+        return ok, (
+            f'with "not a week" saved as the week: {with_damage}; with no week saved '
+            f"(as on a device that saved items before Task 12): {with_none}; arrows on "
+            f"screen: {arrows}; the saved family and items are unchanged: "
+            f"{'yes' if saved_text() == kept['data'] else 'no'}"
+        )
+
+    step(
+        "a damaged remembered week, or none, does not break the page: it opens on "
+        "the week the items pick, with both arrows",
+        damaged_week,
+    )
+
+    # ----- Nothing is sent anywhere -----
+
+    def arrows_send_nothing():
+        sent = requests_seen[kept["requests_at_start"]:]
+        api = [f"{method} {url}" for method, url in sent
+               if urlsplit(url).path.startswith("/api")]
+        not_get = [
+            f"{method} {url}" for method, url in sent
+            if method != "GET"
+            and not (method == "WEBSOCKET" and urlsplit(url).path.startswith("/_next/"))
+        ]
+        other = [url for _, url in sent if is_other_address(url)]
+        first_parts = sorted({urlsplit(url).path.split("/")[1] for _, url in sent})
+        ok = not api and not not_get and not other
+        return ok, (
+            f"requests since the first Task 12 click: {len(sent)}, all of them page "
+            f"reloads of this computer's own app (first part of each path: {first_parts}); "
+            f"to an /api address: {api or 'none'}; not a plain GET: {not_get or 'none'}; "
+            f"to another address: {other or 'none'}"
+        )
+
+    step("the arrows and the sample button send nothing to a server", arrows_send_nothing)
+
+    def arrow_sizes():
+        boxes = [previous_arrow().bounding_box(), next_arrow().bounding_box()]
+        fits = widths()
+        inside = all(b["x"] >= 0 and b["x"] + b["width"] <= fits["screen"] for b in boxes)
+        apart = boxes[0]["x"] + boxes[0]["width"] <= boxes[1]["x"] \
+            or boxes[0]["y"] + boxes[0]["height"] <= boxes[1]["y"]
+        ok = inside and apart and fits["page"] <= fits["screen"]
+        return ok, (
+            f"previous arrow {round(boxes[0]['width'])} by {round(boxes[0]['height'])} "
+            f"pixels, next arrow {round(boxes[1]['width'])} by {round(boxes[1]['height'])} "
+            f"pixels; both inside the screen: {'yes' if inside else 'no'}; they do not "
+            f"overlap: {'yes' if apart else 'no'}; page {fits['page']}, screen {fits['screen']}"
+        )
+
+    step(f"both arrows fit on the screen at {PHONE_WIDTH} pixels wide and do not overlap",
+         arrow_sizes)
+
+    results.append((
+        "Task 12, for the owner to read, not a check of the task: how the week that "
+        "runs over New Year is written",
+        True,
+        kept.get("new_year_line", "not seen"),
+    ))
+
+    return results
+
+
 def run_checks():
     """Open the app in Chrome and return a list of (name, passed, detail)."""
     errors = []           # Errors the browser showed.
@@ -1479,6 +2075,8 @@ def run_checks():
             task_results = [r for r in task_results if r[0] != "Task 10: screenshot" or not r[1]]
             # Task 11 comes after Task 10, and starts by emptying the storage.
             task_results += sample_checks(page, requests_seen)
+            # Task 12 comes after Task 11, and also starts by emptying the storage.
+            task_results += week_arrow_checks(page, requests_seen)
         finally:
             browser.close()
 

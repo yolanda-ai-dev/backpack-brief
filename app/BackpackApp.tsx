@@ -5,7 +5,7 @@
 // It holds the saved data (the family, the district list, the items and
 // the checkmarks) in one place, and gives it to the sections of the
 // page: the "Load sample newsletters" button, the weekly view, and the
-// family section. When one of them changes something, the change is
+// family section. It also remembers which week is on screen. When one of them changes something, the change is
 // kept here and saved on the device, so every section shows the same
 // thing without a reload.
 //
@@ -15,8 +15,10 @@ import { useState, useSyncExternalStore } from "react";
 import type { Child } from "../lib/child";
 import { dataFromSamples, hasSomethingSaved, withFamily } from "../lib/appData";
 import type { SampleFile } from "../lib/appData";
-import { loadData, saveData } from "../lib/storage";
+import { SAMPLE_OPENING_DAY } from "../lib/sampleSettings";
+import { loadData, loadWeek, saveData, saveWeek } from "../lib/storage";
 import type { SavedData } from "../lib/storage";
+import { mondayOf, weekToShow } from "../lib/week";
 // The results saved ahead of time. Loading them never calls the AI.
 import sampleResults from "../samples/sample-results.json";
 import FamilySection from "./FamilySection";
@@ -50,6 +52,10 @@ function LoadedApp() {
   // What is saved on this device, read once when the page opens.
   const [data, setData] = useState<SavedData>(() => loadData());
 
+  // The week the parent last had on screen (its Monday), read once when
+  // the page opens. null when no week was ever saved on this device.
+  const [savedWeek, setSavedWeek] = useState<string | null>(() => loadWeek());
+
   // true while the page is asking "Replace what is saved?".
   const [asking, setAsking] = useState(false);
 
@@ -67,6 +73,13 @@ function LoadedApp() {
     return saveData(next);
   }
 
+  // Put another week on screen and remember it on the device, so the
+  // same week is shown again after a reload.
+  function showWeek(monday: string) {
+    setSavedWeek(monday);
+    saveWeek(monday);
+  }
+
   // The family section calls this when a child is added, changed or
   // removed. The items stay, and their tags, "not applicable" marks and
   // conflicts are worked out again for the new family.
@@ -78,6 +91,9 @@ function LoadedApp() {
   function loadSamples() {
     const saved = keep(dataFromSamples(sampleResults as unknown as SampleFile));
     setSaveFailed(!saved);
+    // The sample button names its own opening week.
+    const sampleWeek = mondayOf(SAMPLE_OPENING_DAY);
+    if (sampleWeek !== null) showWeek(sampleWeek);
     setAsking(false);
     setTimesLoaded(timesLoaded + 1);
   }
@@ -129,7 +145,11 @@ function LoadedApp() {
         )}
       </section>
 
-      <WeekView items={data.items} />
+      <WeekView
+        items={data.items}
+        monday={weekToShow(savedWeek, data.items)}
+        onWeekChange={showWeek}
+      />
 
       <FamilySection key={timesLoaded} family={data.children} onFamilyChange={handleFamilyChange} />
     </>

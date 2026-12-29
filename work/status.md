@@ -4,7 +4,7 @@ The team lead updates this file after every step.
 
 ## Current task
 
-Task 12: Previous and next week arrows. Not started, by the owner's order. (Tasks 1 to 11 are done.) Task 12 carries two extra checks from the owner: the sample button opens the week of January 11, 2027, and the week on screen is remembered after a reload. Earlier: Task 11: "Load sample newsletters" button and the week on screen. The owner started the loop for Task 11 only on December 28, 2026. The owner answered the waiting Task 11 question (choice (a)); the task passed the Tester (try 1) and was stopped at the commit gate. Earlier: stopped at the gate check, before the Builder, because the waiting Task 11 question had no answer. Earlier: Not started, by the owner's order. (Tasks 1 to 10 are done.) (Tasks 1 to 9 are done.) (Tasks 1 to 8 are done.) This run of the loop covers Tasks 9 and 10, one at a time, by the owner's order. Before Task 19, one new task is still to be planned: the look-alike merge rule (see "Waiting for my approval"). It needs a Plan v2 from the Planner and is not started.
+Task 13: Child tag color and the original sentence on every item. Next in this run, not handed over yet. (Tasks 1 to 12 are done.) Task 13 carries one extra check from the owner: a week that crosses New Year shows both years. Earlier: Task 12: Previous and next week arrows. Passed the Tester (try 1) and stopped at the commit gate, waiting for the owner. This run of the loop covers Tasks 12, 13 and 14, one at a time, by the owner's order. Earlier: Not started, by the owner's order. (Tasks 1 to 11 are done.) Task 12 carries two extra checks from the owner: the sample button opens the week of January 11, 2027, and the week on screen is remembered after a reload. Earlier: Task 11: "Load sample newsletters" button and the week on screen. The owner started the loop for Task 11 only on December 28, 2026. The owner answered the waiting Task 11 question (choice (a)); the task passed the Tester (try 1) and was stopped at the commit gate. Earlier: stopped at the gate check, before the Builder, because the waiting Task 11 question had no answer. Earlier: Not started, by the owner's order. (Tasks 1 to 10 are done.) (Tasks 1 to 9 are done.) (Tasks 1 to 8 are done.) This run of the loop covers Tasks 9 and 10, one at a time, by the owner's order. Before Task 19, one new task is still to be planned: the look-alike merge rule (see "Waiting for my approval"). It needs a Plan v2 from the Planner and is not started.
 
 ## Tries used (out of 3)
 
@@ -14,17 +14,32 @@ Goes up by one each time the task is handed to the Builder. Goes back to 0 when 
 
 ## Last verdict
 
-pass (Task 11, try 1)
+pass (Task 12, try 1)
 
 ## Next owner
 
-owner
+team lead
 
 The next owner is the one who works next: builder, tester, team lead, or owner. "owner" means the loop has stopped at a gate and is waiting for an answer.
 
 ## Waiting for my approval
 
-One thing is waiting: the owner uploads the commit "Day 11: only the owner uploads" by running `git push` in their own terminal. No agent uploads.
+Nothing is waiting right now. Task 12's commit, its seven questions, the changed test and the hook refusal were answered by the owner on December 29, 2026. The answers are under "Approved by the owner". The loop goes on with Task 13 and stops at its commit gate. The owner uploads the commits at the end of the run.
+
+Earlier, kept for the record. Task 12 passed the Tester (try 1) and the loop stopped at the gate "Committing a passed task". It was waiting for:
+
+- A yes to commit Task 12. Files: `lib/sampleSettings.ts`, `lib/week.ts`, `lib/storage.ts`, `app/WeekView.tsx`, `app/BackpackApp.tsx`, `tests/app-data.test.mjs`, `tests/week-arrows.test.mjs`, `tests/browser_check.py`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md`.
+- Question 1. The sample button's opening day, `2027-01-11`, is typed once in the new file `lib/sampleSettings.ts`. Right place?
+- Question 2. The week on screen is saved under its own name, `backpack-brief-week`, next to `backpack-brief-data`. Fine? (Note for Task 17: "Clear the app" must remove it too.)
+- Question 3. The words on the arrows: "← Previous week" and "Next week →". Right?
+- Question 4. The arrows have no end; an empty week shows its dates and "Nothing on this day." Fine, or stop at the first and last week that holds an item?
+- Question 5. Before any item is on the page there are no arrows and no week line. Fine?
+- Question 6. The week over New Year reads "Monday, December 28 to Sunday, January 3, 2027", though that Monday is in 2026. Show both years?
+- Question 7, for Task 19, no work now. A remembered week stays on screen after a paste, even if the pasted items are in another week. Should a paste move the week?
+- A look at the Tester's changed test: one Task 11 test in `tests/app-data.test.mjs` that forbade week arrows became two (one still forbids the paste box, the clear button and a checkbox; one allows the arrow words in `app/WeekView.tsx` only).
+- A ruling on one hook refusal. The `block-dangerous` hook refused the Builder's command to add its notes, because one sentence named the settings file. The Builder reworded the sentence and wrote the entry. Does that count as trying a blocked action another way?
+
+Earlier, kept for the record. One thing was waiting: the owner uploads the commit "Day 11: only the owner uploads" by running `git push` in their own terminal. No agent uploads.
 
 Earlier, kept for the record. Nothing is waiting right now. Task 11's commit and its five questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner". The run for Task 11 has ended. Task 12 does not start until the owner says so.
 
@@ -152,6 +167,8 @@ Coming later, each at its own task:
 - Task 8: where the district's source name is kept (the family list holds children only). Task 8 also carries two extra checks from the owner: it always passes the district list, and a district item is never part of a conflict.
 - Task 11: whether tags and conflicts are worked out again when the family changes (the sample file holds finished items). The owner said: ask when Task 11 comes up.
 - Task 19: how the district's name reaches the district list when the owner picks "District (all schools)" on the paste form. The owner said: ask when Task 19 comes up.
+- Task 17: extra check from the owner: "Clear the app" also removes the remembered week (`backpack-brief-week`).
+- Task 19: ruling from the owner: after a paste, the page moves to the week of the earliest new item.
 - Task 18: the size limit for pasted text, in characters. Also ask again whether to install the `server-only` package.
 - Task 19: a yes to paid AI calls for its two live checks, and the number of runs.
 - Task 20: a yes to paid AI calls, the number of runs, and the name of the cheaper model.
@@ -309,6 +326,16 @@ The team lead writes one line for each yes: the date, what was approved, and its
 - **December 28, 2026. Yes to change `CLAUDE.md`: the one sentence about uploading commits, the same way.** Limit: that one sentence. The owner sees it before and after.
 - **December 28, 2026. Known limit: in auto mode the ask rules in `.claude/settings.json` do not ask.** Installs, deletes, `vercel`, `npx` and edits to the rule files still rest on the owner's written yes in this section. The team lead asks the owner about `vercel` at the Task 22 gate.
 - **December 28, 2026. Commit the hook, the test file, `TEAM.md`, `CLAUDE.md`, `work/test-report.md` and `work/status.md` with the message "Day 11: only the owner uploads", and tell the owner it is ready.** Limit: `.claude/hooks/block-dangerous.mjs`, `tests/hooks.test.mjs`, `TEAM.md`, `CLAUDE.md`, `work/test-report.md`, `work/status.md` only. No upload by any agent. The owner uploads.
+- **December 28, 2026. Run the loop for Tasks 12, 13 and 14, one at a time, with the builder and tester subagents.** This replaces the earlier "do not start Task 12". Limit: these three tasks only. The loop stops at every human gate and waits for the owner's answer. Nothing is committed without the owner's yes. No install, no paid AI call, and no upload by any agent.
+- **December 29, 2026. Commit Task 12 with the message "Task 12: Previous and next week arrows".** Limit: `lib/sampleSettings.ts`, `lib/week.ts`, `lib/storage.ts`, `app/WeekView.tsx`, `app/BackpackApp.tsx`, `tests/app-data.test.mjs`, `tests/week-arrows.test.mjs`, `tests/browser_check.py`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md` only. No upload. The owner uploads at the end of the run.
+- **December 29, 2026. Task 12 answers that need no change.** `lib/sampleSettings.ts` is the right place for the sample button's opening day. The arrow words "← Previous week" and "Next week →" are right. Arrows with no end are fine. No arrows and no week line on an empty page is fine.
+- **December 29, 2026. The remembered week under its own saved name (`backpack-brief-week`) is fine.** Extra check for Task 17: "Clear the app" removes it too.
+- **December 29, 2026. New ruling: a week that crosses New Year shows both years, as in "Monday, December 28, 2026 to Sunday, January 3, 2027".** Extra check for Task 13, for the Builder and the Tester. Limit: no change to Task 12.
+- **December 29, 2026. Ruling for Task 19: after a paste, the page moves to the week of the earliest new item.** Limit: no work now.
+- **December 29, 2026. The Tester's changed test in `tests/app-data.test.mjs` (one Task 11 test became two) is fine.** Limit: that one change.
+- **December 29, 2026. Ruling on the Task 12 hook refusal: it does not count as trying a blocked action another way.** Writing build notes was always allowed, and the Builder reported the refusal.
+- **December 29, 2026. New rule: agents write work notes with the file editing tool, never with a terminal command.** Any hook refusal is still reported to the owner.
+- **December 29, 2026. After the Task 12 commit, go on with Task 13, and after it Task 14, stopping at each commit gate.**
 
 ## Owner checks on the live site
 
@@ -426,3 +453,7 @@ The loop's diary. The team lead adds one short line after every step: who worked
 - Team lead saved one new line in the item-rules card under "Child tags" (the family-change rule, in the wording the owner approved) and committed it with this file as "Day 11: family-change rule added to item-rules"
 - Only the owner uploads, outside any task: the owner changed `.claude/hooks/block-dangerous.mjs` by hand so that every `git push` by an agent is blocked, and ruled that agents commit and the owner uploads. The team lead read the new lines on disk (114 to 118; nothing else in the file differs from the last commit) and wrote the ruling, the yeses and the known limit (in auto mode the ask rules do not ask) under "Approved by the owner". Three lines of `TEAM.md` (10, 101, 146) and one sentence of `CLAUDE.md` (line 23) now say the team lead commits and tells the owner, and the owner uploads
 - Hooks check, third pass, not a task and not a try: tester changed one expectation in `tests/hooks.test.mjs` (`git push origin main` is now blocked with the new message) and added three cases (`git push` and `git push --dry-run` blocked, a commit whose message holds the word push allowed). It also added two comment lines above them, which the yes did not name. Tester said pass: 1096 tests, 1096 pass, 0 fail; 223 pretend actions for the hooks. The team lead ran `npm test` once more and saw the same totals, and read the changed lines. Not checked: the hook firing on a real upload in a live session (no agent tried one), other ways to upload than `git push`. Two notes for the owner: a commit message that holds the words "git push" together would be blocked; an upload by another command, such as `gh repo create` with `--push`, is not caught by a hook. Committed as "Day 11: only the owner uploads", not uploaded: the owner uploads
+- Task 12: owner started the loop for Tasks 12, 13 and 14. Gate checked for Task 12 (no yes needed: no install, no paid call, Task 11 is done). Handed to the builder, try 1, with the two extra checks (the sample button opens the week of January 11, 2027; the week on screen is remembered after a reload)
+- Task 12: builder built it (try 1), ready for testing, no BLOCKED. New file `lib/sampleSettings.ts`; `lib/week.ts`, `lib/storage.ts`, `app/WeekView.tsx` and `app/BackpackApp.tsx` changed. The builder reports: `npm test` 1096 tests, 1095 pass, 1 fail (a Task 11 test in `tests/app-data.test.mjs` that forbids week arrows, which Task 12 adds); lint and build end clean. One builder command was refused by the `block-dangerous` hook (a sentence in its notes named the settings file); the builder reworded the sentence and wrote the entry, which the owner is asked to judge at the gate. Seven questions for the owner noted in the build notes. Handed to the tester
+- Task 12: tester said pass (try 1). All five Done means and the owner's two extra checks hold in Chrome at 375 pixels wide and in the free tests. 1157 tests pass (60 new in `tests/week-arrows.test.mjs`; one Task 11 test in `tests/app-data.test.mjs` replaced by two); the browser check prints 67 PASS, 0 FAIL; lint and build end clean. The team lead ran `npm test` once more and saw the same totals, and found no network address and no home folder path in the two work notes. Not checked: a real phone, a wide window, dark mode, the built app with `npm run start`, a screen reader, two windows at once. Loop stopped at the commit gate, waiting for the owner, with seven questions, one changed test to look at, and one hook refusal to rule on. Notes for later tasks: Task 17 must also remove `backpack-brief-week`; `tests/week-arrows.test.mjs` forbids tags, sentences, flags, labels and checkboxes in the week view and will need narrowing in Tasks 13 to 16
+- Task 12: owner said yes and answered the seven questions (all stay as built; a week that crosses New Year shows both years, as an extra check for Task 13; "Clear the app" removes the remembered week, as an extra check for Task 17; a paste moves the week, for Task 19). New rule: work notes are written with the file editing tool, never a terminal command. Team lead marked Task 12 done, set Tries used to 0 and committed. Not uploaded: the owner uploads at the end of the run. Next: Task 13
