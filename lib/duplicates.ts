@@ -25,17 +25,46 @@ function titleWords(title: string): string[] {
     .filter((word) => word !== "" && !SMALL_WORDS.includes(word));
 }
 
+// How many different words two titles must share before one word that
+// differs is forgiven. This is used only between a school's item and a
+// district item.
+const SHARED_WORDS_NEEDED = 3;
+
 // true when every word of the shorter title is also in the longer title.
 // "Early release" and "Early release for elementary schools" match.
 // "Family Math Night" and "Winter Band Concert" do not.
-function titlesMatch(titleA: string, titleB: string): boolean {
+//
+// forgiveOneWord is true only when one item is from a school and the
+// other is from the district. A school and its district often word the
+// same thing a little differently. Then one word of the shorter title
+// may be missing from the longer title, but only when the two titles
+// share at least three different words:
+// "Garden Day for teacher training" and "Garden Day for lower grades
+// (staff training)" share three words and differ in one, so they match.
+// "Family Math Night" and "Family Game Night" share only two, so they
+// do not.
+//
+// Inside one source no word is forgiven. Two titles one word apart in
+// one newsletter are most likely two things, such as a boys' game and a
+// girls' game. A wrong merge is worse than a doubled item, so when
+// unsure the two items are kept.
+function titlesMatch(titleA: string, titleB: string, forgiveOneWord: boolean): boolean {
   const wordsA = titleWords(titleA);
   const wordsB = titleWords(titleB);
   if (wordsA.length === 0 || wordsB.length === 0) return false;
 
   const shorter = wordsA.length <= wordsB.length ? wordsA : wordsB;
   const longer = wordsA.length <= wordsB.length ? wordsB : wordsA;
-  return shorter.every((word) => longer.includes(word));
+
+  // The words of the shorter title that the longer title lacks.
+  const missing = shorter.filter((word) => !longer.includes(word));
+  if (missing.length === 0) return true;
+  if (!forgiveOneWord) return false;
+
+  // The different words the two titles share. A Set counts a word once,
+  // even when a title says it twice.
+  const shared = new Set(shorter.filter((word) => longer.includes(word)));
+  return missing.length === 1 && shared.size >= SHARED_WORDS_NEEDED;
 }
 
 // true when the two values do not disagree. A missing value (null)
@@ -92,6 +121,16 @@ function sourcesAllowMerge(itemA: Item, itemB: Item, districtSources?: string[])
   return true;
 }
 
+// true when one item is from a school and the other is from the
+// district. When districtSources is not given, this file cannot tell a
+// school from a district, so the answer is false.
+function isSchoolAndDistrict(itemA: Item, itemB: Item, districtSources?: string[]): boolean {
+  if (districtSources === undefined) return false;
+  const aIsDistrict = isInList(itemA.source, districtSources);
+  const bIsDistrict = isInList(itemB.source, districtSources);
+  return aIsDistrict !== bIsDistrict;
+}
+
 // The rule: are these two items the same thing on the same date?
 // districtSources is explained above. It may be left out.
 export function isSameThing(itemA: Item, itemB: Item, districtSources?: string[]): boolean {
@@ -118,8 +157,10 @@ export function isSameThing(itemA: Item, itemB: Item, districtSources?: string[]
   // They can be for the same students.
   if (!audiencesFit(itemA, itemB)) return false;
 
-  // The titles say the same thing.
-  return titlesMatch(itemA.title, itemB.title);
+  // The titles say the same thing. One differing word is forgiven only
+  // between a school's item and a district item.
+  const forgiveOneWord = isSchoolAndDistrict(itemA, itemB, districtSources);
+  return titlesMatch(itemA.title, itemB.title, forgiveOneWord);
 }
 
 // How much detail an item gives: one point for each of the last day,

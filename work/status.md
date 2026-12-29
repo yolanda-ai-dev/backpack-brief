@@ -4,7 +4,7 @@ The team lead updates this file after every step.
 
 ## Current task
 
-Task 8: Join the plain-code steps and save the sample results. Not started. Waiting for the owner to say when. (Tasks 1 to 7 are done.) Task 8 carries four extra checks from the owner: it always passes the district list; a district item is never part of a conflict; the title rule in the duplicates code is changed so the two early-release items merge in all four saved runs; the sample results use a saved run where "Regular full day" is an event.
+Task 9: Save and load in the browser. Not started, by the owner's order. (Tasks 1 to 8 are done.) Before Task 19, one new task is still to be planned: the look-alike merge rule (see "Waiting for my approval"). It needs a Plan v2 from the Planner and is not started.
 
 ## Tries used (out of 3)
 
@@ -14,7 +14,7 @@ Goes up by one each time the task is handed to the Builder. Goes back to 0 when 
 
 ## Last verdict
 
-pass (Task 4, try 1)
+pass (Task 8, try 2)
 
 ## Next owner
 
@@ -24,7 +24,35 @@ The next owner is the one who works next: builder, tester, team lead, or owner. 
 
 ## Waiting for my approval
 
-Nothing is waiting right now. Task 4's commit and its three questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner". The run for Task 4 has ended. Task 8 is next and does not start until the owner says so.
+Nothing is waiting right now. Task 8's commit and its question were answered by the owner on December 28, 2026. The answers are under "Approved by the owner". The run for Task 8 has ended. Task 9 does not start until the owner says so.
+
+Still to come, not started: a Plan v2 from the Planner that adds one task for the look-alike merge rule, built before Task 19. The owner said: do not start it now.
+
+Earlier, kept for the record. Task 8 passed the Tester (try 2) and the loop stopped at the gate "Committing a passed task", waiting for:
+
+- A yes to commit Task 8. Files: `lib/joinSteps.ts`, `lib/duplicates.ts`, `lib/conflicts.ts`, `samples/sample-results.json`, `scripts/make-sample-results.mjs`, `tsconfig.json`, `tests/conflicts.test.mjs`, `tests/duplicates-title-rule.test.mjs`, `tests/join-steps-traps.test.mjs`, `tests/join-steps.test.mjs`, `tests/sample-results.test.mjs`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md`.
+- One question the task raised. With made-up items only (it happens in none of the five inputs): when the district and a school each have items one word apart, such as a boys' and a girls' game, the first match wins, so a district item can be merged into the wrong school item or vanish, and the result depends on the order the items arrive in. Choices: (a) commit Task 8 now and fix this as its own small piece of work afterwards; (b) send Task 8 back as try 3, the last try, before any commit; (c) leave it for version 1.
+- A look at the line the team lead proposes for the item-rules card. Nothing is saved in that file until the owner has seen it.
+- A look at the 24 tests the Tester added to `tests/duplicates-title-rule.test.mjs` in try 2. No earlier test was changed.
+
+Earlier, kept for the record. The five points below were answered by the owner on December 28, 2026. The answers are under "Approved by the owner". The next stop is the commit gate for Task 8. After a pass, the team lead also proposes one new line for the item-rules card that states the title rule, and shows it to the owner before saving.
+
+Earlier, kept for the record. Task 8 was escalated by the Tester on try 1. Nothing was committed. Tries used was 1 out of 3. It was waiting for:
+
+1. The title rule in `lib/duplicates.ts`. All twelve Done means pass in all five inputs, but the owner asked for "the smallest change" and the rule built forgives one differing word between any two titles that share three words. In the Tester's made-up cases it merges two different things inside one newsletter, such as "Boys basketball home game" and "Girls basketball home game". Choices: (A) keep the rule as built; (B) narrow it so one word is forgiven only between a school's item and a district item, which is try 2 for the Builder.
+2. A look at `tsconfig.json`: one line added (`"allowImportingTsExtensions": true`), outside the files the task names.
+3. A look at the Tester's change in `tests/conflicts.test.mjs`: one test that forbade reading a source name in `lib/conflicts.ts` was replaced by four, because it contradicted the owner's district-conflict ruling.
+4. Whether `samples/sample-results.json` should hold the joined items (child tags, not-applicable marks, conflicts), as built, or the raw run.
+5. Whether to keep `scripts/check-task-8.mjs`, which overlaps the Tester's new tests.
+
+Earlier, kept for the record. The two Task 8 gate questions below were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
+
+Earlier, kept for the record. Task 8 was stopped at the gate check, before the Builder. Tries used was still 0. Two answers were needed, because the Builder cannot write `samples/sample-results.json` without them and must not guess:
+
+1. Where the district's source name is kept. The family list holds children only, and the plain code needs the list of names that are a district. Choices: (a) kept as its own list next to the family, in the saved data and in `samples/sample-results.json`, and handed to the joining function as an input; (b) typed into one code file as a fixed name; (c) worked out as "any source that is not a child's school". The team lead suggests (a).
+2. The two colors for Lily and Ava in the saved samples. The team lead suggests teal `#0F766E` for Lily and purple `#7C3AED` for Ava.
+
+Earlier, kept for the record. Nothing was waiting. Task 4's commit and its three questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner". The run for Task 4 has ended. Task 8 is next and does not start until the owner says so.
 
 Earlier, kept for the record. Task 4 passed the Tester (try 1) and the loop stopped at the gate "Committing a passed task", waiting for:
 
@@ -53,6 +81,8 @@ The three points raised by Task 1, try 1 were answered by the owner on December 
 Coming later, each at its own task:
 
 - Task 8: where the district's source name is kept (the family list holds children only). Task 8 also carries two extra checks from the owner: it always passes the district list, and a district item is never part of a conflict.
+- Task 11: whether tags and conflicts are worked out again when the family changes (the sample file holds finished items). The owner said: ask when Task 11 comes up.
+- Task 19: how the district's name reaches the district list when the owner picks "District (all schools)" on the paste form. The owner said: ask when Task 19 comes up.
 - Task 18: the size limit for pasted text, in characters. Also ask again whether to install the `server-only` package.
 - Task 19: a yes to paid AI calls for its two live checks, and the number of runs.
 - Task 20: a yes to paid AI calls, the number of runs, and the name of the cheaper model.
@@ -134,6 +164,22 @@ The team lead writes one line for each yes: the date, what was approved, and its
 - **December 28, 2026. The owner confirmed how the date ruling and the today's-date ruling fit together.** For a newsletter with no date of its own, a date in words is worked out from today's date. The card keeps these as two lines (15 and 16).
 - **December 28, 2026. Yes to change `TEAM.md`, `.claude/agents/builder.md` and `.claude/agents/tester.md` so the team uses the item-rules skill.** The Builder reads `.claude/skills/item-rules/SKILL.md` whenever a task fits its description, and follows it. The Tester checks the result against it whenever a task fits its description, and lists any mismatch in `work/test-report.md` as revise. Skill is added to the tools line of both agent files. `TEAM.md` gets one line in the Builder contract and one line in the Tester contract that say the same. Limit: these three files, for this only. Nothing else in them changes. The owner sees each change before it is saved.
 - **December 28, 2026. Commit the skill, the two agent files, `TEAM.md` and `work/status.md` on their own, with the message "Day 9: first skill", and upload it to GitHub.** Limit: `.claude/skills/item-rules/SKILL.md`, `.claude/agents/builder.md`, `.claude/agents/tester.md`, `TEAM.md`, `work/status.md` only. First check that no env file or secret is in the commit and that the repository is still private.
+- **December 28, 2026. Task 8, where the district's name is kept: choice (a).** It is kept in its own list next to the family, and Task 8's function receives it as an input. Limit: nothing about Cedar Valley is typed into app code.
+- **December 28, 2026. Task 8, the sample colors: teal `#0F766E` for Lily and purple `#7C3AED` for Ava.**
+- **December 28, 2026. Task 8, limit on the shape of the sample file.** The team lead's example was a sketch. `samples/sample-results.json` uses the shape of a child that Task 6 already built in `lib/child.ts`, including how a grade is written. No new shape.
+- **December 28, 2026. Note for Task 19, no work now.** When the owner picks "District (all schools)" on the paste form, the district's name has to reach the district list. The team lead asks the owner how when Task 19 comes up.
+- **December 28, 2026. Hand Task 8 to the Builder and the Tester, and stop at the commit gate.**
+- **December 28, 2026. Task 8, the title rule: option B, as try 2.** One differing word is forgiven only between a school's item and a district item. Inside one source the rule goes back to what it was before Task 8. Limit: `lib/duplicates.ts` for this rule only. No paid calls. Then the Tester checks again, and the loop stops at the commit gate.
+- **December 28, 2026. New ruling: a wrong merge is worse than a doubled item.** When unsure, keep two items.
+- **December 28, 2026. `tsconfig.json`: yes to the one new line (`"allowImportingTsExtensions": true`).** Limit: that one line. The Tester shows that `npm run build` still finishes with no errors.
+- **December 28, 2026. The one test replaced by four in `tests/conflicts.test.mjs` is fine.** Limit: that one change.
+- **December 28, 2026. `samples/sample-results.json` holding the finished items: yes for now.** Note for Task 11, no work now: the team lead asks the owner whether tags and conflicts are worked out again when the family changes.
+- **December 28, 2026. The Builder removes `scripts/check-task-8.mjs` in try 2.** Limit: that one file only.
+- **December 28, 2026. After a pass of Task 8, the team lead proposes one new line for `.claude/skills/item-rules/SKILL.md` that states the title rule, and shows it to the owner before saving.** Limit: nothing is saved in that file without the owner seeing it first.
+- **December 28, 2026. Commit Task 8 with the message "Task 8: join the plain-code steps and save the sample results", and upload it.** Limit: `lib/joinSteps.ts`, `lib/duplicates.ts`, `lib/conflicts.ts`, `samples/sample-results.json`, `scripts/make-sample-results.mjs`, `tsconfig.json`, `tests/conflicts.test.mjs`, `tests/duplicates-title-rule.test.mjs`, `tests/join-steps-traps.test.mjs`, `tests/join-steps.test.mjs`, `tests/sample-results.test.mjs`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md` only.
+- **December 28, 2026. The look-alike merge: choice (a), its own small work, not try 3.** New ruling: a one-word-apart merge between a school's item and a district item happens only when exactly one item on each side matches. If either side has more than one look-alike, nothing merges. The result must not depend on the order the items arrive in. It is built before Task 19, because it only matters once pasting exists. The owner expects a Plan v2 from the Planner that adds this one task. Limit: not started now.
+- **December 28, 2026. The item-rules card: save the team lead's proposed line under "Merging duplicates" as shown, and add this sentence after it: "It merges only when exactly one item on each side matches."** Commit `.claude/skills/item-rules/SKILL.md` and `work/status.md` on their own with the message "Day 9: title rule added to item-rules", and upload. Limit: those two files, that one line.
+- **December 28, 2026. The run ends after Task 8. Do not start Task 9.**
 
 ## Owner checks on the live site
 
@@ -210,3 +256,11 @@ The loop's diary. The team lead adds one short line after every step: who worked
 - Owner created the skill card `.claude/skills/item-rules/SKILL.md` and approved it. Team lead checked each line against "Approved by the owner" and told the owner which lines have no ruling behind them. Not committed
 - Owner reworded five lines of the skill card and gave two new rulings (dates in words; a school no child attends). Team lead saved the card and wrote the entries. Not committed
 - Team updated to use the item-rules skill: six changes saved in `TEAM.md`, `.claude/agents/builder.md` and `.claude/agents/tester.md`, each shown to the owner first. Committed as "Day 9: first skill" with the skill card and this file, and uploaded. Task 8 not started in this session, by the owner's order
+- Task 8: owner started the loop for Task 8 only. Gate checked: no install and no paid call needed, but two answers the status file promised to ask for at Task 8 are missing (where the district's name is kept; the two sample colors). Not handed to the builder, Tries used stays 0. Loop stopped, waiting for the owner
+- Task 8: owner answered the two gate questions (district list next to the family, choice (a); teal for Lily, purple for Ava; the sample file uses the child shape from `lib/child.ts`). Handed to the builder, try 1, with the four extra checks
+- Task 8: builder built it (try 1), ready for testing, no BLOCKED. Samples made from `samples/live-runs/run-2026-12-29T01-53-14-297Z.json`. One Task 7 test in `tests/conflicts.test.mjs` now fails (it forbids reading an item's source in `lib/conflicts.ts`, which the owner's district rule needs). `tsconfig.json` got one line, not named in the task. Four questions for the owner noted in the build notes. Handed to the tester
+- Task 8: tester said escalate (try 1). All nine traps pass in the hand-written file and in each of the four saved runs; six of the seven owner checks pass; 586 tests pass. The title rule is wider than "the smallest change" and merges different things one word apart in made-up cases, which only the owner can rule on. The tester added four test files and replaced one test in `tests/conflicts.test.mjs` with four. Loop stopped, waiting for the owner. Notes for later tasks are in the test report (Tasks 9 to 11, 13 to 16, 19)
+- Task 8: owner chose option B for the title rule and gave a new ruling (a wrong merge is worse than a doubled item). Owner said yes to the `tsconfig.json` line, the replaced test, the finished items in the sample file, and removing `scripts/check-task-8.mjs`. Handed back to the builder with the test report, try 2
+- Task 8: builder narrowed the title rule (try 2), ready for testing, no BLOCKED. `lib/duplicates.ts` changed, `scripts/check-task-8.mjs` removed, `samples/sample-results.json` unchanged. Three notes for the owner in the build notes. Handed to the tester
+- Task 8: tester said pass (try 2), 610 tests pass, `npm run build` ends with no errors, the try 1 finding is fixed. The tester added 24 tests to its own title-rule file and changed no earlier test. Loop stopped at the commit gate, waiting for the owner. Question raised: with made-up items, a school and district merge one word apart takes the first match, so a district item can vanish or land on the wrong school item, and the order of arrival changes the result. Note for Task 19: with an empty district list the early-release items do not merge
+- Task 8: owner said yes and chose (a) for the look-alike merge, with a new ruling (exactly one item on each side, order must not matter). Team lead marked Task 8 done, set Tries used to 0, committed and uploaded. The look-alike rule waits for a Plan v2 that adds one task before Task 19. The run for Task 8 ended here; Task 9 not started, by the owner's order

@@ -14,6 +14,10 @@
 // An item marked "not applicable" and an "only if" item are never part
 // of a conflict.
 //
+// A district item is never part of a conflict either. Only items from
+// two different schools can conflict. The code is given the list of
+// source names that are a district (districtSources), so it can tell.
+//
 // This is plain code. It does not ask the AI and it does not use the
 // network, so the same list always gives the same result.
 //
@@ -99,8 +103,28 @@ function differentChildrenAtDifferentSchools(
   );
 }
 
+// true when the item came from a district, not from a school.
+// districtSources is the list of source names that are a district.
+// Capital letters and spaces at the ends do not count.
+function isFromDistrict(item: TaggedItem, districtSources: string[]): boolean {
+  return districtSources.some((name) => sameSchool(name, item.source));
+}
+
 // The rule: do these two items conflict?
-export function isConflict(itemA: TaggedItem, itemB: TaggedItem, children: Child[]): boolean {
+// districtSources is the list of source names that are a district, not a
+// school. When it is not given, this file cannot tell a school from a
+// district, so it does not apply the district rule.
+export function isConflict(
+  itemA: TaggedItem,
+  itemB: TaggedItem,
+  children: Child[],
+  districtSources?: string[],
+): boolean {
+  // A district item is never part of a conflict.
+  if (districtSources !== undefined) {
+    if (isFromDistrict(itemA, districtSources) || isFromDistrict(itemB, districtSources)) return false;
+  }
+
   // An item for none of the children is never part of a conflict.
   if (itemA.notApplicable || itemB.notApplicable) return false;
 
@@ -126,10 +150,19 @@ export function isConflict(itemA: TaggedItem, itemB: TaggedItem, children: Child
 // Take the tagged items and the family list, and return a new list where
 // every item has the ids of the items it clashes with.
 // The order stays the same. The lists given are not changed.
-export function findConflicts(items: TaggedItem[], children: Child[]): ConflictItem[] {
+// Give districtSources so that a district item is never part of a
+// conflict. It is explained above.
+export function findConflicts(
+  items: TaggedItem[],
+  children: Child[],
+  districtSources?: string[],
+): ConflictItem[] {
   return items.map((item, place) => {
     const conflictsWith = items
-      .filter((other, otherPlace) => otherPlace !== place && isConflict(item, other, children))
+      .filter(
+        (other, otherPlace) =>
+          otherPlace !== place && isConflict(item, other, children, districtSources),
+      )
       .map((other) => other.id);
 
     return { ...item, conflictsWith };

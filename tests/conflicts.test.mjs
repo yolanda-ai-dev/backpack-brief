@@ -205,12 +205,56 @@ test('the code of lib/conflicts.ts (comments left out) holds no answer from the 
   assert.deepEqual(codeLinesOf('lib/conflicts.ts').filter((line) => answers.test(line)), []);
 });
 
-test('the code of lib/conflicts.ts never looks at an item title or a source name, and reads an id only to list it', () => {
+// Changed by the Tester in Task 8, try 1. Until Task 8 one test stood
+// here: "the code of lib/conflicts.ts never looks at an item title or a
+// source name, and reads an id only to list it". The owner then ruled
+// (December 28, 2026, choice (b)) that a district item is never part of a
+// conflict, built in lib/conflicts.ts. The code can only tell a district
+// item by its source, so the "never a source name" part of the old test
+// contradicts that ruling. The old test is now the four tests below. The
+// title, original sentence and id parts are kept as they were. The source
+// part is narrowed to the one use the ruling needs, and two tests check
+// by running the code that a source name changes nothing else.
+
+test('the code of lib/conflicts.ts never looks at an item title or an original sentence, and reads an id only to list it', () => {
   const code = codeLinesOf('lib/conflicts.ts').join('\n');
-  assert.equal(/\.title\b|\.source\b|\.originalSentence\b/.test(code), false);
+  assert.equal(/\.title\b|\.originalSentence\b/.test(code), false);
   const idUses = code.match(/\.id\b/g) ?? [];
   const allowed = code.match(/\.map\(\(other\) => other\.id\)/g) ?? [];
   assert.equal(idUses.length, allowed.length);
+});
+
+test('the code of lib/conflicts.ts reads a source name in one place only: to compare it with the district list it is given', () => {
+  const lines = codeLinesOf('lib/conflicts.ts');
+  const sourceLines = lines.filter((line) => /\.source\b|\[\s*["']source["']\s*\]/.test(line));
+  assert.deepEqual(
+    sourceLines.map((line) => line.trim()),
+    ['return districtSources.some((name) => sameSchool(name, item.source));'],
+  );
+});
+
+test('with no district list given, the source names of the items change nothing in findConflicts', () => {
+  const tagged = tagItems(removeDuplicates(loadSample(), DISTRICT), FAMILY, DISTRICT);
+  const renamed = tagged.map((item, place) => ({ ...item, source: `Some Other Place ${place}` }));
+  assert.deepEqual(
+    findConflicts(renamed, FAMILY).map((item) => item.conflictsWith),
+    findConflicts(tagged, FAMILY).map((item) => item.conflictsWith),
+  );
+});
+
+test('with a district list given, the source names of items that are not in that list change nothing in findConflicts', () => {
+  const tagged = tagItems(removeDuplicates(loadSample(), DISTRICT), FAMILY, DISTRICT);
+  const renamed = tagged.map((item, place) =>
+    DISTRICT.includes(item.source) ? item : { ...item, source: `Some Other Place ${place}` },
+  );
+  assert.deepEqual(
+    findConflicts(renamed, FAMILY, DISTRICT).map((item) => item.conflictsWith),
+    findConflicts(tagged, FAMILY, DISTRICT).map((item) => item.conflictsWith),
+  );
+  assert.deepEqual(
+    flagged(findConflicts(renamed, FAMILY, DISTRICT)).map((item) => item.title).sort(),
+    ['Family Math Night', 'Winter Band Concert'],
+  );
 });
 
 test('moving the Winter Band Concert to 19:30, when Family Math Night ends, removes the conflict', () => {

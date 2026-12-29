@@ -232,7 +232,7 @@ These are gaps the spec does not fill. None is big enough to be one of the three
 - **Trap affected:** All nine.
 - **Depends on:** Tasks 4, 5, 6, 7.
 - **Needs the owner's yes first:** No. It reuses the runs saved in Task 4.
-- **Status:** todo
+- **Status:** done
 
 ### Task 9: Save and load in the browser
 

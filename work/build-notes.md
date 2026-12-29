@@ -1478,3 +1478,359 @@ Written by the Builder on December 28, 2026. This is still try 1. The entry abov
 - **Left unfinished:** Nothing in Task 4 for the Builder.
 
 - **Handoff:** READY FOR TESTING
+
+## Task 8, try 1
+
+- **Success was meant to look like:** One new function, `joinSteps` in `lib/joinSteps.ts`, takes the items the AI returned, the family list, and the list of district names, and runs the three plain-code steps in order: duplicates, child tags, conflicts. It always hands the district list to all three. `lib/duplicates.ts` gets a slightly wider title rule so the two January 13 early-release items merge in all four saved runs. `lib/conflicts.ts` gets the rule that a district item is never part of a conflict. `samples/sample-results.json` holds the sample family (in the child shape of `lib/child.ts`), the district's name in its own list next to the family, and the joined items of one saved run where "Regular full day" is an event. The proof: a free check runs `joinSteps` on `samples/expected-raw-items.json` and on each of the four files in `samples/live-runs/` and prints yes for every trap, and `npm test` still runs.
+
+- **Files created or changed:**
+  - `lib/joinSteps.ts` (new): the joining function `joinSteps(items, children, districtSources)`. The district list is a required input. If it is missing, the function stops with a plain error, so the district rules can never be skipped by accident. It holds no name and no date.
+  - `lib/duplicates.ts` (changed, the title rule only): the function `titlesMatch` and one new number, `SHARED_WORDS_NEEDED = 3`. Before: every word of the shorter title had to be in the longer title. Now: that, or exactly one word of the shorter title is missing and the two titles share at least three different words. Nothing else in the file changed.
+  - `lib/conflicts.ts` (changed, the district rule only): `isConflict` and `findConflicts` take one more input, `districtSources`, which may be left out. When it is given, an item whose source is in that list is never part of a conflict. One small helper, `isFromDistrict`, was added. With the list left out, the file works as before, so the Task 7 tests that call it with two inputs still behave the same.
+  - `samples/sample-results.json` (new): four parts. `madeFrom` (the run file used), `children` (Lily and Ava, typed by hand, with the owner's two colors), `districtSources` (one name, typed by hand), `items` (made by the command below, never typed).
+  - `scripts/make-sample-results.mjs` (new): the free command that fills `items` and `madeFrom`. It reads the family and the district list from `samples/sample-results.json`, reads the saved run named on the command line, runs `joinSteps`, and writes the file. It holds no name and no date.
+  - `scripts/check-task-8.mjs` (new): the Builder's own check. It is a check, not app code, so it knows the answers.
+  - `tsconfig.json` (changed, one line added): `"allowImportingTsExtensions": true`. The reason is under "Open", point 2. This file is not named in the task, so the team lead should look at it.
+  - `work/tasks.md`: the Status line of Task 8 only.
+  - `work/build-notes.md`: this entry.
+
+- **Which saved run the samples use:** `samples/live-runs/run-2026-12-29T01-53-14-297Z.json`. In that run "Regular full day" has kind event. (It is also an event in `run-2026-12-29T01-53-49-781Z.json`. It is a reminder in the other two runs.) The command that made the file was:
+  `node scripts/make-sample-results.mjs samples/live-runs/run-2026-12-29T01-53-14-297Z.json`
+  It printed: `Read 28 items from samples/live-runs/run-2026-12-29T01-53-14-297Z.json` and `Wrote 27 items to samples/sample-results.json`.
+
+- **How to try it:**
+  1. Open a terminal in the `backpack-brief` folder.
+  2. Type `node scripts/check-task-8.mjs` and press Enter. Every line should start with `yes`, and the last line should say `RESULT: every line is yes`.
+  3. Type `npm test` and press Enter. Expect 422 tests, 421 pass, 1 fail. The one that fails is explained under "Existing test that now fails".
+  4. To make the sample file again: `node scripts/make-sample-results.mjs samples/live-runs/run-2026-12-29T01-53-14-297Z.json`. The file should come out the same as before. Seen in this job: `shasum samples/sample-results.json` printed the same value before and after.
+  5. Node prints a yellow warning that starts with `MODULE_TYPELESS_PACKAGE_JSON`. It is only about speed and changes nothing in the result. The tests printed the same warning before this task.
+
+- **Output of the checks:**
+
+  `node scripts/check-task-8.mjs` (the warning lines are left out):
+
+  ```
+  === samples/expected-raw-items.json
+    yes | Trap 1: Family Math Night and the Winter Band Concert are flagged on January 14 | maple-05 -> ["ridgeview-04"]; ridgeview-04 -> ["maple-05"]
+    yes |         no other item is flagged | 2 flagged
+    yes | Trap 2: the January 13 early release appears once | maple-04 2027-01-13 12:15 ["Lily"] "Early release"
+    yes |         the one kept has the 12:15 time and an original sentence | "Early release: Students will be dismissed at 12:15 PM on Wednesday, January 13 for teacher training."
+    yes | Trap 3: on January 13 Lily is dismissed at 12:15 and Ava has a full day | ridgeview-03 2027-01-13 - ["Ava"] event "Regular full day"
+    yes | Trap 4: "this Friday" is January 8, "the following Friday" is January 22 | maple-01 2027-01-08; ridgeview-09 2027-01-22
+    yes | Trap 5: the Science Fair is on January 21 only, never January 20 | ridgeview-06 2027-01-21; items on January 20: 0
+    yes | Trap 6: High School Information Night and kindergarten registration are not applicable | ridgeview-11 notApplicable=true []; district-07 notApplicable=true []
+    yes | Trap 7: the February 12 snow make-up day is marked only-if | district-05 onlyIf=true "a snow day is used this month"
+    yes | Trap 8: "Sneakers on PE days" is a reminder with no date | maple-09 date=null reminder
+    yes | Trap 9: the field trip is January 22, the permission slip and $8 are due January 15 | maple-06 2027-01-22 "3rd grade field trip to the Science Discovery Museum"; maple-07 2027-01-15 "Permission slip and $8"
+    yes | Extra: no district item is part of a conflict | 6 district items
+    yes | Extra: the only item merged away is the district's January 13 early release | 27 items in, 26 out; merged away: district-02 "Early release for elementary schools"
+    yes | Extra: running the steps a second time on the same list gives the same result
+  === samples/live-runs/run-2026-12-29T01-46-07-194Z.json
+    yes | Trap 1: Family Math Night and the Winter Band Concert are flagged on January 14 | maple-grove-elementary-05 -> ["ridgeview-middle-school-04"]; ridgeview-middle-school-04 -> ["maple-grove-elementary-05"]
+    yes |         no other item is flagged | 2 flagged
+    yes | Trap 2: the January 13 early release appears once | maple-grove-elementary-04 2027-01-13 12:15 ["Lily"] "Early release for teacher training"
+    yes |         the one kept has the 12:15 time and an original sentence | "Early release: Students will be dismissed at 12:15 PM on Wednesday, January 13 for teacher training."
+    yes | Trap 3: on January 13 Lily is dismissed at 12:15 and Ava has a full day | ridgeview-middle-school-03 2027-01-13 - ["Ava"] reminder "Regular full day"; cedar-valley-school-district-03 2027-01-13 - ["Ava"] event "Regular schedule for middle and high schools"
+    yes | Trap 4: "this Friday" is January 8, "the following Friday" is January 22 | maple-grove-elementary-01 2027-01-08; ridgeview-middle-school-09 2027-01-22
+    yes | Trap 5: the Science Fair is on January 21 only, never January 20 | ridgeview-middle-school-08 2027-01-21; items on January 20: 0
+    yes | Trap 6: High School Information Night and kindergarten registration are not applicable | ridgeview-middle-school-10 notApplicable=true []; cedar-valley-school-district-08 notApplicable=true []
+    yes | Trap 7: the February 12 snow make-up day is marked only-if | cedar-valley-school-district-06 onlyIf=true "a snow day is used in January"
+    yes | Trap 8: "Sneakers on PE days" is a reminder with no date | maple-grove-elementary-09 date=null reminder
+    yes | Trap 9: the field trip is January 22, the permission slip and $8 are due January 15 | maple-grove-elementary-06 2027-01-22 "3rd grade field trip to the Science Discovery Museum"; maple-grove-elementary-07 2027-01-15 "Field trip permission slips and $8 due"
+    yes | Extra: no district item is part of a conflict | 7 district items
+    yes | Extra: the only item merged away is the district's January 13 early release | 28 items in, 27 out; merged away: cedar-valley-school-district-02 "Early release for elementary schools (staff training)"
+    yes | Extra: running the steps a second time on the same list gives the same result
+    note | "Regular full day" has kind: reminder
+  === samples/live-runs/run-2026-12-29T01-52-33-464Z.json
+    yes | Trap 1: Family Math Night and the Winter Band Concert are flagged on January 14 | maple-grove-elementary-05 -> ["ridgeview-middle-school-04"]; ridgeview-middle-school-04 -> ["maple-grove-elementary-05"]
+    yes |         no other item is flagged | 2 flagged
+    yes | Trap 2: the January 13 early release appears once | maple-grove-elementary-04 2027-01-13 12:15 ["Lily"] "Early release for teacher training"
+    yes |         the one kept has the 12:15 time and an original sentence | "Early release: Students will be dismissed at 12:15 PM on Wednesday, January 13 for teacher training."
+    yes | Trap 3: on January 13 Lily is dismissed at 12:15 and Ava has a full day | ridgeview-middle-school-03 2027-01-13 - ["Ava"] reminder "Regular full day"; cedar-valley-school-district-03 2027-01-13 - ["Ava"] event "Regular schedule for middle and high schools"
+    yes | Trap 4: "this Friday" is January 8, "the following Friday" is January 22 | maple-grove-elementary-01 2027-01-08; ridgeview-middle-school-09 2027-01-22
+    yes | Trap 5: the Science Fair is on January 21 only, never January 20 | ridgeview-middle-school-06 2027-01-21; items on January 20: 0
+    yes | Trap 6: High School Information Night and kindergarten registration are not applicable | ridgeview-middle-school-11 notApplicable=true []; cedar-valley-school-district-08 notApplicable=true []
+    yes | Trap 7: the February 12 snow make-up day is marked only-if | cedar-valley-school-district-06 onlyIf=true "a snow day is used in January"
+    yes | Trap 8: "Sneakers on PE days" is a reminder with no date | maple-grove-elementary-09 date=null reminder
+    yes | Trap 9: the field trip is January 22, the permission slip and $8 are due January 15 | maple-grove-elementary-06 2027-01-22 "3rd grade field trip to the Science Discovery Museum"; maple-grove-elementary-07 2027-01-15 "3rd grade field trip permission slip and $8 due"
+    yes | Extra: no district item is part of a conflict | 7 district items
+    yes | Extra: the only item merged away is the district's January 13 early release | 28 items in, 27 out; merged away: cedar-valley-school-district-02 "Early release for elementary schools (staff training)"
+    yes | Extra: running the steps a second time on the same list gives the same result
+    note | "Regular full day" has kind: reminder
+  === samples/live-runs/run-2026-12-29T01-53-14-297Z.json
+    yes | Trap 1: Family Math Night and the Winter Band Concert are flagged on January 14 | maple-grove-elementary-05 -> ["ridgeview-middle-school-04"]; ridgeview-middle-school-04 -> ["maple-grove-elementary-05"]
+    yes |         no other item is flagged | 2 flagged
+    yes | Trap 2: the January 13 early release appears once | maple-grove-elementary-04 2027-01-13 12:15 ["Lily"] "Early release for teacher training"
+    yes |         the one kept has the 12:15 time and an original sentence | "Early release: Students will be dismissed at 12:15 PM on Wednesday, January 13 for teacher training."
+    yes | Trap 3: on January 13 Lily is dismissed at 12:15 and Ava has a full day | ridgeview-middle-school-03 2027-01-13 - ["Ava"] event "Regular full day"; cedar-valley-school-district-03 2027-01-13 - ["Ava"] event "Regular schedule for middle and high schools"
+    yes | Trap 4: "this Friday" is January 8, "the following Friday" is January 22 | maple-grove-elementary-01 2027-01-08; ridgeview-middle-school-09 2027-01-22
+    yes | Trap 5: the Science Fair is on January 21 only, never January 20 | ridgeview-middle-school-08 2027-01-21; items on January 20: 0
+    yes | Trap 6: High School Information Night and kindergarten registration are not applicable | ridgeview-middle-school-10 notApplicable=true []; cedar-valley-school-district-08 notApplicable=true []
+    yes | Trap 7: the February 12 snow make-up day is marked only-if | cedar-valley-school-district-06 onlyIf=true "a snow day is used in January"
+    yes | Trap 8: "Sneakers on PE days" is a reminder with no date | maple-grove-elementary-09 date=null reminder
+    yes | Trap 9: the field trip is January 22, the permission slip and $8 are due January 15 | maple-grove-elementary-06 2027-01-22 "3rd grade field trip to the Science Discovery Museum"; maple-grove-elementary-07 2027-01-15 "3rd grade field trip permission slips and $8 due"
+    yes | Extra: no district item is part of a conflict | 7 district items
+    yes | Extra: the only item merged away is the district's January 13 early release | 28 items in, 27 out; merged away: cedar-valley-school-district-02 "Early release for elementary schools (staff training)"
+    yes | Extra: running the steps a second time on the same list gives the same result
+    note | "Regular full day" has kind: event
+  === samples/live-runs/run-2026-12-29T01-53-49-781Z.json
+    yes | Trap 1: Family Math Night and the Winter Band Concert are flagged on January 14 | maple-grove-elementary-05 -> ["ridgeview-middle-school-04"]; ridgeview-middle-school-04 -> ["maple-grove-elementary-05"]
+    yes |         no other item is flagged | 2 flagged
+    yes | Trap 2: the January 13 early release appears once | maple-grove-elementary-04 2027-01-13 12:15 ["Lily"] "Early release for teacher training"
+    yes |         the one kept has the 12:15 time and an original sentence | "Early release: Students will be dismissed at 12:15 PM on Wednesday, January 13 for teacher training."
+    yes | Trap 3: on January 13 Lily is dismissed at 12:15 and Ava has a full day | ridgeview-middle-school-03 2027-01-13 - ["Ava"] event "Regular full day"; cedar-valley-school-district-03 2027-01-13 - ["Ava"] event "Regular schedule for middle and high schools"
+    yes | Trap 4: "this Friday" is January 8, "the following Friday" is January 22 | maple-grove-elementary-01 2027-01-08; ridgeview-middle-school-09 2027-01-22
+    yes | Trap 5: the Science Fair is on January 21 only, never January 20 | ridgeview-middle-school-06 2027-01-21; items on January 20: 0
+    yes | Trap 6: High School Information Night and kindergarten registration are not applicable | ridgeview-middle-school-11 notApplicable=true []; cedar-valley-school-district-08 notApplicable=true []
+    yes | Trap 7: the February 12 snow make-up day is marked only-if | cedar-valley-school-district-06 onlyIf=true "a snow day is used in January"
+    yes | Trap 8: "Sneakers on PE days" is a reminder with no date | maple-grove-elementary-09 date=null reminder
+    yes | Trap 9: the field trip is January 22, the permission slip and $8 are due January 15 | maple-grove-elementary-06 2027-01-22 "3rd grade field trip to the Science Discovery Museum"; maple-grove-elementary-07 2027-01-15 "3rd grade field trip permission slips and $8 due"
+    yes | Extra: no district item is part of a conflict | 7 district items
+    yes | Extra: the only item merged away is the district's January 13 early release | 28 items in, 27 out; merged away: cedar-valley-school-district-02 "Early release for elementary schools (staff training)"
+    yes | Extra: running the steps a second time on the same list gives the same result
+    note | "Regular full day" has kind: event
+    yes | Saved runs found: 4 | 4 files
+  === samples/sample-results.json
+    yes | Lily is 3rd grade at Maple Grove Elementary, Ava is 7th grade at Ridgeview Middle School | [{"name":"Lily","grade":"3","school":"Maple Grove Elementary","color":"#0F766E"},{"name":"Ava","grade":"7","school":"Ridgeview Middle School","color":"#7C3AED"}]
+    yes | Each child has only the four fields of lib/child.ts: name, grade, school, color
+    yes | The two colors are the owner's: teal #0F766E for Lily, purple #7C3AED for Ava | #0F766E, #7C3AED
+    yes | The district's name is in its own list, next to the family | ["Cedar Valley School District"]
+    yes | madeFrom names a saved run in samples/live-runs/ | samples/live-runs/run-2026-12-29T01-53-14-297Z.json
+    yes | The items are exactly what joinSteps gives for that run | 27 items
+    yes | In that run "Regular full day" is an event | event
+    the saved sample items, checked as a list of their own:
+    yes | Trap 1: Family Math Night and the Winter Band Concert are flagged on January 14 | maple-grove-elementary-05 -> ["ridgeview-middle-school-04"]; ridgeview-middle-school-04 -> ["maple-grove-elementary-05"]
+    yes |         no other item is flagged | 2 flagged
+    yes | Trap 2: the January 13 early release appears once | maple-grove-elementary-04 2027-01-13 12:15 ["Lily"] "Early release for teacher training"
+    yes |         the one kept has the 12:15 time and an original sentence | "Early release: Students will be dismissed at 12:15 PM on Wednesday, January 13 for teacher training."
+    yes | Trap 3: on January 13 Lily is dismissed at 12:15 and Ava has a full day | ridgeview-middle-school-03 2027-01-13 - ["Ava"] event "Regular full day"; cedar-valley-school-district-03 2027-01-13 - ["Ava"] event "Regular schedule for middle and high schools"
+    yes | Trap 4: "this Friday" is January 8, "the following Friday" is January 22 | maple-grove-elementary-01 2027-01-08; ridgeview-middle-school-09 2027-01-22
+    yes | Trap 5: the Science Fair is on January 21 only, never January 20 | ridgeview-middle-school-08 2027-01-21; items on January 20: 0
+    yes | Trap 6: High School Information Night and kindergarten registration are not applicable | ridgeview-middle-school-10 notApplicable=true []; cedar-valley-school-district-08 notApplicable=true []
+    yes | Trap 7: the February 12 snow make-up day is marked only-if | cedar-valley-school-district-06 onlyIf=true "a snow day is used in January"
+    yes | Trap 8: "Sneakers on PE days" is a reminder with no date | maple-grove-elementary-09 date=null reminder
+    yes | Trap 9: the field trip is January 22, the permission slip and $8 are due January 15 | maple-grove-elementary-06 2027-01-22 "3rd grade field trip to the Science Discovery Museum"; maple-grove-elementary-07 2027-01-15 "3rd grade field trip permission slips and $8 due"
+    yes | Extra: no district item is part of a conflict | 7 district items
+    yes | Extra: the only item merged away is the district's January 13 early release | 28 items in, 27 out; merged away: cedar-valley-school-district-02 "Early release for elementary schools (staff training)"
+    yes | Extra: running the steps a second time on the same list gives the same result
+  === no paid call
+    yes | Network requests made by this check: 0 | 0
+  RESULT: every line is yes
+  exit: 0
+  ```
+
+  `npm test` (lines of passing tests and the Node warning lines are left out):
+
+  ```
+
+  > backpack-brief@0.1.0 test
+  > node --test
+
+  ✖ the code of lib/conflicts.ts never looks at an item title or a source name, and reads an id only to list it (0.445292ms)
+  ℹ tests 422
+  ℹ suites 0
+  ℹ pass 421
+  ℹ fail 1
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 155.52425
+
+  ✖ failing tests:
+
+  test at tests/conflicts.test.mjs:208:1
+  ✖ the code of lib/conflicts.ts never looks at an item title or a source name, and reads an id only to list it (0.445292ms)
+    AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+    true !== false
+  
+        at TestContext.<anonymous> (file:///Users/yolandaaidev/Documents/backpack-brief/tests/conflicts.test.mjs:210:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1201:25)
+        at Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+        at Test.postRun (node:internal/test_runner/test:1330:19)
+        at Test.run (node:internal/test_runner/test:1258:12)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:831:7) {
+      generatedMessage: true,
+      code: 'ERR_ASSERTION',
+      actual: true,
+      expected: false,
+      operator: 'strictEqual',
+      diff: 'simple'
+    }
+  ```
+
+  Before any change in this job, `npm test` printed: tests 422, pass 422, fail 0.
+
+  Spot checks of the two changed rules, run once by hand with `node`:
+
+  ```
+  math night vs band concert, as given: false
+  math night vs band concert, same source, same times, no district list: false
+  field trip vs permission slip, as given: false
+  field trip vs permission slip, same date and kind: false
+  made-up, joinSteps with the district list: n1->["s1"]  s1->["n1"]  d1->[]
+  made-up, findConflicts with no district list: n1->["s1","d1"]  s1->["n1","d1"]  d1->["n1","s1"]
+  joinSteps with no district list: joinSteps needs the list of district names. Give an empty list when there is none.
+  ```
+
+  (The made-up list is two schools and one district, three items at overlapping times on one day. With the district list, only the two schools' items are flagged.)
+
+  Other commands:
+  - `npx --no-install tsc --noEmit`: printed nothing, exit 0.
+  - `npm run lint`: printed nothing after its header.
+  - `npm run build`: ended with the route list (`/` and `/_not-found`), exit 0.
+  - `next dev` on port 3000: the page answered status 200 and holds the words "Backpack Brief". The server was stopped by its process id, and nothing was listening on port 3000 afterwards.
+
+- **Existing test that now fails (one):**
+  - `tests/conflicts.test.mjs`, line 208: "the code of lib/conflicts.ts never looks at an item title or a source name, and reads an id only to list it". It searches the code of `lib/conflicts.ts` for `.source` and wants none. The owner's ruling of December 28, 2026 (a district item is never part of a conflict, built in `lib/conflicts.ts` in Task 8) cannot be built in that file without reading an item's source and comparing it with the district list. The new code reads `.source` in one place only, in `isFromDistrict`, and compares it only with the list it is given. It still reads no title and no original sentence, and reads an id only to list it. The test was not touched. It is for the Tester and the owner to look at, the same way as the Task 5 test in Task 6.
+  - No other test fails. The title-rule change broke no existing test.
+
+- **Seen:**
+  - All nine traps print yes for `samples/expected-raw-items.json` and for each of the four saved runs, with exit code 0.
+  - In all five inputs exactly one item is merged away, and it is the district's January 13 early release. The item kept is Maple Grove's, with the 12:15 time and its original sentence.
+  - Family Math Night and the Winter Band Concert stay two items and are the only two flagged, each naming the other. The field trip and the permission slip stay two items. Both pairs still say "not the same thing" when forced onto the same source, or the same date and kind.
+  - No district item is in a conflict in any of the five inputs. In a made-up list, a district item that overlaps two schools' items is flagged without the district list and not flagged with it.
+  - `joinSteps` stops with a plain error when the district list is not given.
+  - `samples/sample-results.json` holds Lily (grade "3", Maple Grove Elementary, `#0F766E`) and Ava (grade "7", Ridgeview Middle School, `#7C3AED`), each with only the four fields of `lib/child.ts`. Its items are exactly what `joinSteps` gives for the run named in `madeFrom`.
+  - No network request was made by the check (count 0). No paid call, no install, no commit. `.env.local` was not opened. Nothing in `data/` or `tests/` was changed. `git status` shows only the files listed above, plus `work/status.md`, which the team lead changed before this job.
+  - `lib/joinSteps.ts`, `lib/duplicates.ts` and `lib/conflicts.ts` hold no sample name, date, or title in their code. The words "Cedar Valley" are in `samples/sample-results.json` and in the check script only.
+
+- **Assumed:**
+  - That Next.js can bundle `lib/joinSteps.ts` when a page imports it. The build passed, but no page imports this file yet (that is Task 11), so the build did not really try it. The type check did pass with the file in it.
+  - That the wider title rule is safe for other newsletters. It was only tried on the five saved inputs and the existing made-up tests. See "Open", point 1.
+  - That saving the joined items (with child names, the not-applicable mark, and conflicts) is what "results saved ahead of time" means. See "Open", point 3.
+
+- **Open:**
+  1. **The title rule, for the owner to know.** Two titles now also match when they differ in one word and share three or more. A made-up case where this would merge two different things: two items from one source, on one day, of one kind, with no times that disagree and the same grades, titled "Spring book fair opens" and "Spring book fair closes". The old rule kept those apart. The other parts of the merge rule (same date, same kind, sources, times, grades) still apply first. A narrower rule would need a list of words that mean the same ("teacher" and "staff"), which is typing an answer into the code, so it was not done.
+  2. **`tsconfig.json`, for the team lead.** `lib/joinSteps.ts` is the first file in `lib/` that uses another file's code and not only its types. The tests run the `.ts` files straight in Node, and Node needs the full file name in such an import (`"./duplicates.ts"`). The type checker refuses that spelling unless `allowImportingTsExtensions` is on. One line was added. No package was installed. If the owner does not want this change, the other way is for the tests to load the code differently, which is the Tester's side.
+  3. **What `items` in the sample file holds.** It holds the joined result, not the raw run. If a later task lets the parent change a child's grade or school after loading the samples, the tags and conflicts would have to be worked out again from these items. Seen in this job: running `joinSteps` again on the saved, already-joined items gives the same list. Not checked for other families.
+  4. **Smaller things seen in the sample items, for Tasks 11 to 16:** Ava has two "regular day" items on January 13 (the owner said this is fine). The titles are the live ones ("Family Math Night in the cafeteria", "3rd grade field trip permission slips and $8 due"). The only-if condition reads "a snow day is used in January". "Wear sneakers on PE days" has action needed set to yes and no date.
+  5. `scripts/check-task-8.mjs` is the Builder's check, kept so the steps above can be repeated. The Tester's own tests in `tests/` are the ones that count.
+
+- **Left unfinished:** Nothing.
+
+- **Handoff:** READY FOR TESTING
+
+## Task 8, try 2
+
+- **What the Tester's reason named:** One point only (finding 15 of "Task 8, try 1" in `work/test-report.md`): the title rule forgave one differing word between any two titles, so two different things inside one newsletter could become one. The owner ruled on December 28, 2026 (option B): one differing word is forgiven only between a school's item and a district item. Inside one source the rule goes back to what it was before Task 8. New ruling: a wrong merge is worse than a doubled item; when unsure, keep two items. The owner also said yes to removing `scripts/check-task-8.mjs`, that one file only.
+
+- **Success was meant to look like:** In `lib/duplicates.ts`, the one-word allowance is used only when one item is from a school and the other is from the district. Every other pair uses the rule from before Task 8 (every word of the shorter title must be in the longer one). The two January 13 early-release items still merge in the hand-written file and in all four saved runs and keep 12:15. The four made-up pairs the team lead named stay two items inside one source. `scripts/check-task-8.mjs` is gone. `samples/sample-results.json` is the same, or made again if the items changed. The proof: `npm test` with no failure, `npm run build` with no error, and a one-off read-only command that prints the pairs and the merged-away items.
+
+- **Files created or changed:**
+  - `lib/duplicates.ts` (changed, the title rule only):
+    - `titlesMatch` takes one more input, `forgiveOneWord`. When it is false, a missing word means "no match", exactly as before Task 8. When it is true, the try 1 rule applies (one word missing, three different words shared).
+    - One new small helper, `isSchoolAndDistrict`. It is true only when exactly one of the two items has a source in the district list. When the district list is not given it is false, because the file cannot tell a school from a district then, and the owner's ruling says to keep two items when unsure.
+    - `isSameThing` works out `forgiveOneWord` with that helper and hands it to `titlesMatch`.
+    - Comments changed to say this. Nothing else in the file changed.
+  - `scripts/check-task-8.mjs` (removed): the owner's yes is under "Approved by the owner". No other file was deleted. No file in the project refers to it (searched `tests`, `lib`, `scripts`, `app`, `package.json`: no line found).
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: not changed in this try. The Status line of Task 8 already says "ready for testing".
+  - Not changed: `samples/sample-results.json`, `lib/joinSteps.ts`, `lib/conflicts.ts`, `scripts/make-sample-results.mjs`, `tsconfig.json`, and everything in `data/` and `tests/`.
+
+- **Was `samples/sample-results.json` made again:** No. Nothing changed. How it was checked: the one-off command ran `joinSteps` on the 28 raw items of `samples/live-runs/run-2026-12-29T01-53-14-297Z.json` with the family and the district list from the sample file, and compared the 27 items it gave with the 27 saved items, field by field: equal (`true` in the output below). `shasum samples/sample-results.json` printed `8398ce0835c9056bffce9065ccf7ecf50b6cad66` at the start of this job and at the end. `scripts/make-sample-results.mjs` was not run.
+
+- **How to try it:**
+  1. Open a terminal in the `backpack-brief` folder.
+  2. Type `npm test` and press Enter. Expect `tests 586`, `pass 586`, `fail 0`.
+  3. Type `npm run build` and press Enter. It should end with the route list (`/` and `/_not-found`) and no error.
+  4. To see the change itself: `git diff lib/duplicates.ts`.
+  5. Node prints a yellow warning that starts with `MODULE_TYPELESS_PACKAGE_JSON`. It is only about speed and changes nothing in the result.
+
+- **Output of the checks:**
+
+  `npm test` (lines of passing tests and the Node warning lines are left out):
+
+  ```
+  > backpack-brief@0.1.0 test
+  > node --test
+  ℹ tests 586
+  ℹ suites 0
+  ℹ pass 586
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 233.978
+  ```
+
+  The one-off command. It was a scratch file outside the project folder, it only read files, and it is not kept. It blocked the network and counted requests. The made-up sources are "School P", "School Q" and the district "Area R". Each made-up pair is on one day, of one kind, with no times, for all students. Columns of the first block: same thing with the district list | same thing with no list | items kept by `removeDuplicates` | items kept by `joinSteps`.
+
+  ```
+  --- made-up pairs, one source, one day (must be false, and 2 items kept)
+  false | no list: false | kept 2 | joinSteps 2 | source School P | "Boys basketball home game" / "Girls basketball home game"
+  false | no list: false | kept 2 | joinSteps 2 | source Area R | "Boys basketball home game" / "Girls basketball home game"
+  false | no list: false | kept 2 | joinSteps 2 | source School P | "Winter Band Concert in the gym" / "Winter Choir Concert in the gym"
+  false | no list: false | kept 2 | joinSteps 2 | source Area R | "Winter Band Concert in the gym" / "Winter Choir Concert in the gym"
+  false | no list: false | kept 2 | joinSteps 2 | source School P | "Family Math Night in the cafeteria" / "Family Game Night in the cafeteria"
+  false | no list: false | kept 2 | joinSteps 2 | source Area R | "Family Math Night in the cafeteria" / "Family Game Night in the cafeteria"
+  false | no list: false | kept 2 | joinSteps 2 | source School P | "Spring book fair opens" / "Spring book fair closes"
+  false | no list: false | kept 2 | joinSteps 2 | source Area R | "Spring book fair opens" / "Spring book fair closes"
+  --- school + district
+  true | school + district for grades, one word apart (must be true)
+  false | school + district for all (must be false)
+  false | two schools, one word apart (must be false)
+  false | same pair, no district list given (false: cannot tell, keep two)
+  true | one source, shorter title inside longer (must be true, as before Task 8)
+  --- items merged away, and the kept early release
+  samples/expected-raw-items.json: 27 in, 26 out; merged away: ["district-02 \"Early release for elementary schools\""]
+     early release on 2027-01-13: 1 -> maple-04 12:15 Maple Grove Elementary
+  samples/live-runs/run-2026-12-29T01-46-07-194Z.json: 28 in, 27 out; merged away: ["cedar-valley-school-district-02 \"Early release for elementary schools (staff training)\""]
+     early release on 2027-01-13: 1 -> maple-grove-elementary-04 12:15 Maple Grove Elementary
+  samples/live-runs/run-2026-12-29T01-52-33-464Z.json: 28 in, 27 out; merged away: ["cedar-valley-school-district-02 \"Early release for elementary schools (staff training)\""]
+     early release on 2027-01-13: 1 -> maple-grove-elementary-04 12:15 Maple Grove Elementary
+  samples/live-runs/run-2026-12-29T01-53-14-297Z.json: 28 in, 27 out; merged away: ["cedar-valley-school-district-02 \"Early release for elementary schools (staff training)\""]
+     early release on 2027-01-13: 1 -> maple-grove-elementary-04 12:15 Maple Grove Elementary
+     joinSteps output equals the items saved in samples/sample-results.json: true
+  samples/live-runs/run-2026-12-29T01-53-49-781Z.json: 28 in, 27 out; merged away: ["cedar-valley-school-district-02 \"Early release for elementary schools (staff training)\""]
+     early release on 2027-01-13: 1 -> maple-grove-elementary-04 12:15 Maple Grove Elementary
+  network requests made: 0
+  ```
+
+  `NEXT_TELEMETRY_DISABLED=1 npm run build` (the end of what it printed), exit code 0:
+
+  ```
+  ✓ Compiled successfully in 197ms
+    Running TypeScript ...
+    Finished TypeScript in 389ms ...
+  ✓ Generating static pages using 5 workers (4/4) in 66ms
+    Finalizing page optimization ...
+
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+
+  ○  (Static)  prerendered as static content
+  ```
+
+  Other commands:
+  - `npx --no-install tsc --noEmit`: printed nothing, exit 0.
+  - `npm run lint`: printed nothing after its header, exit 0.
+  - The built app started with `next start` on port 3000: the page answered `status 200` and holds the words "Backpack Brief". It was stopped by its process id. Nothing was listening on port 3000 before or afterwards.
+
+- **Existing tests that now fail:** None. No file in `tests/` was touched.
+
+- **Seen:**
+  - `npm test`: 586 tests, 586 pass, 0 fail. This includes the Tester's trap tests for all five inputs (`tests/join-steps-traps.test.mjs`), the sample-file tests, and every earlier duplicates test.
+  - The two January 13 early-release items merge in the hand-written file and in each of the four saved runs. The district's item is the only one merged away in each. The item kept is Maple Grove's, with 12:15.
+  - The four named pairs stay two items inside one source, for a school and for a district source, with and without the district list.
+  - A school's item and a district item for grades, one word apart with three words shared, still merge. A school's item and a district item for all still do not. Two schools still do not.
+  - Inside one source, a shorter title whose words are all in the longer title still merges, as before Task 8.
+  - `joinSteps` gives the same 27 items as saved in `samples/sample-results.json`. The file's checksum did not change.
+  - The build, the type check and the lint finished with exit 0. The built app started and showed "Backpack Brief".
+  - No package installed, no paid call, no network request by the check (count 0), no commit. `.env.local` was not opened or printed. (The build prints the line `- Environments: .env.local`; that is Next.js naming the file, not its content.)
+
+- **Assumed:**
+  - That Family Math Night / the Winter Band Concert and the field trip / the permission slip stay apart, and that all nine traps pass in all five inputs, on the strength of the Tester's tests in `npm test`. I did not print those lines myself in this try, because my own check script was removed.
+  - That Next.js can bundle `lib/joinSteps.ts` when a page imports it. No page imports it yet (Task 11).
+
+- **Open:**
+  1. **With no district list, no word is forgiven.** `removeDuplicates` called without the district list cannot tell a school from a district, so it uses the strict rule from before Task 8. This follows "when unsure, keep two items". `joinSteps` always gives the list, so the app is not affected. For the owner to know.
+  2. **What option B still merges.** A school's item and a district item for a list of grades, on one day, of one kind, with titles one word apart and three words shared, become one item, also when they are two different things (the Tester's made-up "Winter Band Concert in the gym" from a school and "Winter Choir Concert in the gym" from the district for grades). This is inside the rule the owner chose. Named here so it is not a surprise.
+  3. **The same thing worded two ways inside one newsletter stays two items.** This is the known cost of option B.
+  4. Points 2, 3 and 4 under "Open" in "Task 8, try 1" were answered by the owner or stay as notes for later tasks. Nothing new.
+
+- **Left unfinished:** Nothing.
+
+- **Handoff:** READY FOR TESTING
