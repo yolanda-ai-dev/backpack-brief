@@ -4,7 +4,7 @@ The team lead updates this file after every step.
 
 ## Current task
 
-Task 9: Save and load in the browser. Not started, by the owner's order. (Tasks 1 to 8 are done.) Before Task 19, one new task is still to be planned: the look-alike merge rule (see "Waiting for my approval"). It needs a Plan v2 from the Planner and is not started.
+Task 10: Family setup. Not started. It waits until the lint change is settled, by the owner's order. (Tasks 1 to 9 are done.) (Tasks 1 to 8 are done.) This run of the loop covers Tasks 9 and 10, one at a time, by the owner's order. Before Task 19, one new task is still to be planned: the look-alike merge rule (see "Waiting for my approval"). It needs a Plan v2 from the Planner and is not started.
 
 ## Tries used (out of 3)
 
@@ -14,7 +14,7 @@ Goes up by one each time the task is handed to the Builder. Goes back to 0 when 
 
 ## Last verdict
 
-pass (Task 8, try 2)
+pass (Task 9, try 1)
 
 ## Next owner
 
@@ -24,7 +24,17 @@ The next owner is the one who works next: builder, tester, team lead, or owner. 
 
 ## Waiting for my approval
 
-Nothing is waiting right now. Task 8's commit and its question were answered by the owner on December 28, 2026. The answers are under "Approved by the owner". The run for Task 8 has ended. Task 9 does not start until the owner says so.
+Waiting for the owner's yes to one ignore line for `.venv/` in `eslint.config.mjs`. The team lead shows the line first. After the yes: save it, run `npm run lint` and `npm run build`, and show how each ended. Task 10 does not start until this is settled.
+
+Earlier, kept for the record. Answered by the owner on December 28, 2026; the answers are under "Approved by the owner". Task 9 passed the Tester (try 1) and the loop stopped at the gate "Committing a passed task". It was waiting for:
+
+- A yes to commit Task 9. Files: `lib/storage.ts`, `tests/storage.test.mjs`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md`.
+- Question 1, the district list. `lib/storage.ts` saves four parts: the family, the district list, the items, and the checkmarks. Task 9 names three. The Builder and the Tester both judged the fourth part to be inside the Task 8 ruling, choice (a), which was offered as "kept as its own list next to the family, in the saved data and in `samples/sample-results.json`". The written yes says "choice (a)" without repeating "in the saved data", so the owner confirms. Choices: (a) keep it as built; (b) take the district list out, which is try 2 for the Builder.
+- Question 2, lint. `npm run lint` now ends with 11298 problems and exit 1, all under `.venv/` (the Playwright folder). `eslint lib app` is clean. Not caused by Task 9. Choices: (a) add one ignore line for `.venv/` to `eslint.config.mjs`, as its own small change with the owner's yes; (b) leave it for now.
+
+Earlier, kept for the record. Nothing was waiting. The owner started the loop for Tasks 9 and 10 on December 28, 2026. The next stop was the commit gate for Task 9.
+
+Earlier, kept for the record. Nothing was waiting. Task 8's commit and its question were answered by the owner on December 28, 2026. The answers are under "Approved by the owner". The run for Task 8 had ended. Task 9 did not start until the owner said so.
 
 Still to come, not started: a Plan v2 from the Planner that adds one task for the look-alike merge rule, built before Task 19. The owner said: do not start it now.
 
@@ -188,6 +198,10 @@ The team lead writes one line for each yes: the date, what was approved, and its
 - **December 28, 2026. After the owner's yes to the two changes: commit the skill folder, `tests/browser_check.py`, `.gitignore`, `.claude/agents/tester.md`, `TEAM.md` and `work/status.md` on their own, with the message "Day 10: external skill", and upload it to GitHub.** Limit: `.claude/skills/webapp-testing/`, and those five files only. First check that no env file or secret is in the commit, that `.venv` is not in the commit, and that the repository is still private.
 - **December 28, 2026. The owner saw both changes and said save them as shown. "The settings file" means `.env.local`, and the name stays in brackets.**
 - **December 28, 2026. Yes to reword step 7 ("Pages") under "How you work" in `.claude/agents/tester.md`, because it said the Tester cannot see a real browser.** The new line: "Pages. Use the browser check (Input 9). Write "not checked in a real browser" only for what the browser check does not cover. Stop any program you started before you finish. `tests/browser_check.py` is the one test file that is not named `tests/<name>.test.mjs`, and it talks only to this computer." Limit: `.claude/agents/tester.md` and `TEAM.md` only, three edits in all (the new Input item 9, the reworded step 7, the one new line in `TEAM.md`). The Builder's file does not change. Task 9 is not started in this session.
+- **December 28, 2026. Run the loop for Tasks 9 and 10, one at a time, with the builder and tester subagents.** This replaces the earlier "do not start Task 9 in this session". Limit: these two tasks only. The loop stops at every human gate and waits for the owner's answer. Nothing is committed without the owner's yes. No install and no paid AI call.
+- **December 28, 2026. Commit Task 9.** Limit: `lib/storage.ts`, `tests/storage.test.mjs`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md` only.
+- **December 28, 2026. New ruling: the district list is saved in the browser next to the family, the items and the checkmarks.** This is choice (a) for Task 9's question: `lib/storage.ts` stays as built.
+- **December 28, 2026. Lint: choice (a), one ignore line for `.venv/` in `eslint.config.mjs`.** The team lead shows the line before saving. After the owner's yes: run `npm run lint` and `npm run build` and show how each ended. If the build also reads `.venv`, tell the owner the one line that would stop it and wait for a yes. It is its own small commit, not part of Task 9, with the message "Keep the lint tool out of .venv". Limit: that one line in that one file. Task 10 does not start until the lint change is settled.
 
 ## Owner checks on the live site
 
@@ -276,3 +290,7 @@ The loop's diary. The team lead adds one short line after every step: who worked
 - Owner installed the `webapp-testing` skill and Playwright 1.66.1 for Python (in `.venv`) themself, outside any task. Team lead read every file of the skill as text and told the owner what it found, checked the install (Playwright 1.66.1, plus `greenlet` 3.5.6 which Playwright needs, no browser downloaded), and wrote the entries. Not committed, by the owner's order
 - Owner asked the team lead directly, outside any task, for a browser check. Team lead wrote `tests/browser_check.py` (it starts `npm run dev` on port 3000 itself, opens Chrome at 375 pixels wide, stops the app at the end; the skill's `with_server.py` is not used) and ran it once with `.venv/bin/python`: all four checks printed PASS, the screenshot was saved as `tmp/browser_check.png`, and port 3000 was free afterwards. No app code changed, nothing installed, no browser downloaded. Not committed
 - Team updated to use the webapp-testing skill: three edits saved, each shown to the owner first (new Input item 9 and the reworded step 7 in `.claude/agents/tester.md`, one new "Browser check" line in the Tester contract in `TEAM.md`). The Builder's file did not change. Safety checks before the commit: no env file or key file staged, no secret-looking text (one made-up example address, `john@example.com`, in a skill example file), no `.venv` file staged, repository is PRIVATE. Committed as "Day 10: external skill" with the skill folder, `tests/browser_check.py`, `.gitignore` and this file, and uploaded. Task 9 not started in this session, by the owner's order
+- Task 9: owner started the loop for Tasks 9 and 10. Gate checked for Task 9 (no yes needed: no install, no paid call, Task 2 is done). Handed to the builder, try 1
+- Task 9: builder built it (try 1), ready for testing, no BLOCKED. One new file, `lib/storage.ts`. It saves the district list as a fourth part next to the family, the items and the checkmarks. Two points for the owner noted in the build notes (the district list; `npm run lint` now reads the `.venv/` folder and reports thousands of problems there). Handed to the tester
+- Task 9: tester said pass (try 1), 703 tests pass (93 new, in `tests/storage.test.mjs`; no earlier test changed), `npm run build` ends with no errors. The item-rules card and the browser check did not apply: the task changes nothing the visitor sees. Not checked: the real browser storage, and whether Next.js can bundle `lib/storage.ts` into a page (no page uses it until Task 10). Loop stopped at the commit gate, waiting for the owner. Two questions: the district list as a fourth saved part; lint reading `.venv/`. Notes for later tasks in the test report: one damaged part empties everything; the shape check on load is light; the passcode check covers the top level only (Tasks 18 and 19); no "remove what is saved" function yet (Task 17)
+- Task 9: owner said yes and answered the two questions (the district list stays saved, as a ruling; lint gets one ignore line as its own commit, shown first). Team lead marked Task 9 done, set Tries used to 0 and committed. Task 10 waits until the lint change is settled

@@ -247,7 +247,7 @@ These are gaps the spec does not fill. None is big enough to be one of the three
 - **Trap affected:** None.
 - **Depends on:** Task 2.
 - **Needs the owner's yes first:** No.
-- **Status:** todo
+- **Status:** done
 
 ### Task 10: Family setup
 

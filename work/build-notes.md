@@ -1834,3 +1834,143 @@ Written by the Builder on December 28, 2026. This is still try 1. The entry abov
 - **Left unfinished:** Nothing.
 
 - **Handoff:** READY FOR TESTING
+
+## Task 9, try 1
+
+- **Success was meant to look like:** One new file, `lib/storage.ts`, holds two functions: `saveData` writes the family, the district list, the items and the checkmarks into the browser's own storage as one piece of text, and `loadData` reads them back. Loading gives an empty start, with no error, when nothing was ever saved or when the saved text is damaged. The file talks to no server and no database, and it never writes a passcode. No other app file changes and no page is built (the family screen is Task 10). The proof is a check that saves a made-up family, items and one checkmark into a stand-in for the browser's storage, loads them, and compares.
+
+- **Gates checked:** The task says "Needs the owner's yes first: No". Nothing was installed and no AI call was made. Task 2, which this task depends on, is done.
+
+- **The item-rules card:** Not used. Its own description says "Not for project setup, saving in the browser, the passcode, or how the page looks", so this task does not fit it. I read only its top lines to decide.
+
+- **The district list:** The task's goal names three things to save: the family, the items, the checkmarks. I also save a fourth, the list of district names. The reason is in `work/status.md`: the question put to the owner for Task 8 offered choice (a) as "kept as its own list next to the family, in the saved data and in `samples/sample-results.json`, and handed to the joining function as an input", and "Approved by the owner" records choice (a). So the saved data holds it. I did not treat this as unclear. It is listed under "Open" so the owner can say no.
+
+- **Files created or changed:**
+  - `lib/storage.ts` (new): the shape of what is saved (`SavedData`: `children`, `districtSources`, `items`, `checkedIds`), the storage name (`STORAGE_KEY`), `emptyData`, `saveData` and `loadData`.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: the Status line of Task 9 only.
+  - No existing app file was changed. Nothing in `tests/`, `data/` or `samples/` was touched. My check script was kept outside the project, in a temporary folder, so no extra file was added here.
+
+- **How to try it:**
+  1. Open a terminal in the `backpack-brief` folder.
+  2. Paste this one command. It saves the sample family and items with one checkmark into a stand-in for the browser's storage, loads them, then damages the saved text and loads again:
+     ```
+     node --input-type=module -e '
+     import { readFileSync } from "node:fs";
+     import { saveData, loadData } from "./lib/storage.ts";
+     const sample = JSON.parse(readFileSync("samples/sample-results.json", "utf8"));
+     const kept = new Map();
+     const store = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) };
+     console.log("nothing saved yet:", JSON.stringify(loadData(store)));
+     const data = { children: sample.children, districtSources: sample.districtSources, items: sample.items, checkedIds: [sample.items[0].id] };
+     console.log("saved:", saveData(data, store));
+     const back = loadData(store);
+     console.log("came back:", back.children.length, "children,", back.items.length, "items,", back.checkedIds.length, "checkmark,", back.districtSources.length, "district name");
+     console.log("same as what was saved:", JSON.stringify(back) === JSON.stringify(data));
+     kept.set([...kept.keys()][0], "{damaged");
+     console.log("after damage:", JSON.stringify(loadData(store)));
+     '
+     ```
+  3. Run `npm test`. Every earlier test should still pass.
+  4. Nothing new shows on the page yet. No page uses this file until Task 10.
+
+- **Output of the checks:**
+
+  The command in step 2 (Node also printed its usual warning that `package.json` has no "type" line; it is not an error):
+
+  ```
+  nothing saved yet: {"children":[],"districtSources":[],"items":[],"checkedIds":[]}
+  saved: true
+  came back: 2 children, 27 items, 1 checkmark, 1 district name
+  same as what was saved: true
+  after damage: {"children":[],"districtSources":[],"items":[],"checkedIds":[]}
+  ```
+
+  My own check script, run with `node`, exit code 0. It uses a made-up family (Pip, Quin), made-up items and a made-up district ("Area R"), a stand-in for the browser's storage, and blocks the network:
+
+  ```
+  YES 1a. saveData returned true
+  YES 1b. family comes back the same
+  YES 1c. items come back the same
+  YES 1d. the one checkmark comes back the same
+  YES 1e. district list comes back the same
+  YES 1f. one key written, named STORAGE_KEY
+  YES 2a. nothing saved: no error
+  YES 2b. nothing saved: empty family and empty list
+  YES 2c. no browser at all (Node): empty start, no error
+  YES 2d. no browser at all: saveData returns false, no error
+  YES 3a. 12 damaged texts: each gives an empty start, no crash
+  YES 3b. storage that refuses the read: empty start, no crash
+  YES 3c. storage that is full: saveData returns false, no crash
+  YES 4a. no database or server word in lib/storage.ts (outside comments): found []
+  YES 4b. network requests made during this check: 0
+  YES 4c. imports are types only: ["import type { Child } from \"./child\";","import type { ConflictItem } from \"./conflicts.ts\";"]
+  YES 5a. an extra passcode field handed to saveData is not written
+  YES 5b. the word "passcode" is not in the code outside comments
+  YES 5c. saved text holds exactly the four parts: children, districtSources, items, checkedIds
+  ```
+
+  The 12 damaged texts in 3a were: cut-off JSON, plain words, empty text, `null`, a number, a bare list, a bare text, an empty object, a family that is not a list, a child with no grade, school or color, an item that is `null`, and a checkmark that is a number. The words searched for in 4a were: fetch, XMLHttpRequest, axios, indexedDB, DATABASE_URL, supabase, http://, https://, sendBeacon, WebSocket, process.env, cookie.
+
+  `npm test` (the end of what it printed):
+
+  ```
+  ℹ tests 610
+  ℹ suites 0
+  ℹ pass 610
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ```
+
+  `NEXT_TELEMETRY_DISABLED=1 npm run build` (the end of what it printed), exit code 0:
+
+  ```
+  ✓ Generating static pages using 5 workers (4/4) in 66ms
+    Finalizing page optimization ...
+
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+
+  ○  (Static)  prerendered as static content
+  ```
+
+  Other commands:
+  - `npx --no-install tsc --noEmit`: printed nothing, exit 0.
+  - `npx --no-install eslint lib app`: printed nothing, exit 0.
+  - `npm run lint` (the whole folder): ended with `✖ 11298 problems (2086 errors, 9212 warnings)`. See "Open", point 3. Every file path in that output that I listed was under `.venv/`.
+  - The built app started with `next start` on port 3000: the page answered `status 200` and holds the words "Backpack Brief". It was stopped by its process id, and port 3000 was free afterwards.
+
+- **Done means, one by one (my own run; the Tester's answer is the one that counts):**
+  - Save a family, items, and one checkmark, then load, all three the same: yes (1a to 1d, and the step 2 command).
+  - Nothing ever saved gives an empty family and an empty list, no error: yes (2a, 2b).
+  - Damaged saved text gives an empty start, no crash: yes (3a, 3b).
+  - No call to a database or a server for saving: yes (4a to 4c).
+  - The passcode is never written to browser storage: yes (5a to 5c). The file has no passcode to write: it is never given one, and it writes four named parts only.
+
+- **Seen:**
+  - Everything printed above ran in this job.
+  - `lib/storage.ts` has no import that runs code. Its two imports are types only.
+  - `git status` shows one new file, `lib/storage.ts`, besides the team lead's `work/status.md` (before this entry and the Status line).
+  - No package installed, no paid call, no commit. `.env.local` was not opened or printed.
+
+- **Assumed:**
+  - That the real browser's storage (`window.localStorage`) behaves like my stand-in: one text read, one text written. I did not run this file in a real browser. No page uses it yet.
+  - That Next.js can bundle `lib/storage.ts` when a page imports it. The build passed, but no page imports it yet (Task 10).
+  - That saving the items in the joined shape (with child tags, not-applicable marks and conflicts, as in `samples/sample-results.json`) is what later tasks want. The owner said yes to the sample file holding finished items "for now".
+
+- **Open:**
+  1. **The district list is saved as a fourth part.** See "The district list" above. If the owner wants only the three things the task names, one field comes out of `lib/storage.ts`.
+  2. **One damaged part empties everything.** If the saved text can be read but one part has the wrong shape (for example a child with no color), `loadData` gives a wholly empty start, not the good parts. The task says "an empty start", so I kept it simple. The check on each item is light: it must be an object whose id, title, source and original sentence are text. It does not check every field.
+  3. **`npm run lint` over the whole folder now reports thousands of problems, and the paths I listed were all in `.venv/`**, the folder the owner made for Playwright. `eslint lib app` is clean. I changed nothing for this: `eslint.config.mjs` is outside this task. For the owner to know. One fix would be one ignore line for `.venv/` in `eslint.config.mjs`.
+  4. **The Tester's note for Tasks 9 to 11** (the sample file holds joined items; tags and conflicts must be worked out again if a child's grade or school changes). Read as information. This task only stores and returns what it is given. It works nothing out. The question stays with Task 11, where the owner said to ask.
+  5. **What a save that fails looks like to the parent.** `saveData` returns false when the browser has no storage or it is full. Showing a message is for the task that builds the page.
+  6. **"Clear the app"** is not built here. It is Task 17.
+
+- **Left unfinished:** Nothing.
+
+- **Questions for the owner:** Point 1 (is saving the district list right?) and point 3 (the lint noise from `.venv/`). Neither stops the work.
+
+- **Handoff:** READY FOR TESTING
