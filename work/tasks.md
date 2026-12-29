@@ -281,7 +281,7 @@ These are gaps the spec does not fill. None is big enough to be one of the three
 - **Trap affected:** 2 Duplicate (as seen on screen).
 - **Depends on:** Tasks 8, 9, 10.
 - **Needs the owner's yes first:** No.
-- **Status:** todo
+- **Status:** done
 
 ### Task 12: Previous and next week arrows
 

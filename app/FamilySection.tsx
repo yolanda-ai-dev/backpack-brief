@@ -8,7 +8,9 @@
 // reloaded. Nothing here is sent to a server or to the AI.
 //
 // The rules (which grades and colors exist, what counts as a mistake)
-// are plain code in lib/family.ts. Saving and loading is lib/storage.ts.
+// are plain code in lib/family.ts. The family itself is held and saved
+// by BackpackApp, which hands it in here. That way the weekly view and
+// this section always show the same family.
 
 import { useId, useState, useSyncExternalStore } from "react";
 import type { FormEvent } from "react";
@@ -28,7 +30,14 @@ import {
   removeChild,
 } from "../lib/family";
 import type { ChildForm } from "../lib/family";
-import { loadData, saveData } from "../lib/storage";
+
+// What BackpackApp hands in: the family as it is now, and a function to
+// call with the new family after a change. That function saves the new
+// family and returns true when the save worked.
+type FamilyProps = {
+  family: Child[];
+  onFamilyChange: (nextChildren: Child[]) => boolean;
+};
 
 // The look shared by the text boxes and the pick lists.
 const boxLook =
@@ -53,7 +62,7 @@ function notOnServer() {
   return false;
 }
 
-export default function FamilySection() {
+export default function FamilySection({ family, onFamilyChange }: FamilyProps) {
   const inBrowser = useSyncExternalStore(listenToNothing, yesInBrowser, notOnServer);
 
   return (
@@ -61,19 +70,23 @@ export default function FamilySection() {
       <h2 id="family-heading" className="text-xl font-semibold">
         Family
       </h2>
-      {inBrowser ? <FamilyEditor /> : <p className="mt-2">Loading your family...</p>}
+      {inBrowser ? (
+        <FamilyEditor family={family} onFamilyChange={onFamilyChange} />
+      ) : (
+        <p className="mt-2">Loading your family...</p>
+      )}
     </section>
   );
 }
 
 // The list of children and the two forms. It is only shown in the
 // browser, so it can read what is saved on the device straight away.
-function FamilyEditor() {
-  // The family, read once from the browser's storage.
-  const [children, setChildren] = useState<Child[]>(() => loadData().children);
+function FamilyEditor({ family, onFamilyChange }: FamilyProps) {
+  // The family as it is now, handed in by BackpackApp.
+  const children = family;
 
   // The form for a new child.
-  const [newForm, setNewForm] = useState<ChildForm>(() => emptyForm(loadData().children));
+  const [newForm, setNewForm] = useState<ChildForm>(() => emptyForm(family));
   const [newMessage, setNewMessage] = useState<string | null>(null);
 
   // Which child is being changed (its place in the list), or null for none.
@@ -88,12 +101,11 @@ function FamilyEditor() {
   // true when the last save did not work.
   const [saveFailed, setSaveFailed] = useState(false);
 
-  // Keep the new family on screen and save it on the device.
-  // Only the family is replaced. The items, the checkmarks and the
-  // district list that are already saved stay as they are.
+  // Hand the new family to BackpackApp, which keeps it on screen and
+  // saves it on the device. No item is removed there. The child tags
+  // and the conflicts of the items are worked out again for the new family.
   function keep(nextChildren: Child[]) {
-    setChildren(nextChildren);
-    const saved = saveData({ ...loadData(), children: nextChildren });
+    const saved = onFamilyChange(nextChildren);
     setSaveFailed(!saved);
   }
 

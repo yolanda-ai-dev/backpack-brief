@@ -4,7 +4,7 @@ The team lead updates this file after every step.
 
 ## Current task
 
-Task 11: "Load sample newsletters" button and the week on screen. Not started, by the owner's order. (Tasks 1 to 10 are done.) (Tasks 1 to 9 are done.) (Tasks 1 to 8 are done.) This run of the loop covers Tasks 9 and 10, one at a time, by the owner's order. Before Task 19, one new task is still to be planned: the look-alike merge rule (see "Waiting for my approval"). It needs a Plan v2 from the Planner and is not started.
+Task 12: Previous and next week arrows. Not started, by the owner's order. (Tasks 1 to 11 are done.) Task 12 carries two extra checks from the owner: the sample button opens the week of January 11, 2027, and the week on screen is remembered after a reload. Earlier: Task 11: "Load sample newsletters" button and the week on screen. The owner started the loop for Task 11 only on December 28, 2026. The owner answered the waiting Task 11 question (choice (a)); the task passed the Tester (try 1) and was stopped at the commit gate. Earlier: stopped at the gate check, before the Builder, because the waiting Task 11 question had no answer. Earlier: Not started, by the owner's order. (Tasks 1 to 10 are done.) (Tasks 1 to 9 are done.) (Tasks 1 to 8 are done.) This run of the loop covers Tasks 9 and 10, one at a time, by the owner's order. Before Task 19, one new task is still to be planned: the look-alike merge rule (see "Waiting for my approval"). It needs a Plan v2 from the Planner and is not started.
 
 ## Tries used (out of 3)
 
@@ -14,7 +14,7 @@ Goes up by one each time the task is handed to the Builder. Goes back to 0 when 
 
 ## Last verdict
 
-pass (Task 10, try 2)
+pass (Task 11, try 1)
 
 ## Next owner
 
@@ -24,7 +24,26 @@ The next owner is the one who works next: builder, tester, team lead, or owner. 
 
 ## Waiting for my approval
 
-Nothing is waiting right now. The hooks work was committed as "Day 11: guardrails with hooks" after the owner's yes on December 28, 2026. Task 11 does not start until the owner says so. When it does, the team lead first asks the owner the waiting Task 11 question (whether tags and conflicts are worked out again when the family changes).
+Nothing is waiting right now. Task 11's commit and its five questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner". The run for Task 11 has ended. Task 12 does not start until the owner says so.
+
+Earlier, kept for the record. Task 11 passed the Tester (try 1) and the loop stopped at the gate "Committing a passed task". It was waiting for:
+
+- A yes to commit Task 11. Files: `lib/week.ts`, `lib/appData.ts`, `app/WeekView.tsx`, `app/BackpackApp.tsx`, `app/page.tsx`, `app/FamilySection.tsx`, `tests/week.test.mjs`, `tests/app-data.test.mjs`, `tests/family.test.mjs`, `tests/browser_check.py`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md`. Then the upload of this run's commit.
+- Question 1, the opening week. No date is typed into the code. The page opens on the week that holds the most items (the earlier one on a tie); for the samples that is January 11. Choices: (a) keep this rule; (b) the sample button names January 11 as its opening week; (c) remember the week on screen.
+- Question 2, a damaged saved item. If one saved item is damaged, a family change goes through but every item keeps its old tags and conflicts. The app itself never saves such an item. Choices: (a) keep as built; (b) skip only the damaged item; (c) check harder when loading, which is outside this task.
+- Question 3. Loading the samples empties the saved checkmarks. Fine?
+- Question 4. An item over several days (Basketball tryouts) shows under each of its days. Fine?
+- Question 5. The words of the question: "Replace what is saved with the samples?" with the buttons "Yes, replace" and "No, keep mine". Right?
+- A look at the Tester's changed tests: three Task 10 tests in `tests/family.test.mjs` that pinned the old wiring became six; one Task 10 check in `tests/browser_check.py` now uses two whole made-up items in place of one four-field item; the app is started with an empty `ANTHROPIC_API_KEY` in the browser check.
+- A look at the line the team lead proposes for the item-rules card. Nothing is saved in that file until the owner has seen it.
+
+Earlier, kept for the record. Nothing was waiting. The owner answered the Task 11 question on December 28, 2026; the answers are under "Approved by the owner". The next stop is the commit gate for Task 11.
+
+Earlier, kept for the record. Task 11 was stopped at the gate check, before the Builder. Tries used is still 0. One answer is needed, because the Builder cannot decide what the button saves without it and must not guess:
+
+- When the family changes after items are on the page (a child's grade or school is changed, a child is removed or added), are the child tags, the "Not applicable" marks and the conflicts worked out again? Today `samples/sample-results.json` holds finished items, and changing a child leaves saved items as they were. Choices: (a) work them out again every time the family changes, so the page always matches the family list; (b) leave them as they were when the items came in. The team lead suggests (a).
+
+Earlier, kept for the record. Nothing was waiting. The hooks work was committed as "Day 11: guardrails with hooks" after the owner's yes on December 28, 2026. Task 11 does not start until the owner says so. When it does, the team lead first asks the owner the waiting Task 11 question (whether tags and conflicts are worked out again when the family changes).
 
 Earlier, kept for the record. The hooks check passed on its second pass: all 220 pretend actions as expected, `npm test` 994 tests, 994 pass, 0 fail. Nothing was committed, by the owner's order. Not committed then: `.claude/hooks/` (three files), `.claude/settings.json`, `.gitignore`, `TEAM.md`, `tests/hooks.test.mjs`, `work/test-report.md`, `work/status.md`. Still not checked by anyone at that point: the ask rules in `.claude/settings.json` (no prompt had been triggered).
 
@@ -266,6 +285,20 @@ The team lead writes one line for each yes: the date, what was approved, and its
 - **December 28, 2026. Known limit of the hooks: a terminal command can still write into `data/`.** `protect-files.mjs` sees only the file tools, and `block-dangerous.mjs` has no rule for `data/`. For now this stays a rule in the files (`TEAM.md` and the agent files), not a hook.
 - **December 28, 2026. Ruling: a test file with "key" in its name is blocked, and that is intended.** The Tester picks another name.
 - **December 28, 2026. Commit the hooks work with the message "Day 11: guardrails with hooks", and upload it.** Limit: the three files in `.claude/hooks/`, `.claude/settings.json`, `.gitignore`, `TEAM.md`, `tests/hooks.test.mjs`, `work/test-report.md` and `work/status.md` only. First check for env files, secrets, network addresses and home folder paths, that `work/command-log.md` and `.venv` are not in the commit, and that the repository is still private. The upload should stop and ask the owner in the app; the team lead says plainly whether it did. Then stop. Task 11 is not started.
+- **December 28, 2026. Run the loop for Task 11 only, with the builder and tester subagents, and stop at the first human gate.** This replaces the earlier "do not start Task 11". Limit: this one task. Nothing is committed without the owner's yes. No install and no paid AI call.
+- **December 28, 2026. Task 11 question: choice (a).** Tags, "Not applicable" marks and conflicts are worked out again from the items and the family whenever the family changes. They are worked out by the plain code that already exists, never typed in and never taken from the AI. The same rule will apply to pasted items in Task 19. Limits: `samples/sample-results.json` does not change; if its stored tags and conflicts are no longer needed, the page ignores them. Removing a child never deletes an item; the item stays and its tag goes.
+- **December 28, 2026. New ruling: "Load sample newsletters" replaces the family and the items with the samples, so every visitor sees the same thing.** If something is already saved, it asks first, and saying no changes nothing.
+- **December 28, 2026. After a pass of Task 11, the team lead proposes one new line for `.claude/skills/item-rules/SKILL.md` that states the choice (a) ruling, and shows it to the owner before saving.** Limit: nothing is saved in that file without the owner seeing it first.
+- **December 28, 2026. Hand Task 11 to the Builder and the Tester, and stop at the commit gate.**
+- **December 28, 2026. Commit Task 11 with the message "Task 11: Load sample newsletters button and the week on screen", and upload.** Limit: `lib/week.ts`, `lib/appData.ts`, `app/WeekView.tsx`, `app/BackpackApp.tsx`, `app/page.tsx`, `app/FamilySection.tsx`, `tests/week.test.mjs`, `tests/app-data.test.mjs`, `tests/family.test.mjs`, `tests/browser_check.py`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md` only. The team lead says whether the upload stopped and asked the owner.
+- **December 28, 2026. The opening week: choice (b), and the week on screen is remembered after a reload.** The sample button opens the week of January 11, 2027. Both are extra checks for Task 12, for the Builder and the Tester. Limit: no change to Task 11.
+- **December 28, 2026. A damaged saved item: keep as built for version 1.**
+- **December 28, 2026. Loading the samples empties the saved checkmarks: fine.**
+- **December 28, 2026. An item over several days shows under each of its days (Basketball tryouts under Monday, Tuesday and Wednesday): fine.**
+- **December 28, 2026. The wording "Replace what is saved with the samples?" with "Yes, replace" and "No, keep mine": right.**
+- **December 28, 2026. The Tester's changed tests in `tests/family.test.mjs` and `tests/browser_check.py` are fine.** Limit: the changes listed in the Task 11, try 1 test report.
+- **December 28, 2026. The item-rules card: save the team lead's proposed line under "Child tags" as shown.** Commit `.claude/skills/item-rules/SKILL.md` and `work/status.md` on their own with the message "Day 11: family-change rule added to item-rules", and upload. Limit: those two files, that one line.
+- **December 28, 2026. The run ends after Task 11. Do not start Task 12.**
 
 ## Owner checks on the live site
 
@@ -373,3 +406,9 @@ The loop's diary. The team lead adds one short line after every step: who worked
 - Hooks check: owner ruled that case 100 stays blocked, that writing into `data/` from a terminal command is a known limit, and that a test file with "key" in its name is blocked on purpose. The owner said cases 85 and 86 were fixed; the team lead read the hook and the lines were not on disk, `npm test` still 3 failures, so the tester was not sent. The owner saved the fix; the team lead read lines 109 to 112 on disk and sent the tester back
 - Hooks check, second pass: tester changed three expectations in `tests/hooks.test.mjs`, each ordered by the owner (cases 85 and 86 expect the new message, case 100 expects blocked), and reran all 220 cases. Tester said pass: 994 tests, 994 pass, 0 fail; only those three cases differ from the first pass. The team lead ran `npm test` once more and saw the same totals, and read the three changed lines in the test file. One command of the team lead was refused by the new rule (its search text held the words of case 85); it was not tried again with that text. No agent changed a hook. Nothing committed, by the owner's order
 - Hooks work: owner said yes to commit and upload. Team lead staged the nine named files only, ran the safety checks first (env files, secrets, network addresses, home folder paths, the command log, `.venv`, repository still private), and committed as "Day 11: guardrails with hooks". Task 11 not started, by the owner's order
+- Upload: all six safety checks on the staged files came back empty and the repository was PRIVATE, so the team lead committed (`40b49c1`, nine files) and uploaded it to GitHub. The team lead cannot see the app's permission prompt from its side. What it saw: 30 seconds passed between asking for the push and the push starting, which fits a wait for the owner, but only the owner knows whether the app asked. This line was written after the commit, so it is not in it
+- Task 11: owner started the loop for Task 11 only. Gate checked: no install and no paid call needed, and Tasks 8, 9 and 10 are done, but the answer the status file promised to ask for at Task 11 is missing (whether tags and conflicts are worked out again when the family changes). Not handed to the builder, Tries used stays 0. Loop stopped, waiting for the owner
+- Task 11: owner answered the gate question (choice (a): tags, marks and conflicts are worked out again when the family changes; the sample file does not change; removing a child never deletes an item) and ruled that the button replaces the family and the items and asks first when something is saved. Handed to the builder, try 1
+- Task 11: builder built it (try 1), ready for testing, no BLOCKED. New files `lib/week.ts`, `lib/appData.ts`, `app/WeekView.tsx`, `app/BackpackApp.tsx`; `app/page.tsx` and `app/FamilySection.tsx` changed. The builder reports: `npm test` 994 tests, 991 pass, 3 fail, all three in `tests/family.test.mjs` (Task 10 tests that read the text of the code and expect the family section to load and save by itself); lint and build end clean; one repair (a damaged saved item no longer breaks the page). One builder command was refused by the `block-dangerous` hook (its text named the settings file); it was not tried another way. Seven questions for the owner noted in the build notes. Handed to the tester
+- Task 11: tester said pass (try 1). All nine Done means and the owner's two rulings hold in Chrome at 375 pixels wide and in the free tests. 1093 tests pass (96 new in `tests/week.test.mjs` and `tests/app-data.test.mjs`; three Task 10 tests in `tests/family.test.mjs` replaced by six); the browser check prints 44 PASS, 0 FAIL after the tester corrected one mistake in its own new check; lint and build end clean; `samples/sample-results.json` unchanged. The team lead ran `npm test`, lint and the browser check once more and saw the same, and found no network address and no home folder path in the new work notes. Not checked: tags, marks and conflicts on screen (Tasks 13 to 15; read from what is saved), a real phone, a wide window, dark mode, keyboard use of the question, the built app with `npm run start`, a damaged item through the page. One tester search was refused by the `block-dangerous` hook and was dropped. Loop stopped at the commit gate, waiting for the owner, with five questions
+- Task 11: owner said yes and answered the five questions (opening week: the sample button names January 11 and the week on screen is remembered, both as extra checks for Task 12; the rest stay as built). Team lead marked Task 11 done, set Tries used to 0 and committed. The run for Task 11 ended here; Task 12 not started, by the owner's order

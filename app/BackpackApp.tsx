@@ -1,0 +1,137 @@
+"use client";
+
+// The part of the home page that works with what is saved on the device.
+//
+// It holds the saved data (the family, the district list, the items and
+// the checkmarks) in one place, and gives it to the sections of the
+// page: the "Load sample newsletters" button, the weekly view, and the
+// family section. When one of them changes something, the change is
+// kept here and saved on the device, so every section shows the same
+// thing without a reload.
+//
+// Nothing here is sent to a server or to the AI.
+
+import { useState, useSyncExternalStore } from "react";
+import type { Child } from "../lib/child";
+import { dataFromSamples, hasSomethingSaved, withFamily } from "../lib/appData";
+import type { SampleFile } from "../lib/appData";
+import { loadData, saveData } from "../lib/storage";
+import type { SavedData } from "../lib/storage";
+// The results saved ahead of time. Loading them never calls the AI.
+import sampleResults from "../samples/sample-results.json";
+import FamilySection from "./FamilySection";
+import WeekView from "./WeekView";
+
+// The look of the buttons. They are tall enough to tap on a phone.
+const buttonLook = "min-h-11 rounded border border-gray-400 px-4 py-2 text-base font-medium";
+
+// These three small functions tell React whether the page is running in
+// the browser. While the page is being prepared on the server there is
+// no browser storage, so the answer there is "no".
+function listenToNothing() {
+  return () => {};
+}
+function yesInBrowser() {
+  return true;
+}
+function notOnServer() {
+  return false;
+}
+
+export default function BackpackApp() {
+  const inBrowser = useSyncExternalStore(listenToNothing, yesInBrowser, notOnServer);
+  if (!inBrowser) return <p className="mt-6">Loading what is saved on this device...</p>;
+  return <LoadedApp />;
+}
+
+// Everything below the page title. It is only shown in the browser, so
+// it can read what is saved on the device straight away.
+function LoadedApp() {
+  // What is saved on this device, read once when the page opens.
+  const [data, setData] = useState<SavedData>(() => loadData());
+
+  // true while the page is asking "Replace what is saved?".
+  const [asking, setAsking] = useState(false);
+
+  // true when the last save of the samples did not work.
+  const [saveFailed, setSaveFailed] = useState(false);
+
+  // Goes up by one each time the samples are loaded. The family section
+  // starts fresh when it changes, so an open form does not linger.
+  const [timesLoaded, setTimesLoaded] = useState(0);
+
+  // Keep new data on screen and save it on the device.
+  // Returns true when it was saved.
+  function keep(next: SavedData): boolean {
+    setData(next);
+    return saveData(next);
+  }
+
+  // The family section calls this when a child is added, changed or
+  // removed. The items stay, and their tags, "not applicable" marks and
+  // conflicts are worked out again for the new family.
+  function handleFamilyChange(children: Child[]): boolean {
+    return keep(withFamily(data, children));
+  }
+
+  // Replace the family and the items with the samples.
+  function loadSamples() {
+    const saved = keep(dataFromSamples(sampleResults as unknown as SampleFile));
+    setSaveFailed(!saved);
+    setAsking(false);
+    setTimesLoaded(timesLoaded + 1);
+  }
+
+  // The button. When something is already saved, ask first.
+  function handleLoadClick() {
+    if (hasSomethingSaved(data)) {
+      setAsking(true);
+    } else {
+      loadSamples();
+    }
+  }
+
+  return (
+    <>
+      <section aria-label="Sample newsletters" className="mt-6 w-full max-w-2xl">
+        <button type="button" className={buttonLook} onClick={handleLoadClick}>
+          Load sample newsletters
+        </button>
+
+        {asking && (
+          // The question asked before anything saved is replaced.
+          <div
+            role="group"
+            aria-label="Replace what is saved with the samples?"
+            className="mt-3 rounded border border-gray-400 p-3"
+          >
+            <p className="font-medium">Replace what is saved with the samples?</p>
+            <p className="mt-1 text-sm">
+              Your children, your items and your checkmarks on this device will be replaced by the
+              sample family and the sample items.
+            </p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <button type="button" className={buttonLook} onClick={loadSamples}>
+                Yes, replace
+              </button>
+              <button type="button" className={buttonLook} onClick={() => setAsking(false)}>
+                No, keep mine
+              </button>
+            </div>
+          </div>
+        )}
+
+        {saveFailed && (
+          <p role="alert" className="mt-3 rounded border border-red-700 p-3 text-sm">
+            The samples could not be saved on this device. They will be gone when you reload the
+            page.
+          </p>
+        )}
+      </section>
+
+      <WeekView items={data.items} />
+
+      <FamilySection key={timesLoaded} family={data.children} onFamilyChange={handleFamilyChange} />
+    </>
+  );
+}

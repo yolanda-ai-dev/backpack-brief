@@ -5,9 +5,18 @@ What it does, in order:
   2. Opens the app in the real Chrome browser, at phone width (375 pixels).
   3. Runs four checks on the whole page, then the on-screen checks of
      each task that changed what the visitor sees (so far: Task 10, the
-     family section). Prints PASS or FAIL for each one.
+     family section, and Task 11, the "Load sample newsletters" button
+     and the week). Prints PASS or FAIL for each one.
   4. Saves one screenshot in tmp/browser_check.png.
   5. Stops the app, even if something went wrong on the way.
+
+Task 11, try 1: the app is started with ANTHROPIC_API_KEY set to empty,
+so the sample button is seen working with no key. The Task 11 checks
+start from an empty browser storage, click "Load sample newsletters"
+only, and read both the screen and what is saved. The screenshot is now
+taken with the sample week on screen. One Task 10 check was changed for
+the owner's Task 11 ruling (choice (a)); see the note above
+other_parts_kept_then_remove.
 
 Task 10, try 2 (the owner's three changes): the color list holds exactly
 six names, the same color twice is refused in the add form and in the
@@ -65,7 +74,11 @@ def port_is_busy():
 
 def start_app(log):
     """Start "npm run dev" on port 3000. What it prints goes into the log file."""
-    env = dict(os.environ, PORT=str(PORT))
+    # Task 11: the AI key is set to empty for the app this check starts.
+    # Next.js does not replace a setting that is already there with the
+    # one from the settings file, so the app runs with no key. Nothing
+    # here opens or prints the settings file.
+    env = dict(os.environ, PORT=str(PORT), ANTHROPIC_API_KEY="")
     return subprocess.Popen(
         ["npm", "run", "dev"],
         cwd=PROJECT,
@@ -630,17 +643,48 @@ def family_checks(page):
     # Changed in try 2: the page now asks first, so each removal below is
     # "Remove", then "Yes, remove".
 
+    # Changed in Task 11, try 1. Before, this check put in one made-up
+    # item with four fields only and expected the saved items to be
+    # exactly the same after a child was removed. The owner's Task 11
+    # ruling, choice (a), says: removing a child never deletes an item;
+    # the item stays and its tag goes. So the check now puts in two whole
+    # made-up items and expects: both items still there, every field they
+    # were read with unchanged, the removed child's tag gone, and the
+    # district list and the checkmarks exactly as they were.
+
+    def whole_item(item_id, title, source, child_names):
+        return {
+            "id": item_id,
+            "title": title,
+            "date": "2031-05-08",
+            "endDate": None,
+            "startTime": None,
+            "endTime": None,
+            "kind": "event",
+            "actionNeeded": False,
+            "source": source,
+            "forWhom": "all",
+            "onlyIf": False,
+            "onlyIfCondition": None,
+            "originalSentence": f"{title} is a made-up event.",
+            "childNames": child_names,
+            "notApplicable": False,
+            "conflictsWith": [],
+        }
+
+    WORKED_OUT = ("childNames", "notApplicable", "conflictsWith")
+
     def other_parts_kept_then_remove():
-        # Put a made-up item, district name and checkmark into what is
-        # saved, the way later tasks will, to see that removing a child
-        # leaves them alone.
+        # Put two made-up items, a district name and a checkmark into what
+        # is saved, the way later tasks will: one item from the district
+        # (for both children) and one from the first child's school.
         data = saved()
-        data["items"] = [{
-            "id": "made-up-1",
-            "title": "Made-up kite day",
-            "source": CHILD_TWO["school"],
-            "originalSentence": "Kite day is a made-up event.",
-        }]
+        data["items"] = [
+            whole_item("made-up-1", "Made-up kite day", "Area Q Schools",
+                       [CHILD_ONE["name"], CHILD_TWO["name"]]),
+            whole_item("made-up-2", "Made-up drum day", CHILD_ONE["school"],
+                       [CHILD_ONE["name"]]),
+        ]
         data["districtSources"] = ["Area Q Schools"]
         data["checkedIds"] = ["made-up-1"]
         page.evaluate(
@@ -654,25 +698,37 @@ def family_checks(page):
         row(CHILD_ONE["name"]).wait_for(state="detached")
         all_rows = rows()
         now = saved()
+
+        def read_fields(item):
+            return {k: v for k, v in item.items() if k not in WORKED_OUT}
+
+        tags = [(item["id"], item.get("childNames"), item.get("notApplicable"))
+                for item in now["items"]]
         ok = (
             len(all_rows) == 1
             and CHILD_TWO["name"] in all_rows[0]
             and "6th grade" in all_rows[0]
             and [child["name"] for child in now["children"]] == [CHILD_TWO["name"]]
-            and now["items"] == data["items"]
+            # No item deleted, and nothing the item was read with changed.
+            and [read_fields(item) for item in now["items"]]
+            == [read_fields(item) for item in data["items"]]
+            # The removed child's tag is gone. The other child's tag stays.
+            and tags == [("made-up-1", [CHILD_TWO["name"]], False),
+                         ("made-up-2", [], True)]
             and now["districtSources"] == data["districtSources"]
             and now["checkedIds"] == data["checkedIds"]
         )
         return ok, (
             f"list shows: {' ; '.join(all_rows)}; saved children: "
             f"{[child['name'] for child in now['children']]}; other saved parts kept: "
-            f"{len(now['items'])} item, district {now['districtSources']}, "
-            f"checkmarks {now['checkedIds']}"
+            f"{len(now['items'])} items, every read field the same; tags and marks now "
+            f"{tags}; district {now['districtSources']}, checkmarks {now['checkedIds']}"
         )
 
     step(
         "a child can be removed, the other child stays, and the other saved parts "
-        "are kept (Done means 3)",
+        "are kept: no item deleted, only the removed child's tag gone (Done means 3, "
+        "and the owner's Task 11 ruling)",
         other_parts_kept_then_remove,
     )
 
@@ -699,11 +755,667 @@ def family_checks(page):
     return results
 
 
+# ---------------------------------------------------------------------
+# Task 11: the "Load sample newsletters" button and the week on screen.
+# It clicks the sample button only. It types no passcode and sends no
+# paste. The only names typed in are the sample family's own (Ava) and
+# one made-up child (Pip).
+# ---------------------------------------------------------------------
+
+BUTTON_WORDS = "Load sample newsletters"
+WEEK_LINE = "Monday, January 11 to Sunday, January 17, 2027"
+WEEK_DAYS = ["Monday, January 11", "Tuesday, January 12", "Wednesday, January 13",
+             "Thursday, January 14", "Friday, January 15", "Saturday, January 16",
+             "Sunday, January 17"]
+THREE_SOURCES = ["Maple Grove Elementary", "Ridgeview Middle School",
+                 "Cedar Valley School District"]
+QUESTION = "Replace what is saved with the samples?"
+MATH_NIGHT = "Family Math Night in the cafeteria"
+CONCERT = "Winter Band Concert in the gym"
+BOARD = "School Board meeting on proposed boundary changes"
+INFO_NIGHT = "High School Information Night"
+
+
+def sample_checks(page, requests_seen):
+    """The on-screen checks for Task 11. Returns a list of (name, passed, detail)."""
+    results = []
+    kept = {}
+
+    def step(name, check):
+        """Run one check. A crash in a check is a FAIL, not the end of the run."""
+        try:
+            passed, detail = check()
+        except Exception as error:
+            first_line = str(error).strip().splitlines()[0] if str(error).strip() else repr(error)
+            passed, detail = False, f"could not finish: {first_line}"
+        results.append((f"Task 11: {name}", bool(passed), detail))
+
+    def saved_text():
+        return page.evaluate("key => window.localStorage.getItem(key)", STORAGE_KEY)
+
+    def saved():
+        text = saved_text()
+        return None if text is None else json.loads(text)
+
+    def reload():
+        page.reload(wait_until="load")
+        page.wait_for_load_state("networkidle")
+        page.get_by_role("form", name="Add a child").wait_for()
+
+    def sample_button():
+        return page.get_by_role("button", name=BUTTON_WORDS, exact=True)
+
+    def week_section():
+        return page.locator('section[aria-labelledby="week-heading"]')
+
+    def week_line():
+        return week_section().locator("p").first.inner_text().strip()
+
+    def day_headings():
+        return [
+            text.strip()
+            for text in page.get_by_role("list", name="Days of the week")
+            .get_by_role("heading").all_inner_texts()
+        ]
+
+    def lines_on(day):
+        """The items under one day: "title | source" for each."""
+        items = page.get_by_role("list", name=f"Items on {day}", exact=True)
+        if items.count() == 0:
+            return []
+        return [
+            " | ".join(part.strip() for part in text.splitlines() if part.strip())
+            for text in items.get_by_role("listitem").all_inner_texts()
+        ]
+
+    def all_lines():
+        return [line for day in day_headings() for line in lines_on(day)]
+
+    def family_rows():
+        children = page.get_by_role("list", name="Children")
+        if children.count() == 0:
+            return []
+        return [
+            " / ".join(part.strip() for part in text.splitlines() if part.strip())
+            for text in children.get_by_role("listitem").all_inner_texts()
+        ]
+
+    def question():
+        return page.get_by_role("group", name=QUESTION)
+
+    def widths():
+        return page.evaluate(
+            """() => ({
+                page: Math.max(
+                    document.documentElement.scrollWidth,
+                    document.body.scrollWidth
+                ),
+                screen: document.documentElement.clientWidth,
+            })"""
+        )
+
+    def summary(data):
+        """What is saved, in one line: items, marks, conflicts, tags."""
+        items = data["items"]
+        not_applicable = sorted(i["title"] for i in items if i.get("notApplicable"))
+        in_conflict = sorted(i["title"] for i in items if i.get("conflictsWith"))
+        tags = sorted({name for i in items for name in i.get("childNames", [])})
+        return (
+            f"items {len(items)}, not applicable {len(not_applicable)}, "
+            f"in a conflict {in_conflict}, tags {tags}"
+        )
+
+    def saved_item(title):
+        found = [i for i in saved()["items"] if i["title"] == title]
+        return found[0] if len(found) == 1 else None
+
+    def worked_out(title):
+        item = saved_item(title)
+        if item is None:
+            return None
+        return (item.get("childNames"), item.get("notApplicable"), item.get("conflictsWith"))
+
+    # ----- An empty start -----
+
+    def empty_start():
+        # The Task 10 checks left made-up data behind. Start from nothing.
+        page.evaluate("() => window.localStorage.clear()")
+        reload()
+        buttons = sample_button().count()
+        all_buttons = [
+            text.strip() for text in page.get_by_role("button").all_inner_texts()
+            if BUTTON_WORDS.lower() in text.lower()
+        ]
+        words = week_section().inner_text()
+        no_week = page.get_by_role("list", name="Days of the week").count() == 0
+        ok = (
+            buttons == 1
+            and all_buttons == [BUTTON_WORDS]
+            and saved_text() is None
+            and no_week
+            and len(family_rows()) == 0
+        )
+        return ok, (
+            f"buttons with exactly these words: {buttons}; their text: {all_buttons}; "
+            f"saved: {saved_text()}; the week section says: "
+            f"{' / '.join(part.strip() for part in words.splitlines() if part.strip())}; "
+            f"children on screen: {len(family_rows())}"
+        )
+
+    step(
+        f'the page has one button with the exact words "{BUTTON_WORDS}", and starts '
+        "with no week and nothing saved (Done means 1)",
+        empty_start,
+    )
+
+    # ----- Done means 2: one click, the week of January 11 -----
+
+    def first_click():
+        kept["requests_before_click"] = len(requests_seen)
+        sample_button().click()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        page.wait_for_load_state("networkidle")
+        kept["requests_after_click"] = len(requests_seen)
+        kept["after_one_click"] = saved_text()
+        kept["lines_after_one_click"] = all_lines()
+        asked = question().count() > 0
+        ok = week_line() == WEEK_LINE and day_headings() == WEEK_DAYS and not asked
+        return ok, (
+            f"week line: {week_line()}; days: {'; '.join(day_headings())}; "
+            f"a question was asked: {'yes' if asked else 'no'}"
+        )
+
+    step(
+        "after one click with nothing saved, the page shows the week of Monday, "
+        "January 11 to Sunday, January 17, 2027, with no question (Done means 2)",
+        first_click,
+    )
+
+    # ----- Done means 3: the three named items, each under its day -----
+
+    def three_items():
+        thursday = lines_on("Thursday, January 14")
+        tuesday = lines_on("Tuesday, January 12")
+        ok = (
+            f"{MATH_NIGHT} | Maple Grove Elementary" in thursday
+            and f"{CONCERT} | Ridgeview Middle School" in thursday
+            and f"{BOARD} | Cedar Valley School District" in tuesday
+        )
+        # Each of the three is on its own day only.
+        elsewhere = [
+            f"{line} under {day}"
+            for day in day_headings()
+            for line in lines_on(day)
+            if (line.startswith((MATH_NIGHT, CONCERT)) and day != "Thursday, January 14")
+            or (line.startswith(BOARD) and day != "Tuesday, January 12")
+        ]
+        return ok and not elsewhere, (
+            f"Thursday, January 14: {' ; '.join(thursday)} /// "
+            f"Tuesday, January 12: {' ; '.join(tuesday)} /// "
+            f"on a wrong day: {elsewhere or 'none'}"
+        )
+
+    step(
+        "Family Math Night (Maple Grove Elementary) and the Winter Band Concert "
+        "(Ridgeview Middle School) are under Thursday, January 14, and the Board "
+        "meeting (Cedar Valley district) is under Tuesday, January 12 (Done means 3)",
+        three_items,
+    )
+
+    def whole_week():
+        per_day = [f"{day}: {len(lines_on(day))}" for day in day_headings()]
+        empty_days = [
+            day for day in day_headings()
+            if not lines_on(day)
+        ]
+        empty_words = page.get_by_text("Nothing on this day.").count()
+        ok = (
+            [len(lines_on(day)) for day in day_headings()] == [1, 4, 4, 3, 2, 0, 0]
+            and empty_words == len(empty_days) == 2
+        )
+        return ok, (
+            f"item lines per day: {'; '.join(per_day)}; "
+            f'"Nothing on this day." shows {empty_words} times'
+        )
+
+    step("each item of the week is under its day, and an empty day says so", whole_week)
+
+    # ----- Done means 4: the source name on every item -----
+
+    def source_on_every_item():
+        lines = all_lines()
+        by_title = {}
+        for item in saved()["items"]:
+            by_title.setdefault(item["title"], set()).add(item["source"])
+        wrong = []
+        seen_sources = set()
+        for line in lines:
+            parts = line.split(" | ")
+            if len(parts) != 2 or parts[1] not in THREE_SOURCES \
+                    or parts[1] not in by_title.get(parts[0], set()):
+                wrong.append(line)
+            else:
+                seen_sources.add(parts[1])
+        ok = len(lines) == 14 and not wrong and seen_sources == set(THREE_SOURCES)
+        return ok, (
+            f"{len(lines)} item lines on screen, {len(wrong)} without the right source "
+            f"name; source names seen: {sorted(seen_sources)}"
+        )
+
+    step(
+        "each item shows the name of the school or district it came from, and the "
+        "week holds items from all three (Done means 4)",
+        source_on_every_item,
+    )
+
+    # ----- Done means 5: the early release appears once -----
+
+    def early_release_once():
+        on_screen = [
+            f"{line} under {day}"
+            for day in day_headings()
+            for line in lines_on(day)
+            if "early release" in line.lower()
+        ]
+        in_body = page.inner_text("body").lower().count("early release")
+        in_saved = [
+            (i["title"], i["date"], i["startTime"]) for i in saved()["items"]
+            if "early release" in i["title"].lower()
+        ]
+        ok = (
+            len(on_screen) == 1
+            and on_screen[0].endswith("under Wednesday, January 13")
+            and in_body == 1
+            and len(in_saved) == 1
+            and in_saved[0][1:] == ("2027-01-13", "12:15")
+        )
+        return ok, (
+            f"on screen: {on_screen}; the words \"early release\" are on the whole page "
+            f"{in_body} time(s); saved: {in_saved}; Wednesday holds: "
+            f"{' ; '.join(lines_on('Wednesday, January 13'))}"
+        )
+
+    step("the January 13 early release appears once (Done means 5, trap 2)", early_release_once)
+
+    # ----- Done means 6: Lily and Ava in the family list -----
+
+    def lily_and_ava():
+        rows = family_rows()
+        ok = (
+            len(rows) == 2
+            and rows[0].startswith("Lily / 3rd grade / Maple Grove Elementary / Color: Teal")
+            and rows[1].startswith("Ava / 7th grade / Ridgeview Middle School / Color: Purple")
+        )
+        return ok, f"with no reload the family list shows: {' ; '.join(rows)}"
+
+    step("the family list shows Lily and Ava after the click, with no reload (Done means 6)", lily_and_ava)
+
+    # ----- Done means 7: no key, no request to the paste route -----
+
+    def no_request():
+        sent = requests_seen[kept["requests_before_click"]:kept["requests_after_click"]]
+        api = [f"{method} {url}" for method, url in requests_seen
+               if urlsplit(url).path.startswith("/api")]
+        # The dev app keeps one live line open to itself for code reloads
+        # (a websocket under /_next/). It is not a request with content.
+        not_get = [
+            f"{method} {url}" for method, url in requests_seen
+            if method != "GET"
+            and not (method == "WEBSOCKET" and urlsplit(url).path.startswith("/_next/"))
+        ]
+        first_parts = sorted({urlsplit(url).path.split("/")[1] for _, url in requests_seen})
+        ok = not sent and not api and not not_get
+        return ok, (
+            f"requests the browser sent because of the click: {sent or 'none'}; requests "
+            f"to an /api address in the whole run so far: {api or 'none'}; requests that "
+            f"were not a plain GET in the whole run so far: {not_get or 'none'}; first "
+            f"part of every path asked for so far: {first_parts}; the app was started "
+            "with ANTHROPIC_API_KEY set to empty"
+        )
+
+    step(
+        "the click works with no ANTHROPIC_API_KEY set and sends no request at all, "
+        "so none to a paste route (Done means 7)",
+        no_request,
+    )
+
+    def saved_after_click():
+        data = saved()
+        ids = [i["id"] for i in data["items"]]
+        ok = (
+            sorted(data.keys()) == ["checkedIds", "children", "districtSources", "items"]
+            and len(ids) == 27 and len(set(ids)) == 27
+            and data["districtSources"] == ["Cedar Valley School District"]
+            and data["checkedIds"] == []
+            and [c["name"] for c in data["children"]] == ["Lily", "Ava"]
+            and worked_out(MATH_NIGHT) == (["Lily"], False, [saved_item(CONCERT)["id"]])
+            and worked_out(CONCERT) == (["Ava"], False, [saved_item(MATH_NIGHT)["id"]])
+            and worked_out(INFO_NIGHT) == ([], True, [])
+        )
+        return ok, f"saved after one click: {summary(data)}; checkmarks {data['checkedIds']}"
+
+    step(
+        "what is saved after the click: 27 items, the worked-out tags, two items not "
+        "applicable, and the one conflict (owner ruling, choice (a))",
+        saved_after_click,
+    )
+
+    # ----- The owner's ruling: with something saved, the button asks first -----
+
+    def second_click_asks():
+        sample_button().click()
+        question().wait_for()
+        words = " / ".join(
+            part.strip() for part in question().inner_text().splitlines() if part.strip()
+        )
+        fits = widths()
+        ok = (
+            saved_text() == kept["after_one_click"]
+            and all_lines() == kept["lines_after_one_click"]
+            and question().get_by_role("button", name="Yes, replace").count() == 1
+            and question().get_by_role("button", name="No, keep mine").count() == 1
+            and fits["page"] <= fits["screen"]
+        )
+        return ok, (
+            f"the question shows: {words}; what is saved is unchanged: "
+            f"{'yes' if saved_text() == kept['after_one_click'] else 'no'}; with the "
+            f"question showing: page {fits['page']}, screen {fits['screen']}"
+        )
+
+    step("a second click asks first and changes nothing yet (owner ruling)", second_click_asks)
+
+    def saying_no():
+        question().get_by_role("button", name="No, keep mine").click()
+        question().wait_for(state="detached")
+        same_saved = saved_text() == kept["after_one_click"]
+        same_screen = all_lines() == kept["lines_after_one_click"]
+        ok = same_saved and same_screen and len(family_rows()) == 2
+        return ok, (
+            f"the question is gone; what is saved is unchanged: "
+            f"{'yes' if same_saved else 'no'}; the item lines on screen are unchanged: "
+            f"{'yes' if same_screen else 'no'} ({len(all_lines())}); children on screen: "
+            f"{len(family_rows())}"
+        )
+
+    step("saying no changes nothing, on screen and in what is saved (owner ruling)", saying_no)
+
+    # ----- Done means 8: clicking twice, nothing doubled -----
+
+    def saying_yes():
+        sample_button().click()
+        question().get_by_role("button", name="Yes, replace").click()
+        question().wait_for(state="detached")
+        data = saved()
+        ids = [i["id"] for i in data["items"]]
+        same_saved = saved_text() == kept["after_one_click"]
+        lines = all_lines()
+        # An item over several days is under each of its days (Basketball
+        # tryouts, Monday to Wednesday), so "doubled" is looked for inside
+        # each day: no day may hold the same line twice.
+        doubled = [
+            f"{line} under {day}"
+            for day in day_headings()
+            for line in set(lines_on(day))
+            if lines_on(day).count(line) > 1
+        ]
+        ok = (
+            same_saved
+            and len(ids) == 27 and len(set(ids)) == 27
+            and lines == kept["lines_after_one_click"]
+            and len(lines) == 14
+            and not doubled
+            and len(family_rows()) == 2
+            and week_line() == WEEK_LINE
+        )
+        return ok, (
+            f"what is saved is exactly what one click saved: {'yes' if same_saved else 'no'}; "
+            f"items saved: {len(ids)}, different ids: {len(set(ids))}; item lines on "
+            f"screen: {len(lines)}, the same lines as after one click: "
+            f"{'yes' if lines == kept['lines_after_one_click'] else 'no'}; a line twice "
+            f"under one day: {doubled or 'none'}; children: {len(family_rows())}"
+        )
+
+    step(
+        "after a second click and a yes, the items are the same as after one click, "
+        "with nothing doubled (Done means 8)",
+        saying_yes,
+    )
+
+    # ----- Done means 9: still there after a reload -----
+
+    def after_reload():
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        lines = all_lines()
+        ok = (
+            week_line() == WEEK_LINE
+            and day_headings() == WEEK_DAYS
+            and lines == kept["lines_after_one_click"]
+            and saved_text() == kept["after_one_click"]
+            and len(family_rows()) == 2
+            and question().count() == 0
+        )
+        return ok, (
+            f"after the reload: week line: {week_line()}; item lines on screen: "
+            f"{len(lines)}, the same as before: "
+            f"{'yes' if lines == kept['lines_after_one_click'] else 'no'}; "
+            f"family: {' ; '.join(family_rows())}"
+        )
+
+    step(
+        "after a reload the sample items, the same week and the family are still "
+        "there (Done means 9)",
+        after_reload,
+    )
+
+    def fits_and_screenshot():
+        fits = widths()
+        SCREENSHOT.parent.mkdir(exist_ok=True)
+        page.screenshot(path=str(SCREENSHOT), full_page=True)
+        return fits["page"] <= fits["screen"], (
+            f"page {fits['page']}, screen {fits['screen']}; screenshot taken with the "
+            "sample week on screen"
+        )
+
+    step(
+        f"nothing scrolls sideways at {PHONE_WIDTH} pixels wide with the week on screen",
+        fits_and_screenshot,
+    )
+
+    # ----- The owner's ruling, choice (a): the family changes -----
+    # Nothing shows a tag, "Not applicable" or a conflict on screen yet
+    # (Tasks 13 to 15), so these checks read what is saved.
+
+    def change_grade(name, grade):
+        page.get_by_role("button", name=f"Change {name}", exact=True).click()
+        form = page.get_by_role("form", name=f"Change {name}")
+        form.get_by_label("Grade").select_option(label=grade)
+        form.get_by_role("button", name="Save changes").click()
+        page.get_by_role("list", name="Children").get_by_role("listitem") \
+            .filter(has_text=name).get_by_text(grade).wait_for()
+
+    def grade_change_reworks():
+        before = (worked_out(INFO_NIGHT), worked_out("Updated immunization records due to the nurse"))
+        change_grade("Ava", "8th grade")
+        data = saved()
+        after = (worked_out(INFO_NIGHT), worked_out("Updated immunization records due to the nurse"))
+        lines = all_lines()
+        ok = (
+            before == (([], True, []), (["Ava"], False, []))
+            and after == ((["Ava"], False, []), ([], True, []))
+            and len(data["items"]) == 27
+            and data["children"][1]["grade"] == "8"
+            and lines == kept["lines_after_one_click"]
+            and week_line() == WEEK_LINE
+        )
+        detail = (
+            f"saved, with no reload: High School Information Night before {before[0]}, "
+            f"after {after[0]}; immunization records before {before[1]}, after {after[1]}; "
+            f"{summary(data)}; item lines on screen unchanged: "
+            f"{'yes' if lines == kept['lines_after_one_click'] else 'no'}"
+        )
+        # Back to 7th grade, and the saved text is the first one again.
+        change_grade("Ava", "7th grade")
+        back = saved_text() == kept["after_one_click"]
+        return ok and back, detail + f"; back in 7th grade the saved text is the first one again: {'yes' if back else 'no'}"
+
+    step(
+        "changing a child's grade works the tags and the marks out again, with no "
+        "reload and no item lost (owner ruling, choice (a); read from what is saved)",
+        grade_change_reworks,
+    )
+
+    def remove_child_keeps_items():
+        before = summary(saved())
+        page.get_by_role("button", name="Remove Ava", exact=True).click()
+        page.get_by_role("group", name="Remove Ava?").get_by_role("button", name="Yes, remove").click()
+        page.get_by_role("list", name="Children").get_by_role("listitem") \
+            .filter(has_text="Ava").wait_for(state="detached")
+        data = saved()
+        ids_before = [i["id"] for i in json.loads(kept["after_one_click"])["items"]]
+        ids_after = [i["id"] for i in data["items"]]
+        tagged_ava = [i["title"] for i in data["items"] if "Ava" in i.get("childNames", [])]
+        thursday = lines_on("Thursday, January 14")
+        lines = all_lines()
+        ok = (
+            ids_after == ids_before
+            and len(ids_after) == 27
+            and not tagged_ava
+            and worked_out(CONCERT) == ([], True, [])
+            and worked_out(MATH_NIGHT) == (["Lily"], False, [])
+            and f"{CONCERT} | Ridgeview Middle School" in thursday
+            and lines == kept["lines_after_one_click"]
+            and len(family_rows()) == 1
+            and [c["name"] for c in data["children"]] == ["Lily"]
+        )
+        kept["after_removal"] = saved_text()
+        return ok, (
+            f"before: {before} /// after: {summary(data)}; items still tagged Ava: "
+            f"{tagged_ava or 'none'}; the Winter Band Concert is now "
+            f"{worked_out(CONCERT)} in what is saved and is still on screen under "
+            f"Thursday: {'yes' if f'{CONCERT} | Ridgeview Middle School' in thursday else 'no'}; "
+            f"item lines on screen: {len(lines)}; children on screen: {len(family_rows())}"
+        )
+
+    step(
+        "removing a child deletes no item: the item stays on screen, and its tag and "
+        "the conflict go (owner ruling; tags read from what is saved)",
+        remove_child_keeps_items,
+    )
+
+    def removal_after_reload():
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        ok = (
+            saved_text() == kept["after_removal"]
+            and week_line() == WEEK_LINE
+            and all_lines() == kept["lines_after_one_click"]
+            and len(family_rows()) == 1
+        )
+        return ok, (
+            f"after a reload: week line: {week_line()}; item lines on screen: "
+            f"{len(all_lines())}; children on screen: {len(family_rows())}; "
+            f"{summary(saved())}"
+        )
+
+    step(
+        "after a reload with one child removed, all the items and the same week are "
+        "still there",
+        removal_after_reload,
+    )
+
+    def add_child_back():
+        form = page.get_by_role("form", name="Add a child")
+        form.get_by_label("Name").fill("Ava")
+        form.get_by_label("Grade").select_option(label="7th grade")
+        form.get_by_label("School").fill("Ridgeview Middle School")
+        form.get_by_label("Color").select_option(label="Purple")
+        form.get_by_role("button", name="Add child").click()
+        page.get_by_role("list", name="Children").get_by_role("listitem") \
+            .filter(has_text="Ava").wait_for()
+        same = saved_text() == kept["after_one_click"]
+        return same, (
+            f"what is saved is exactly what the first click saved: {'yes' if same else 'no'}; "
+            f"{summary(saved())}"
+        )
+
+    step(
+        "adding the child back brings the tags and the conflict back (owner ruling, "
+        "choice (a))",
+        add_child_back,
+    )
+
+    # ----- The owner's ruling: the button replaces a family of one's own -----
+
+    def own_family_asks_first():
+        page.evaluate("() => window.localStorage.clear()")
+        reload()
+        form = page.get_by_role("form", name="Add a child")
+        form.get_by_label("Name").fill("Pip")
+        form.get_by_label("Grade").select_option(label="2nd grade")
+        form.get_by_label("School").fill("North Hill School")
+        form.get_by_role("button", name="Add child").click()
+        page.get_by_role("list", name="Children").get_by_role("listitem") \
+            .filter(has_text="Pip").wait_for()
+        before = saved_text()
+        sample_button().click()
+        question().wait_for()
+        asked = question().count() == 1
+        unchanged_while_asking = saved_text() == before
+        question().get_by_role("button", name="No, keep mine").click()
+        question().wait_for(state="detached")
+        rows = family_rows()
+        no_week = page.get_by_role("list", name="Days of the week").count() == 0
+        ok = (
+            asked and unchanged_while_asking and saved_text() == before
+            and len(rows) == 1 and rows[0].startswith("Pip / 2nd grade / North Hill School")
+            and no_week
+        )
+        return ok, (
+            f"asked first: {'yes' if asked else 'no'}; after \"No, keep mine\" what is "
+            f"saved is unchanged: {'yes' if saved_text() == before else 'no'}; family: "
+            f"{' ; '.join(rows)}; a week is on screen: {'no' if no_week else 'yes'}"
+        )
+
+    step(
+        "with only a made-up child saved, the click asks first, and saying no "
+        "changes nothing (owner ruling)",
+        own_family_asks_first,
+    )
+
+    def own_family_replaced():
+        sample_button().click()
+        question().get_by_role("button", name="Yes, replace").click()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        rows = family_rows()
+        same = saved_text() == kept["after_one_click"]
+        ok = (
+            same
+            and len(rows) == 2
+            and rows[0].startswith("Lily /") and rows[1].startswith("Ava /")
+            and not any("Pip" in row for row in rows)
+            and week_line() == WEEK_LINE
+            and all_lines() == kept["lines_after_one_click"]
+        )
+        return ok, (
+            f"what is saved is exactly what a first click saves: {'yes' if same else 'no'}; "
+            f"family: {' ; '.join(rows)}; week line: {week_line()}"
+        )
+
+    step(
+        "after a yes, the family and the items are replaced by the samples (owner ruling)",
+        own_family_replaced,
+    )
+
+    return results
+
+
 def run_checks():
     """Open the app in Chrome and return a list of (name, passed, detail)."""
     errors = []           # Errors the browser showed.
     other_addresses = []  # Requests that went somewhere other than this computer.
     popups = []           # Browser pop-ups ("OK" and "Cancel" boxes) the page opened.
+    requests_seen = []    # Every request the browser sent: (method, address).
 
     def on_dialog(dialog):
         # The question before a removal is on the page itself. If the page
@@ -716,10 +1428,12 @@ def run_checks():
             errors.append(f"console error: {message.text}")
 
     def on_request(request):
+        requests_seen.append((request.method, request.url))
         if is_other_address(request.url):
             other_addresses.append(request.url)
 
     def on_websocket(ws):
+        requests_seen.append(("WEBSOCKET", ws.url))
         if is_other_address(ws.url):
             other_addresses.append(ws.url)
 
@@ -763,6 +1477,8 @@ def run_checks():
                 SCREENSHOT.parent.mkdir(exist_ok=True)
                 page.screenshot(path=str(SCREENSHOT), full_page=True)
             task_results = [r for r in task_results if r[0] != "Task 10: screenshot" or not r[1]]
+            # Task 11 comes after Task 10, and starts by emptying the storage.
+            task_results += sample_checks(page, requests_seen)
         finally:
             browser.close()
 
@@ -791,8 +1507,9 @@ def run_checks():
         ),
     ] + task_results + [
         (
-            "Task 10: the page opened no browser pop-up; the question before a "
-            "removal is on the page itself",
+            "Tasks 10 and 11: the page opened no browser pop-up; the question before "
+            "a removal, and before the samples replace what is saved, is on the page "
+            "itself",
             not popups,
             "none" if not popups else "; ".join(popups),
         ),

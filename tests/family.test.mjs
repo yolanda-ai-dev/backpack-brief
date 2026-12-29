@@ -313,17 +313,95 @@ test('a changed grade and a removed child are what loads back', () => {
   ]);
 });
 
-test('the family section saves and loads with lib/storage.ts, not with its own storage code', () => {
-  const code = codeOnly('app/FamilySection.tsx');
+// Changed in Task 11, try 1. Two tests stood here that read the text of
+// app/FamilySection.tsx and expected the family section to load and save
+// by itself, with the exact text "saveData({ ...loadData(), children:".
+// The owner's Task 11 ruling, choice (a), says the tags, the "Not
+// applicable" marks and the conflicts of the items are worked out again
+// whenever the family changes. So the family is now saved by the part of
+// the page that also holds the items (app/BackpackApp.tsx), and a family
+// change no longer leaves the items untouched. The five tests below check
+// the same two things under that ruling: saving goes through
+// lib/storage.ts only, and a family change keeps the other saved parts.
+
+test('the family is saved and loaded with lib/storage.ts, by the page part that holds it', () => {
+  const code = codeOnly('app/BackpackApp.tsx');
   assert.match(code, /from\s+["']\.\.\/lib\/storage["']/);
   assert.match(code, /saveData\(/);
   assert.match(code, /loadData\(/);
-  assert.doesNotMatch(code, /localStorage|sessionStorage|document\.cookie|indexedDB/);
+  assert.match(code, /<FamilySection[^>]*family=\{data\.children\}[^>]*onFamilyChange=\{handleFamilyChange\}/);
 });
 
-test('when the family section saves, it keeps the other saved parts', () => {
+test('no page file has storage code of its own', () => {
+  for (const name of ['app/FamilySection.tsx', 'app/BackpackApp.tsx', 'app/WeekView.tsx', 'app/page.tsx']) {
+    assert.doesNotMatch(
+      codeOnly(name),
+      /localStorage|sessionStorage|document\.cookie|indexedDB/,
+      name,
+    );
+  }
+});
+
+test('the family section hands every change to the page, and saves nothing by itself', () => {
   const code = codeOnly('app/FamilySection.tsx');
-  assert.match(code, /saveData\(\{\s*\.\.\.loadData\(\),\s*children:/);
+  assert.match(code, /const saved = onFamilyChange\(nextChildren\);/);
+  assert.doesNotMatch(code, /saveData\(|loadData\(/);
+  // One place only calls onFamilyChange: keep().
+  assert.equal((code.match(/onFamilyChange\(/g) ?? []).length, 1);
+});
+
+test('the page saves a family change together with the other saved parts', () => {
+  const code = codeOnly('app/BackpackApp.tsx');
+  assert.match(code, /return keep\(withFamily\(data, children\)\);/);
+  assert.match(code, /return saveData\(next\);/);
+});
+
+test('when the family is saved, the other saved parts are kept: every item, the district list, the checkmarks', async () => {
+  const { withFamily } = await import('../lib/appData.ts');
+  const { joinSteps } = await import('../lib/joinSteps.ts');
+  const store = fakeStore();
+  const list = addChild(addChild([], junoForm()), miloForm());
+  const raw = [
+    {
+      id: 'made-up-1',
+      title: 'Made-up kite day',
+      date: '2031-05-08',
+      endDate: null,
+      startTime: null,
+      endTime: null,
+      kind: 'event',
+      actionNeeded: false,
+      source: 'Birch Lane School',
+      forWhom: 'all',
+      onlyIf: false,
+      onlyIfCondition: null,
+      originalSentence: 'Kite day is a made-up event.',
+    },
+  ];
+  saveData(
+    {
+      children: list,
+      districtSources: ['Area Q Schools'],
+      items: joinSteps(raw, list, ['Area Q Schools']),
+      checkedIds: ['made-up-1'],
+    },
+    store,
+  );
+  assert.deepEqual(loadData(store).items[0].childNames, ['Juno']);
+
+  // Juno is removed. What the page does: withFamily, then saveData.
+  assert.equal(saveData(withFamily(loadData(store), removeChild(list, 0)), store), true);
+
+  const back = loadData(store);
+  assert.deepEqual(back.children.map((child) => child.name), ['Milo']);
+  assert.deepEqual(back.districtSources, ['Area Q Schools']);
+  assert.deepEqual(back.checkedIds, ['made-up-1']);
+  // The item stays, every field it was read with unchanged. Its tag goes.
+  assert.equal(back.items.length, 1);
+  for (const field of Object.keys(raw[0])) {
+    assert.deepEqual(back.items[0][field], raw[0][field], field);
+  }
+  assert.deepEqual(back.items[0].childNames, []);
 });
 
 // ---------- Done means 5: kindergarten ----------
@@ -617,11 +695,20 @@ test('lib/family.ts loads no other running code (type-only imports)', () => {
   for (const line of imports) assert.match(line, /^import type /);
 });
 
+// Changed in Task 11, try 1. This test expected app/page.tsx itself to
+// hold "<FamilySection />" with nothing handed to it. The family section
+// is now shown by app/BackpackApp.tsx, which hands it the family (see the
+// note above the storage tests). The test still checks that the home page
+// shows the name and the family section. That the section really is on
+// screen is checked in tests/browser_check.py.
 test('the home page still shows "Backpack Brief" and shows the family section', () => {
-  const code = read('app/page.tsx');
-  assert.match(code, /Backpack Brief/);
-  assert.match(code, /import FamilySection from ["']\.\/FamilySection["']/);
-  assert.match(code, /<FamilySection\s*\/>/);
+  const page = read('app/page.tsx');
+  assert.match(page, /Backpack Brief/);
+  assert.match(page, /import BackpackApp from ["']\.\/BackpackApp["']/);
+  assert.match(page, /<BackpackApp\s*\/>/);
+  const app = codeOnly('app/BackpackApp.tsx');
+  assert.match(app, /import FamilySection from ["']\.\/FamilySection["']/);
+  assert.match(app, /<FamilySection\s/);
 });
 
 test('the family section does not build ahead: no sample button, no paste form, no clear button', () => {

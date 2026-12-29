@@ -2314,3 +2314,195 @@ Written by the Builder on December 28, 2026. This is still try 1. The entry abov
 - **Left unfinished:** Nothing in this task. Not built, on purpose: the sample button, the week, the paste form, child tags (Tasks 11 to 19).
 
 - **Handoff:** READY FOR TESTING
+
+## Task 11, try 1
+
+- **Success was meant to look like:** The page has a button with the exact words "Load sample newsletters". A click puts the sample family and the sample items from `samples/sample-results.json` into the page and into the browser's storage, with no AI call and no request to a server. The page then shows the week of Monday, January 11 to Sunday, January 17, 2027, with each item under its day, each with the name of the school or district it came from, and the family list shows Lily and Ava without a reload. When something is already saved, the click asks first, and "no" changes nothing. When the family changes, the child tags, the "Not applicable" marks and the conflicts of the saved items are worked out again by the existing plain code, and no item is deleted. Files: new `lib/week.ts`, `lib/appData.ts`, `app/WeekView.tsx`, `app/BackpackApp.tsx`; changed `app/page.tsx` and `app/FamilySection.tsx`. The proof is the page in a real browser at 375 pixels wide: the words read from the screen and the saved text read from the browser's storage after each step.
+
+- **Gates checked:** The task says "Needs the owner's yes first: No". The four rulings for this task are under "Approved by the owner" in `work/status.md` (December 28, 2026: choice (a); the button replaces the family and the items and asks first; the card line after a pass; hand to the Builder and the Tester). Nothing was installed. No AI call was made. I did not open or print the settings file (the dev app reads it by itself when it starts). Nothing was committed.
+
+- **One action was blocked by a hook:** My first command to add this entry was refused by `block-dangerous` with "a command may not name an env file", because the text of the entry inside the command named the settings file. Nothing was written by that command (`git status` showed no change to this file afterwards). I did not try to get that name through. This entry says "the settings file" where it would have named it, and one line of what the app printed, the one that names that file, is left out of check 2 below.
+
+- **The item-rules card:** Read and followed. The card says the AI only reads the newsletter and that duplicates, child tags and conflicts are plain code. Nothing in this task asks the AI. The tags, marks and conflicts come from `lib/joinSteps.ts`, `lib/childTags.ts` and `lib/conflicts.ts`, unchanged. I saw no line of the card that disagrees with the record. Two card lines this task does not show on screen yet, because their tasks come later: "Not applicable ... greyed out" (Task 15) and the conflict flag (Task 14).
+
+- **Files created or changed:**
+  - `lib/week.ts` (new): the plain code of the weekly view. The Monday of a day, the seven days of a week, the words for a day and for a week, which items are on a day, and which week the page opens on. It holds no date and does not look at today's date.
+  - `lib/appData.ts` (new): what happens to the saved data at two moments. `dataFromSamples` turns the sample file into the four saved parts, using `joinSteps`. `withFamily` puts a new family in and works the tags, marks and conflicts out again with `tagItems` and `findConflicts`. `hasSomethingSaved` says whether the button must ask first.
+  - `app/WeekView.tsx` (new): the week on screen. A heading "Week", one line naming the week, seven days, and under each day its items: the title and the source name.
+  - `app/BackpackApp.tsx` (new): holds the saved data in one place for the whole page, shows the button and its question, and hands the items to the week and the family to the family section.
+  - `app/page.tsx` (changed): it now shows `BackpackApp` under the title, where it showed `FamilySection`. The comment lines at the top were reworded.
+  - `app/FamilySection.tsx` (changed; `git diff --stat` counts 30 lines added and 17 taken out across this file and `app/page.tsx`): the section no longer reads and saves the family by itself. It is handed the family and a function to call after a change. Why: the Task 10 notes say it read the storage once when the page opened, so Lily and Ava would not have shown after the click. What the visitor sees in the section is unchanged.
+  - `work/build-notes.md`: this entry. `work/tasks.md`: the Status line of Task 11 only.
+  - Not touched: `samples/sample-results.json`, `lib/joinSteps.ts`, `lib/storage.ts`, and everything in `data/`, `tests/` and `.claude/`. `git status --short -- data tests samples SPEC.md TEAM.md CLAUDE.md .claude` printed nothing.
+  - Side effect: I ran `tests/browser_check.py` three times without editing it. It saves its screenshot over `tmp/browser_check.png`, in a folder Git ignores. My own two check scripts and my screenshot are in a temporary folder outside the project.
+
+- **What I built where no ruling exists (each is also under Open):**
+  1. Which week opens. I did not type January 11 into the code. The rule in `lib/week.ts` is: the page opens on the week that holds the most items, and the earlier week wins a tie. For the samples that is January 11. The same rule runs after a reload.
+  2. Checkmarks. Loading the samples empties the saved checkmarks.
+  3. An item over several days (Basketball tryouts, January 11 to 13) shows under each of its days.
+  4. The question is on the page itself, like the one in the Family section: "Replace what is saved with the samples?" with the buttons "Yes, replace" and "No, keep mine". "Something saved" means at least one child, item, checkmark or district name.
+  5. Tags, "Not applicable" marks and conflicts are worked out and saved, but this task shows none of them on screen. The team lead's limits say not to build the colored tags (Task 13), the conflict flag (Task 14) or the "Not applicable" label (Task 15). So the extra check "changes the tags, marks and conflicts shown" can only be seen in what is saved, not on the page. My browser check reads the saved text.
+
+- **What is on the page now, word for word (for the Tester):**
+  - A button `Load sample newsletters`, above the week.
+  - A section with the heading `Week`. Empty: `No items yet. Use the button above to load the samples.` With items: one line such as `Monday, January 11 to Sunday, January 17, 2027`, then a list with the accessible name `Days of the week`. Each day has a heading such as `Thursday, January 14`, then either `Nothing on this day.` or a list named `Items on Thursday, January 14`, where each item is two lines: the title, then the source name.
+  - The question: a group with the accessible name `Replace what is saved with the samples?`, the same words as a line of text, one sentence under it, and the buttons `Yes, replace` and `No, keep mine`.
+  - The Family section is under the week. Its words are unchanged.
+  - Before the browser has read the storage, the page shows `Loading what is saved on this device...` under the title.
+
+- **How to try it:**
+  1. Open a terminal in the `backpack-brief` folder and type `npm run dev`. Wait for the line that says `Ready`.
+  2. Open `http://localhost:3000` in a browser. If you want a clean start, use a private window.
+  3. Click `Load sample newsletters`. The week of Monday, January 11 to Sunday, January 17, 2027 shows. Under Thursday, January 14 are Family Math Night and the Winter Band Concert. Under Tuesday, January 12 is the School Board meeting. The Family section shows Lily and Ava.
+  4. Click the button again. The page asks first. Click `No, keep mine`: nothing changes. Click the button again and `Yes, replace`: the same items, nothing doubled.
+  5. Reload the page. The week and the family are still there.
+  6. In the Family section click `Remove` next to Ava, then `Yes, remove`. The Winter Band Concert is still under Thursday. (Its tag is not shown on screen until Task 13.)
+  7. In the terminal, press Control and C to stop the app.
+
+- **Output of the checks:**
+
+  Check 1, the plain code. My own script (outside the project) ran `dataFromSamples`, `withFamily`, `hasSomethingSaved` and `lib/week.ts` with `node`, on the sample file and on six made-up items from a made-up school in 2031. Node also printed a warning about the module type of the file; it holds a folder path and is left out. Printed:
+
+  ```
+  items in the file: 27 | items after loading: 27
+  worked out again equals what the file stores: true
+  family: Lily 3 Maple Grove Elementary #0F766E ; Ava 7 Ridgeview Middle School #7C3AED
+  district list: ["Cedar Valley School District"] | checkmarks: []
+  with spoiled stored tags, the result is the same: true
+  opening week: 2027-01-11 = Monday, January 11 to Sunday, January 17, 2027
+    Monday, January 11
+       - Basketball tryouts | Ridgeview Middle School
+    Tuesday, January 12
+       - Picture retakes | Maple Grove Elementary
+       - Picture retake order forms due in the morning | Maple Grove Elementary
+       - Basketball tryouts | Ridgeview Middle School
+       - School Board meeting on proposed boundary changes | Cedar Valley School District
+    Wednesday, January 13
+       - Early release for teacher training | Maple Grove Elementary
+       - Basketball tryouts | Ridgeview Middle School
+       - Regular full day | Ridgeview Middle School
+       - Regular schedule for middle and high schools | Cedar Valley School District
+    Thursday, January 14
+       - Family Math Night in the cafeteria | Maple Grove Elementary
+       - Winter Band Concert in the gym | Ridgeview Middle School
+       - Band students arrive by 5:45 PM in black bottoms and a white shirt | Ridgeview Middle School
+    Friday, January 15
+       - 3rd grade field trip permission slips and $8 due | Maple Grove Elementary
+       - Quarter ends | Ridgeview Middle School
+    Saturday, January 16
+    Sunday, January 17
+  items on the Wednesday with the 12:15 time: 1
+  loading twice gives the same data: true
+  sample family           | items: 27 | not applicable: 2 | in a conflict: maple-grove-elementary-05,ridgeview-middle-school-04 | tags: ["Lily","Ava"]
+  second child removed    | items: 27 | not applicable: 13 | in a conflict: none | tags: ["Lily"]
+  both children removed   | items: 27 | not applicable: 27 | in a conflict: none | tags: []
+  second child in grade 8 | items: 27 | not applicable: 2 | in a conflict: maple-grove-elementary-05,ridgeview-middle-school-04 | tags: ["Lily","Ava"]
+  child added back gives the first result again: true
+  same ids in the same order after every change: true
+  made-up items: opening week 2031-05-05 = Monday, May 5 to Sunday, May 11, 2031
+    2031-05-04 is a Sunday, May 4 and its Monday is 2031-04-28
+    on 2031-05-10: d | no dated items: null
+  something saved? empty: false | samples: true | one child only: true
+  the sample file object was not changed: true
+  ```
+
+  Check 2, in a real browser. My own script (outside the project) started `npm run dev` on port 3000 with `ANTHROPIC_API_KEY` set to empty in the command, opened the page in the Chrome already on this computer at 375 pixels wide with `.venv/bin/python -B` and `p.chromium.launch(channel="chrome", headless=True)`, and stopped the app by its own process id. This is the second run, made after the one repair described in check 3. The first run, before the repair, also ended with `20 PASS, 0 FAIL`. The "Network:" line and the "Environments:" line of what the app printed are left out. Printed:
+
+  ```
+  started npm run dev, process id 74818
+  PASS  the page has one button "Load sample newsletters", and starts empty (buttons with exactly these words: 1; saved: None; week section says: No items yet. Use the button above to load the samples.)
+  PASS  after one click with nothing saved, the week of January 11 shows, with no question (week line: Monday, January 11 to Sunday, January 17, 2027; days: Monday, January 11, Tuesday, January 12, Wednesday, January 13, Thursday, January 14, Friday, January 15, Saturday, January 16, Sunday, January 17; question asked: False)
+  PASS  Family Math Night and the Winter Band Concert under Thursday, the Board meeting under Tuesday (Thursday, January 14: Family Math Night in the cafeteria | Maple Grove Elementary ; Winter Band Concert in the gym | Ridgeview Middle School ; Band students arrive by 5:45 PM in black bottoms and a white shirt | Ridgeview Middle School /// Tuesday, January 12: Picture retakes | Maple Grove Elementary ; Picture retake order forms due in the morning | Maple Grove Elementary ; Basketball tryouts | Ridgeview Middle School ; School Board meeting on proposed boundary changes | Cedar Valley School District)
+  PASS  each item shows the name of the school or district it came from (14 item lines on screen, 0 without a source name)
+  PASS  the January 13 early release appears once (on screen: ['Early release for teacher training | Maple Grove Elementary']; saved: ['Early release for teacher training']; Wednesday holds: Early release for teacher training | Maple Grove Elementary ; Basketball tryouts | Ridgeview Middle School ; Regular full day | Ridgeview Middle School ; Regular schedule for middle and high schools | Cedar Valley School District)
+  PASS  the family list shows Lily and Ava after the click, with no reload (Lily / 3rd grade / Maple Grove Elementary / Color: Teal / Change / Remove ; Ava / 7th grade / Ridgeview Middle School / Color: Purple / Change / Remove)
+  PASS  the click sends no request at all, so none to a paste route (requests the browser sent because of the click: [])
+        saved after one click: items 27, not applicable 2, in a conflict ['Family Math Night in the cafeteria', 'Winter Band Concert in the gym'], tags ['Ava', 'Lily']
+  PASS  a second click asks first and changes nothing yet (the question shows: Replace what is saved with the samples? / Your children, your items and your checkmarks on this device will be replaced by the sample family and the sample items. / Yes, replace / No, keep mine)
+  PASS  saying no changes nothing (question gone: True; saved text the same: True; item lines on screen: 14; children: 2)
+  PASS  after yes, clicking twice gives the same items as clicking once, nothing doubled (saved text the same as after one click: True; items saved: 27, different ids: 27; item lines on screen: 14 (before: 14); children: 2)
+  PASS  after a reload the sample items, the week and the family are still there (week line: Monday, January 11 to Sunday, January 17, 2027; item lines on screen: 14; children: Lily / 3rd grade / Maple Grove Elementary / Color: Teal / Change / Remove ; Ava / 7th grade / Ridgeview Middle School / Color: Purple / Change / Remove)
+  PASS  nothing scrolls sideways at 375 pixels wide with the week on screen (page 375, screen 375; screenshot saved)
+  PASS  changing a child's grade works the tags and marks out again, with no reload and no item lost (High School Information Night before [([], True)], after [(['Ava'], False)]; immunization records before [(['Ava'], False)], after [([], True)]; items 27, not applicable 2, in a conflict ['Family Math Night in the cafeteria', 'Winter Band Concert in the gym'], tags ['Ava', 'Lily'])
+  PASS  removing a child deletes no item: the item stays, its tag and the conflict go (before: items 27, not applicable 2, in a conflict ['Family Math Night in the cafeteria', 'Winter Band Concert in the gym'], tags ['Ava', 'Lily'] /// after: items 27, not applicable 13, in a conflict [], tags ['Lily']; the Winter Band Concert is now [([], True)] and is still on screen under Thursday; children on screen: 1)
+  PASS  adding the child back brings the tags and the conflict back (saved text the same as right after loading the samples: True; items 27, not applicable 2, in a conflict ['Family Math Night in the cafeteria', 'Winter Band Concert in the gym'], tags ['Ava', 'Lily'])
+  PASS  with only a made-up child saved, the click asks first, and no changes nothing (asked: True; saved text the same: True; family: Pip / 2nd grade / North Hill School / Color: Teal / Change / Remove; item lines on screen: 0)
+  PASS  after yes, the family and the items are replaced by the samples (saved text the same as a first load: True; family: Lily / 3rd grade / Maple Grove Elementary / Color: Teal / Change / Remove ; Ava / 7th grade / Ridgeview Middle School / Color: Purple / Change / Remove)
+  PASS  no browser pop-up was used ([])
+  PASS  the browser shows no errors (none)
+  PASS  no request left this computer, and none was sent to an api route (left this computer: none; requests that were not a plain GET: none; first part of every path asked for since the first click: ['', '__nextjs_font', '_next', 'favicon.ico'])
+  ----- what the app printed (the Network line is left out) -----
+  
+  > backpack-brief@0.1.0 dev
+  > next dev
+  
+  ▲ Next.js 16.5.3 (Turbopack)
+  - Local:         http://localhost:3000
+  ✓ Ready in 107ms
+  ✓ Running next.config.ts took 11ms
+  - Cache Components enabled
+  - Partial Prefetching enabled
+  
+   GET / 200 in 126ms (next.js: 71ms, application-code: 54ms)
+   GET / 200 in 15ms (next.js: 1.0ms, application-code: 14ms)
+   GET / 200 in 17ms (next.js: 1.0ms, application-code: 16ms)
+   GET / 200 in 21ms (next.js: 0.9ms, application-code: 20ms)
+  20 PASS, 0 FAIL
+  ```
+
+  Afterwards `lsof -nP -iTCP:3000 -sTCP:LISTEN` and `pgrep -fl "next dev"` printed nothing: port 3000 is free.
+
+  Check 3, the Tester's `tests/browser_check.py`, not edited, run with `.venv/bin/python -B tests/browser_check.py`.
+  - First run: 20 PASS lines and 4 FAIL lines. The FAIL lines, as far as my cut of the output kept them: `The browser shows no errors (page error: Cannot read properties of undefined (reading 'includes'))`; `Task 10: a child can be removed, the other child stays, and the other saved parts are kept (Done means 3) (could not finish: Locator.wait_for: Timeout 5000ms exceed`; `Task 10: after a reload the removed child is still gone (Done means 3 and 4) (after the reload the list shows: Juno / Kindergarten / Birch Lane School / Color: Teal`; `Task 10: removing the last child gives the empty list again, also after a reload (could not finish: Locator.wait_for: Timeout 5000ms exceeded.)`.
+  - The cause, seen in the file and in the output: lines 638 to 643 of `tests/browser_check.py` put a made-up item into the storage that has only four fields (`id`, `title`, `source`, `originalSentence`). `lib/storage.ts` lets it through, because its check on load only looks at those four. When the check then removed a child, my new code worked the tags out again, and line 45 of `lib/childTags.ts` read `item.forWhom.includes(...)` on an item with no `forWhom`. That stopped the removal, and the three later checks depend on it. The app itself never saves such an item.
+  - The one repair: `workOutAgain` in `lib/appData.ts` now catches that failure and keeps the items exactly as they were, so the family can still be changed.
+  - Second run, after the repair: 24 PASS, 0 FAIL. Two of its lines: `PASS  The browser shows no errors (none)` and `PASS  Task 10: a child can be removed, the other child stays, and the other saved parts are kept (Done means 3) (list shows: Milo / 6th grade / Stone Bridge School / Color: Blue / Change / Remove; saved children: ['Milo']; other saved parts kept: 1 item, district ['Area Q Schools'], checkmarks ['made-up-1'])`. A third run gave the same.
+  - A plain warning about that second line: it passes because the made-up item is damaged, so it is left alone. With a whole item, the saved items would change when a child is removed (the tags are worked out again), and that check's `now["items"] == data["items"]` would no longer hold. That is the owner's choice (a), not a fault. The Tester owns that check.
+
+  Check 4, `npm test` (the free tests), after the repair:
+
+  ```
+  ℹ tests 994
+  ℹ pass 991
+  ℹ fail 3
+  ✖ the family section saves and loads with lib/storage.ts, not with its own storage code
+  ✖ when the family section saves, it keeps the other saved parts
+  ✖ the home page still shows "Backpack Brief" and shows the family section
+  ```
+
+  All three are in `tests/family.test.mjs` (Task 10) and read the text of the code, not what it does. Not repaired, on purpose:
+  - Lines 316 to 322 want `app/FamilySection.tsx` to import `lib/storage` and to hold `saveData(` and `loadData(`.
+  - Lines 324 to 327 want the exact text `saveData({ ...loadData(), children:` in `app/FamilySection.tsx`. That is the old behavior, "a family change leaves the items as they are", which the owner's choice (a) replaces.
+  - Lines 620 to 625 want `app/page.tsx` to hold `import FamilySection from "./FamilySection"` and `<FamilySection />` with nothing handed to it.
+  - Saving still goes through `lib/storage.ts` and nothing else; it is now called from `app/BackpackApp.tsx`. A search of `app/`, `lib/appData.ts` and `lib/week.ts` for `fetch(`, `process.env`, `ANTHROPIC` and `localStorage` printed nothing.
+  - I may not edit `tests/`. Making these three pass would mean two parts of the page that each read and save the storage by themselves and tell each other about it. That is harder to read, and one part reading by itself is what the Task 10 note warned about. I did not do that. This is a question for the team lead.
+
+  Check 5, `npm run lint`: printed `> eslint` and nothing else, exit 0. `npx tsc --noEmit -p .` printed nothing.
+
+  Check 6, `npm run build`: exit 0. It printed `✓ Compiled successfully`, `Finished TypeScript`, and the routes `○ /` and `○ /_not-found`. So Next.js bundles `lib/joinSteps.ts` and the sample file into the page.
+
+- **Seen:**
+  - Every Done means of the task, in Chrome at 375 pixels wide (check 2): the button with the exact words; the week of January 11 to 17, 2027; Family Math Night and the Winter Band Concert under Thursday, January 14 with their schools, and the School Board meeting under Tuesday, January 12 with "Cedar Valley School District"; a source name on all 14 item lines; one early release on January 13; Lily and Ava in the family list with no reload; no request sent by the click; the same saved text after a second click and a yes; the items, the week and the family still there after a reload.
+  - The owner's rulings (check 2): with something saved the click asks first and "no" leaves the saved text the same; changing a child's grade and removing a child change the tags, marks and conflicts in what is saved, with no reload; 27 items before and after; adding the child back gives the first result again.
+  - What the stored tags in the sample file are worth: with every stored tag, mark and conflict spoiled in a copy, the result was the same (check 1). `git status` shows `samples/sample-results.json` unchanged.
+  - A made-up newsletter from another school in another year gets its own opening week (check 1).
+  - No `app/api` folder exists, so there is no paste route yet.
+  - My screenshot of the page with the samples loaded: the week, then the family, in one column, nothing cut off.
+- **Assumed:**
+  - That starting the app with `ANTHROPIC_API_KEY=` in the command really left the key empty inside the app. I did not print it to check. What I saw instead: the click sent no request at all.
+  - That the built app (`npm run start`) behaves like `npm run dev`. Only the build itself was run.
+  - Dark mode, a wide window and a real phone were not looked at.
+  - Keyboard use of the question was not tried.
+  - The "could not be saved" message for the samples was not seen on screen.
+- **Open:** (questions for the owner, through the team lead)
+  1. The opening week. `SPEC.md` says the sample button "opens on the week of January 11, 2027". I built a rule in place of a typed date: the week with the most items, the earlier one on a tie. Choices: (a) keep the rule; (b) type that week in as a setting of the sample button; (c) remember the week on screen in the browser. It matters again in Task 12, when the arrows come.
+  2. Checkmarks when the samples replace everything: I empty them. Fine?
+  3. Three Task 10 tests in `tests/family.test.mjs` now fail because they pin the old wiring (see check 4). Should the Tester replace them, as was done in Tasks 6, 7 and 8, or should the page be wired another way?
+  4. The safety net in `workOutAgain`: when a saved item is damaged, the items keep their old tags and the family change still goes through. The other choice is a stricter check when the page loads, which is `lib/storage.ts` (Task 9) and outside this task.
+  5. Nothing shows a tag, a "Not applicable" label or a conflict on screen yet (Tasks 13 to 15), so a "Not applicable" item looks like any other for now. Is checking the saved text enough for this task's extra check?
+  6. An item over several days shows under each of its days. `work/tasks.md` lists this as not known.
+  7. The words of the question and its two buttons.
+  8. Note for Task 19, no work now: on a family change only the tags and conflicts are worked out again, not the duplicates, because merging does not read the family. So a family change can never remove an item. Loading the samples runs all three steps through `joinSteps`.
+- **Left unfinished:** Nothing in this task. Not built, on purpose: the week arrows (Task 12), colored tags and the original sentence (Task 13), the conflict flag (Task 14), Reminders, "Only if" and "Not applicable" (Task 15), the to-do list (Task 16), "Clear the app" (Task 17). Items with no date are saved but shown nowhere until Task 15.
+
+- **Handoff:** READY FOR TESTING
