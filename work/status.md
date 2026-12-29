@@ -4,7 +4,7 @@ The team lead updates this file after every step.
 
 ## Current task
 
-Task 3: The extraction code, without a live call. Not started.
+Task 5: Remove duplicates. Not started. (Task 3 is done. Order approved by the owner: Tasks 5, 6, 7, then Task 4.)
 
 ## Tries used (out of 3)
 
@@ -14,7 +14,7 @@ Goes up by one each time the task is handed to the Builder. Goes back to 0 when 
 
 ## Last verdict
 
-pass (Task 2, try 1)
+pass (Task 3, try 1)
 
 ## Next owner
 
@@ -24,12 +24,14 @@ The next owner is the one who works next: builder, tester, team lead, or owner. 
 
 ## Waiting for my approval
 
-Nothing is waiting right now. The three points raised by Task 1, try 1 were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
+Nothing is waiting right now. Task 3's commit and its four questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
+
+The three points raised by Task 1, try 1 were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
 
 Coming later, each at its own task:
 
 - Task 4: a yes to paid AI calls, the number of runs, and the name of the stronger model.
-- Task 18: the size limit for pasted text, in characters.
+- Task 18: the size limit for pasted text, in characters. Also ask again whether to install the `server-only` package.
 - Task 19: a yes to paid AI calls for its two live checks, and the number of runs.
 - Task 20: a yes to paid AI calls, the number of runs, and the name of the cheaper model.
 - After Task 22: a yes to put the app online.
@@ -57,6 +59,12 @@ The team lead writes one line for each yes: the date, what was approved, and its
 - **December 28, 2026. Commit `work/test-report.md`, `work/status.md` and `tests/expected-raw-items-times.test.mjs` with the message "Day 7: Tester said no to a deliberate break", after all 48 tests pass, and upload all commits to GitHub.** Limit: those three files only. The repository stays private.
 - **December 28, 2026. "The loop" added to `TEAM.md`, and `work/status.md` restructured.** A pass now stops the loop: the team lead commits a passed task only after the owner's yes. Five existing lines in `TEAM.md` were changed to say the same (Workflow step 6, the team lead's Saving and Done means, the first Fixed rule, and two Human gates), and the Artifacts row for this file names the new parts. Limit: no contract of the Planner, Builder, or Tester changed.
 - **December 28, 2026. Commit `TEAM.md` and `work/status.md` on their own, with the message "Day 8: the loop and the status diary".** These are team files, not task code. Limit: those two files only, and no upload yet.
+- **December 28, 2026. Commit Task 3.** Limit: `lib/extract.ts`, `samples/example-ai-reply.json`, `tests/extract.test.mjs`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md` only.
+- **December 28, 2026. Answer on the "server only" guard: no `server-only` package now.** The team lead asks again at Task 18. Limit: no install.
+- **December 28, 2026. `samples/example-ai-reply.json` is fine as a hand-typed test file.** Limit: that one file only. The Builder's rule against typing answers into code still applies to all app code.
+- **December 28, 2026. Answer on one bad item: keep it strict.** One bad item refuses the whole reply, as Task 3's Done means says.
+- **December 28, 2026. Answer on today's date: sending it to the AI as a fallback for a newsletter with no date of its own is fine.**
+- **December 28, 2026. Run the loop for Tasks 5, 6 and 7, one at a time, before Task 4.** They are free and do not depend on Task 4. Limit: Task 4 still waits for the owner's yes to paid calls. The loop stops at every human gate and waits for the owner's answer.
 
 ## Owner checks on the live site
 
@@ -103,3 +111,7 @@ The loop's diary. The team lead adds one short line after every step: who worked
 - Planted mistake undone, 48 tests pass, committed (`5326cf3`) and uploaded
 - "The loop" added to `TEAM.md`: from here on a pass waits for the owner's yes before the commit
 - Loop rules and the status diary committed ("Day 8: the loop and the status diary"), not uploaded yet
+- Task 3: gate checked (no install, no paid call needed), handed to the builder, try 1
+- Task 3: builder built it (try 1), ready for testing, no BLOCKED. Four questions for the owner noted in the build notes. Handed to the tester
+- Task 3: tester said pass (try 1), 94 tests pass. Loop stopped at the commit gate, waiting for the owner. Notes for later tasks: `readReply` throws when called with no source name (Tasks 4 and 18); pasting the same source twice gives the same ids twice
+- Task 3: owner said yes and answered the four questions, team lead committed. Next: Tasks 5, 6, 7 before Task 4, by the owner's order

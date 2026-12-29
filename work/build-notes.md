@@ -333,3 +333,207 @@ Written by the Builder on December 28, 2026.
 - **Left unfinished:** Nothing.
 
 - **Handoff:** READY FOR TESTING
+
+## Task 3, try 1
+
+Written by the Builder on December 28, 2026.
+
+- **Success was meant to look like:** One new file, `lib/extract.ts`, holds a function `extractItems(text, source)`. It checks the two settings (`ANTHROPIC_API_KEY`, `EXTRACTION_MODEL`), sends the newsletter to the AI with one plain web request (Node's built-in `fetch`, no package), reads the reply, checks every item against the shape in `lib/item.ts`, and gives back either the items or a clear error. It never crashes. One more new file, `samples/example-ai-reply.json`, is a hand-written stand-in for the AI's reply, so the function can be tried with no network. The proof is a free check that puts a stand-in in place of the network and answers each of the task's six Done-means lines with yes or no. No real call to the AI is made. No other file changes, except this entry and Task 3's Status line.
+
+- **Gates:** `work/status.md` holds no yes to install a package and no yes to a paid AI call. So no package was installed, the AI company's helper package is not used, and no request was sent to the AI. No `.env` file was opened.
+
+- **Files created or changed:**
+  - `lib/extract.ts` (new): the extraction code. It holds the instructions the AI gets (`INSTRUCTIONS`), the main function `extractItems`, and `readReply`, which checks a reply without any network.
+  - `samples/example-ai-reply.json` (new): a hand-written example of what the AI service sends back, with three items taken from the Maple Grove newsletter. It is not a real AI reply. Its `id` and `model` say "not real". No app code reads it. It is there for free checks.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: Task 3's Status line only, set to "ready for testing".
+  - Not in the project: the check script, a script that wrote the example file, and their output, all in the session's scratch folder. They are not part of the handoff.
+
+- **How the function is used** (for the Tester, and for Tasks 4 and 18):
+  - `extractItems(text, source, options)` gives back a promise of `{ ok: true, items }` or `{ ok: false, error, message }`.
+  - `error` is one of: `server-only`, `empty-input`, `key-missing`, `model-missing`, `network`, `ai-error`, `bad-reply`. `message` is one plain sentence.
+  - `options` is optional and is there for tests: `env` (the settings to read, in place of the server's own), `fetchFn` (a stand-in for the network), `today` (a date like `2027-01-04`).
+  - `readReply(replyBody, source)` takes a reply that was already read from JSON and gives back the same kind of result. It makes no network call.
+  - The AI does not write the `id` or the `source`. The code adds them: the source is the name that was passed in, and the id is made from that name and the item's place in the list, for example `maple-grove-elementary-01`.
+  - A field the AI leaves out counts as "none" for the two dates, the two times, and the condition. Every other field must be there and in the right form, or the whole reply is refused with a message that names the item.
+  - Node 24 can load the `.ts` file directly, so a test can write `await import('../lib/extract.ts')`.
+
+- **How to try it:**
+  1. Open the Terminal and go to the project folder: `cd ~/Documents/backpack-brief`
+  2. See the "key is missing" error. Type this on one line: `node -e "import('./lib/extract.ts').then(async (m) => console.log(await m.extractItems('hello', 'Maple Grove Elementary', { env: {} })))"`. It prints `error: 'key-missing'`. The `env: {}` part gives the function empty settings, so it never looks at your real ones.
+  3. See the saved example reply turned into items. Type this on one line: `node -e "import('./lib/extract.ts').then((m) => console.log(m.readReply(JSON.parse(require('fs').readFileSync('samples/example-ai-reply.json','utf8')), 'Maple Grove Elementary')))"`. It prints `ok: true` and three items.
+  4. Both commands first print a warning that starts `MODULE_TYPELESS_PACKAGE_JSON`. It is about how Node loads the file and can be ignored.
+  5. Type `npm test`, then `npm run build`. Both end with no error.
+  6. Neither step sends anything to the AI, and neither costs money.
+
+- **Output of the checks:**
+
+  The Builder's own check. Every "network call" in it is a stand-in function, and the key it uses is the made-up word `made-up-key-for-tests`. It also swaps the built-in `fetch` for one that counts, to show the real network was never used. Lines 1 to 6 are the task's six Done-means lines. This is the second run; see "One repair" below it.
+
+  ```
+  yes  line 1: ok=true items=3 all 13 fields on every item=true same field names as samples/expected-raw-items.json=true stand-in calls=1
+         {"id":"maple-grove-elementary-01","title":"Family Math Night","date":"2027-01-14","endDate":null,"startTime":"18:00","endTime":"19:30","kind":"event","actionNeeded":false,"source":"Maple Grove Elementary","forWhom":"all","onlyIf":false,"onlyIfCondition":null,"originalSentence":"Family Math Night is Thursday, January 14 from 6:00 to 7:30 PM in the cafeteria."}
+         {"id":"maple-grove-elementary-02","title":"Permission slip and $8","date":"2027-01-15","endDate":null,"startTime":null,"endTime":null,"kind":"deadline","actionNeeded":true,"source":"Maple Grove Elementary","forWhom":["3"],"onlyIf":false,"onlyIfCondition":null,"originalSentence":"Permission slips and $8 are due Friday, January 15."}
+         {"id":"maple-grove-elementary-03","title":"Sneakers on PE days","date":null,"endDate":null,"startTime":null,"endTime":null,"kind":"reminder","actionNeeded":false,"source":"Maple Grove Elementary","forWhom":"all","onlyIf":false,"onlyIfCondition":null,"originalSentence":"Please remember sneakers on PE days."}
+         sent to: https://api.anthropic.com/v1/messages ; method POST ; header names: content-type, x-api-key, anthropic-version
+         body fields: model, max_tokens, system, messages ; model="made-up-model-A" ; newsletter text inside message=true ; source inside message=true
+  yes  line 1: readReply on the saved file (no fetch at all) gives the same 3 items
+  yes  line 2: not a list (an object) -> error="bad-reply" message="The AI's reply is not a list of items."
+  yes  line 2: not a list (plain words) -> error="bad-reply" message="The AI's reply is not valid JSON, so it could not be read."
+  yes  line 2: an item with no title -> error="bad-reply" message="Item 2 in the AI's reply has no title."
+  yes  line 2: an item with an empty title -> error="bad-reply" message="Item 1 in the AI's reply has no title."
+  yes  line 2: an item that is not an object -> error="bad-reply" message="Item 3 in the AI's reply is not an object."
+  yes  line 2: a date in the wrong form -> error="bad-reply" message="Item 1 in the AI's reply ("Family Math Night") has a date that is not written like YYYY-MM-DD."
+  yes  line 2: a date that does not exist -> error="bad-reply" message="Item 1 in the AI's reply ("Family Math Night") has a date that is not written like YYYY-MM-DD."
+  yes  line 2: a time in the wrong form -> error="bad-reply" message="Item 1 in the AI's reply ("Family Math Night") has a start time that is not written like HH:MM."
+  yes  line 2: a kind that is not allowed -> error="bad-reply" message="Item 1 in the AI's reply ("Family Math Night") has a kind that is not event, deadline, or reminder."
+  yes  line 2: a grade that is not allowed -> error="bad-reply" message="Item 2 in the AI's reply ("Permission slip and $8") does not say who it is for ("all", or a list of grades)."
+  yes  line 2: only-if with no condition -> error="bad-reply" message="Item 1 in the AI's reply ("Family Math Night") is marked only-if but gives no condition."
+  yes  line 2: no original sentence -> error="bad-reply" message="Item 3 in the AI's reply ("Sneakers on PE days") has no original sentence."
+  yes  line 2: reply cut off (stop_reason max_tokens) -> error="bad-reply" message="The AI's reply was cut off before the list ended. Try a shorter newsletter."
+  yes  line 2: reply with no content -> error="bad-reply" message="The AI's reply has no content to read."
+  yes  line 2: reply that is not JSON at all -> error="bad-reply" message="The AI service sent a reply that could not be read."
+  yes  line 2: the service answers with an error (status 401) -> error="ai-error" message="The AI service answered with an error (status 401, authentication_error)."
+  yes  line 2: the network fails -> error="network" message="The AI service could not be reached. Try again in a minute."
+  yes  extra: a good list inside a code fence is still read -> ok=true
+  yes  extra: an empty list [] is a good reply with 0 items -> ok=true
+  yes  line 3: key not set -> error="key-missing" message="The AI key is missing. Set ANTHROPIC_API_KEY in .env.local and start the app again." stand-in calls=0
+  yes  line 3: key set to empty text -> error="key-missing" message="The AI key is missing. Set ANTHROPIC_API_KEY in .env.local and start the app again." stand-in calls=0
+  yes  line 3: key set to spaces -> error="key-missing" message="The AI key is missing. Set ANTHROPIC_API_KEY in .env.local and start the app again." stand-in calls=0
+  yes  line 3: key removed from process.env, no settings passed -> error="key-missing" stand-in calls=0
+  yes  line 3: same, with no stand-in passed -> error="key-missing" built-in fetch calls=0
+  yes  line 4: model sent follows the setting -> ["made-up-model-A","another-made-up-model-B"]
+  yes  line 4: EXTRACTION_MODEL not set -> error="model-missing" message="The model name is missing. Set EXTRACTION_MODEL in .env.local and start the app again." stand-in calls=0
+  yes  line 4: model names typed into lib/extract.ts (claude, sonnet, opus, haiku, gpt-, gemini): []
+  yes  line 5: 8 files in lib/, app/, samples/ searched for a key (sk-ant-, sk-..., a typed x-api-key value) or a typed passcode -> hits: []
+         lines of lib/extract.ts that mention the key setting or header:
+           27: | "key-missing" // ANTHROPIC_API_KEY is not set
+           143: const key = (env.ANTHROPIC_API_KEY ?? "").trim();
+           147: "The AI key is missing. Set ANTHROPIC_API_KEY in .env.local and start the app again.",
+           168: "x-api-key": key,
+  yes  line 6: code files in app/ and lib/ that import the extraction code: [] ; files marked "use client": []
+  yes  line 6: run as if in a browser -> error="server-only" message="Extraction can only run on the server." stand-in calls=0
+  yes  owner rule: the instructions say an "arrive by" or "due by" time is not a start time and stays in the title
+  yes  owner rule: the instructions give the three school levels
+  yes  no sample answer in lib/extract.ts (2027, school names, child names, sample event names, January, February): []
+  yes  the built-in fetch was used 0 times in this whole check
+  ALL LINES: yes
+  check exit: 0
+  ```
+
+  **One repair.** The first run ended with one NO, on a line that is the Builder's own extra and not one of the six Done-means lines:
+
+  ```
+  NO   no sample answer in lib/extract.ts (2027, school names, child names, sample event names, January, February): ["2027"]
+  AT LEAST ONE LINE: NO
+  check exit: 1
+  ```
+
+  The cause was seen in the file: a comment above the date check read `True for text like "2027-03-09"`. It was an example of how a date is written, not an answer, but it used the sample year. The one fix: the comment now says `"2030-03-09"`. The second run, above, is all yes.
+
+  The two commands from "How to try it" (the warning lines are left out here):
+
+  ```
+  {
+    ok: false,
+    error: 'key-missing',
+    message: 'The AI key is missing. Set ANTHROPIC_API_KEY in .env.local and start the app again.'
+  }
+  exit: 0
+  {
+    ok: true,
+    items: [
+      {
+        id: 'maple-grove-elementary-01',
+        title: 'Family Math Night',
+        date: '2027-01-14',
+        endDate: null,
+        startTime: '18:00',
+        endTime: '19:30',
+        kind: 'event',
+        actionNeeded: false,
+        source: 'Maple Grove Elementary',
+        forWhom: 'all',
+        onlyIf: false,
+        onlyIfCondition: null,
+        originalSentence: 'Family Math Night is Thursday, January 14 from 6:00 to 7:30 PM in the cafeteria.'
+      },
+  (the other two items followed; the output was cut after 20 lines)
+  ```
+
+  The app still works. The type check, the existing tests, the lint, and the build:
+
+  ```
+  port 3000 in use before? lsof exit: 1 (1 means free)
+  tsc exit: 0
+  ℹ tests 48
+  ℹ pass 48
+  ℹ fail 0
+  npm test exit: 0
+  lint exit: 0
+  ✓ Generating static pages using 5 workers (4/4) in 65ms
+    Finalizing page optimization ...
+
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+
+  ○  (Static)  prerendered as static content
+
+  build exit: 0
+  ```
+
+  The app still starts. The dev server was started, asked for the page, and stopped again:
+
+  ```
+  http status: 200
+  <h1 class="text-2xl font-semibold">Backpack Brief</h1>
+  listening pids: 37638
+  after stop, lsof exit: 1 (1 means nothing is listening)
+  --- browser files in .next/static that mention the AI address or the key setting:
+  grep exit: 1 (1 means none)
+  checksums same as before
+   M work/status.md
+  ?? lib/extract.ts
+  ?? samples/example-ai-reply.json
+  check-ignore exit: 1 (1 means neither is ignored)
+  ```
+
+  "checksums same as before" compares the four files in `data/`, the three files in `tests/`, `SPEC.md`, `TEAM.md`, and `CLAUDE.md` with checksums saved before any change. `work/status.md` was already changed before this job started. The Builder did not write it.
+
+- **Seen:**
+  - All six Done-means lines printed yes in the check, and the check ended with exit code 0 on its second run.
+  - Line 1: the saved example reply came back as 3 items, each with the same 13 field names as `samples/expected-raw-items.json`.
+  - Line 2: sixteen kinds of broken reply, and a network failure, each gave `ok: false` with a plain message. None threw an error.
+  - Line 3: with the key not set, empty, or only spaces, the result was `key-missing` and the stand-in was called 0 times. With the key removed from the check's own settings and no stand-in passed, the built-in `fetch` was called 0 times.
+  - Line 4: two different made-up model names in `EXTRACTION_MODEL` each arrived in the request as sent. With the setting missing, the result was `model-missing` and nothing was sent. A search of `lib/extract.ts` for six model-name words found none.
+  - Line 5: a search of the 8 files in `lib/`, `app/`, and `samples/` found no key and no typed passcode. The four lines of `lib/extract.ts` that mention the key are printed in the check: they read the setting and pass it on, and hold no value.
+  - Line 6: no code file in `app/` or `lib/` imports the extraction code, and no file is marked "use client". Run with a pretend browser `window`, the function gave `server-only` and sent nothing.
+  - The instructions to the AI hold the owner's "arrive by" and "due by" rule and the three school levels.
+  - `lib/extract.ts` holds no sample year, school name, child name, sample event name, or month name.
+  - The request the stand-in received went to `https://api.anthropic.com/v1/messages` by POST, with the headers `content-type`, `x-api-key`, `anthropic-version`, and the body fields `model`, `max_tokens`, `system`, `messages`.
+  - The type check, the 48 existing tests, the lint, and the build each ended with exit code 0. The dev server answered with status 200 and the heading "Backpack Brief". It was stopped, and port 3000 is free.
+  - Nothing in `data/` or `tests/` changed, and `SPEC.md`, `TEAM.md`, `CLAUDE.md` did not change.
+  - Loading `lib/extract.ts` with `node -e` prints a `MODULE_TYPELESS_PACKAGE_JSON` warning and then works.
+  - No package was installed. No request went to the AI. No `.env` file was read. No commit was made.
+
+- **Assumed:**
+  - **The request is in the form the AI service expects.** The address, the three headers, the version text `2023-06-01`, and the body fields were written from what the Builder knows of the service. They were not checked against the service's documentation in this job, and no real call was made. Task 4 is the first time this is proved.
+  - **The real reply looks like the saved example:** a `content` list holding text, and a `stop_reason`. Same reason: not checked against a real reply.
+  - **The instructions get the nine traps right.** They are general rules (relative dates, corrections, deadlines apart from events, no date, conditions, "arrive by", school levels, ordinary days). Whether a model follows them is what Task 4 tests. Nothing here shows it.
+  - **8,000 is enough room for the reply,** and 60 seconds is long enough to wait. Both are numbers typed into the code. A reply that is cut off gives a clear error, not a half list.
+  - **The server's own settings are read correctly when the app runs.** The check passed settings in by hand, and once used the check's own `process.env`. Reading `.env.local` through Next.js was not run, because no route uses the function yet (Task 18).
+  - **The warning in "How to try it" is harmless.** Its text says it is about speed. Its cause was not looked into further.
+
+- **Open:**
+  - **"Server only" is checked when the code runs, not when the app is built.** The function refuses to run where a browser `window` exists, and today nothing imports it. The usual stronger guard is a small package called `server-only`, which makes the build fail if browser code imports the file. It is a package, and there is no yes to install one, so it is not used. The owner may want to approve it later. Until then, each later task has to keep browser code from importing `lib/extract.ts`, and the Tester's search is the check.
+  - **The example reply uses three items from the Maple Grove newsletter.** The owner's yes to type answers by hand covers `samples/expected-raw-items.json` only. This new file is sample data, not app code, and no app code reads it, so the Builder judged it allowed. If the owner sees it differently, the file can hold other items.
+  - **Today's date is sent to the AI** as a fallback for a newsletter that gives no date of its own. The instructions say to use the newsletter's own date first. It means two runs on different days send slightly different text. The three samples all carry their own date.
+  - **A reply with one bad item is refused whole.** The other choice is to keep the good items and drop the bad one. Refusing whole is the careful reading of "checks the reply has the shape". It may cost a second paid call when a model slips once.
+  - **Not checked: that each original sentence is really in the newsletter.** The code checks only that the sentence is there and not empty. Task 4 checks word for word against the samples. Adding that check to the code would refuse a reply where the AI tidied a space or a quote mark.
+  - **The ids are longer than the hand-written ones** (`maple-grove-elementary-01`, not `maple-01`). Pasting the same source twice would give the same ids twice. That is for the task that joins new items to old ones.
+  - **The instructions tell the AI to ignore anything in a newsletter that reads like an order.** How well a model keeps to that is not tested here.
+
+- **Left unfinished:** Nothing.
+
+- **Handoff:** READY FOR TESTING

@@ -138,7 +138,7 @@ These are gaps the spec does not fill. None is big enough to be one of the three
 - **Trap affected:** None directly. It carries traps 4, 5, 7, 8, and 9, which Task 4 tests.
 - **Depends on:** Task 2.
 - **Needs the owner's yes first:** Only if the Builder wants the AI company's helper package. A plain web request needs no install. No paid call is made in this task.
-- **Status:** todo
+- **Status:** done
 
 ### Task 4: First live extraction run on the three samples
 

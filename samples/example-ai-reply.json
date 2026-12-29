@@ -1,0 +1,18 @@
+{
+  "id": "msg_example_not_real",
+  "type": "message",
+  "role": "assistant",
+  "model": "example-model-not-real",
+  "content": [
+    {
+      "type": "text",
+      "text": "[\n  {\n    \"title\": \"Family Math Night\",\n    \"date\": \"2027-01-14\",\n    \"endDate\": null,\n    \"startTime\": \"18:00\",\n    \"endTime\": \"19:30\",\n    \"kind\": \"event\",\n    \"actionNeeded\": false,\n    \"forWhom\": \"all\",\n    \"onlyIf\": false,\n    \"onlyIfCondition\": null,\n    \"originalSentence\": \"Family Math Night is Thursday, January 14 from 6:00 to 7:30 PM in the cafeteria.\"\n  },\n  {\n    \"title\": \"Permission slip and $8\",\n    \"date\": \"2027-01-15\",\n    \"endDate\": null,\n    \"startTime\": null,\n    \"endTime\": null,\n    \"kind\": \"deadline\",\n    \"actionNeeded\": true,\n    \"forWhom\": [\n      \"3\"\n    ],\n    \"onlyIf\": false,\n    \"onlyIfCondition\": null,\n    \"originalSentence\": \"Permission slips and $8 are due Friday, January 15.\"\n  },\n  {\n    \"title\": \"Sneakers on PE days\",\n    \"date\": null,\n    \"endDate\": null,\n    \"startTime\": null,\n    \"endTime\": null,\n    \"kind\": \"reminder\",\n    \"actionNeeded\": false,\n    \"forWhom\": \"all\",\n    \"onlyIf\": false,\n    \"onlyIfCondition\": null,\n    \"originalSentence\": \"Please remember sneakers on PE days.\"\n  }\n]"
+    }
+  ],
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0
+  }
+}

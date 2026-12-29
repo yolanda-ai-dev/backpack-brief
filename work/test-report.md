@@ -314,3 +314,102 @@ Written by the Tester on December 28, 2026. This is a re-check the owner asked t
 - **Answer:** REVISE
 
 - **Reason:** Done-means line 9 fails. Expected: the Winter Band Concert is 2027-01-14 with start 18:30. What happened: in `samples/expected-raw-items.json`, item `ridgeview-04` has `"startTime": "18:00"`. The newsletter says "at 6:30 PM". The one fix: in `samples/expected-raw-items.json`, item `ridgeview-04`, change `"startTime": "18:00"` back to `"startTime": "18:30"`, and change nothing else. The Builder should also add a build-notes entry for the change, because the file now differs from the committed copy with no entry behind it. The other eleven lines pass.
+
+## Task 3, try 1
+
+Written by the Tester on December 28, 2026. Every command below was run in this job. Node was `v24.15.0`. Nothing was installed. No request went to the AI: every "network call" was a stand-in function written in the test, the key was the made-up word `made-up-key-for-tests`, and the test file swaps the built-in `fetch` for one that counts and refuses. No `.env` file was opened. The Builder's own check script and its output were not used.
+
+- **Handoff:** The entry "Task 3, try 1" exists in `work/build-notes.md`. Both files it names exist: `lib/extract.ts` and `samples/example-ai-reply.json`. Task 3's Status line in `work/tasks.md` says "ready for testing". `git status --short -- SPEC.md TEAM.md CLAUDE.md data/ lib/item.ts samples/expected-raw-items.json package.json` printed nothing, so none of those changed.
+
+- **The big question:** Yes. The task asked for a server-side function that takes newsletter text and a source name, asks the AI for a list of items, and checks the reply against the Task 2 shape. `extractItems(text, source)` in `lib/extract.ts` does that with one plain web request and no package, and gives back either the items or an error with a code and a plain sentence. It does no duplicate, conflict, or grade work, which the spec leaves to plain code. Nothing from a later task was built: there is no route, no passcode check, and no command that makes a live call.
+
+- **Findings:** The lines marked ✔ are what `npm test` printed in this job, from the new file `tests/extract.test.mjs`.
+
+  1. **Given a saved example reply (no network), the function returns items in the Task 2 shape: pass.**
+     - `✔ the saved example reply comes back as items through extractItems, with a stand-in for the network`
+     - `✔ every item from the saved example reply has exactly the thirteen fields of the Task 2 shape`
+     - `✔ items from the saved example reply have the same field names as samples/expected-raw-items.json`
+     - `✔ readReply reads a saved reply with no network call at all`
+     - Tried with something different: `✔ a made-up reply written in this test comes back with its own values` (a "Kite Festival" on 2031-04-09 from "Pine Hollow Academy", which is in no saved file), `✔ the values in the items are the values in the saved reply, not typed into the code`, `✔ fields the AI left out (dates, times, condition) come back as null, so all thirteen fields are there`, `✔ the source on every item is the source name that was passed in`, `✔ an id or a source written by the AI is not used`.
+     - The Builder's "How to try it" step 3, run by hand, printed: `true 3 maple-grove-elementary-01 | Family Math Night | 2027-01-14 ; maple-grove-elementary-02 | Permission slip and $8 | 2027-01-15 ; maple-grove-elementary-03 | Sneakers on PE days | null` and `exit: 0`.
+
+  2. **Given a broken reply (not a list, or an item with no title), the function returns a clear error and does not crash: pass.**
+     - Not a list: `✔ a reply that is an object, not a list, gives a clear error`, `✔ a reply that is plain words, not a list, gives a clear error`, `✔ a reply that is a number or a piece of text in JSON, not a list, gives a clear error`.
+     - No title: `✔ an item with no title gives a clear error that names the item` (the message holds "Item 2" and "no title"), `✔ an item whose title is empty, only spaces, null, or a number gives a clear error`, `✔ one bad item means no items come back at all, not a partial list`.
+     - Other broken replies, 20 wrong field values and 9 wrong reply bodies: `✔ a wrong value in any other field gives a clear error`, `✔ an entry that is null, a word, or a list instead of an item gives a clear error`, `✔ a reply that was cut off part way gives a clear error`, `✔ a reply with no content, empty content, or content that is not text gives a clear error`, `✔ a reply from the service that is not JSON at all gives a clear error`, `✔ an error answer from the service gives a clear error and no items`, `✔ a network that fails gives a clear error instead of throwing`, `✔ readReply does not throw for any broken thing it is handed`.
+     - In every case the result was `ok: false` with an error code and a sentence, and nothing was thrown.
+     - One thing seen that is not a broken reply, so it does not fail this line: calling the helper `readReply` with a good reply and **no source name** throws. Command: `node --no-warnings -e "import('./lib/extract.ts').then((m) => { try { console.log(m.readReply(<the saved reply>)); } catch (e) { console.log('THREW:', e.message); } })"`. It printed `THREW: Cannot read properties of undefined (reading 'toLowerCase')`. The main function `extractItems` checks the source first and gives `empty-input` (`✔ empty newsletter text or an empty source name gives a clear error and no network call`), so the crash can only be reached by code that calls `readReply` directly. See "Not checked" and the note for Task 4.
+
+  3. **With `ANTHROPIC_API_KEY` not set, the function returns a clear "key is missing" error and makes no network call: pass.**
+     - `✔ with the key not set, the answer is a clear "key is missing" error and the stand-in is never called`
+     - `✔ a key that is empty or only spaces counts as missing, and no call is made`
+     - `✔ with the key missing from the real settings of this test, and no stand-in passed, the real network is not touched`
+     - The Builder's "How to try it" step 2, run by hand, printed:
+
+       ```
+       {
+         ok: false,
+         error: 'key-missing',
+         message: 'The AI key is missing. Set ANTHROPIC_API_KEY in .env.local and start the app again.'
+       }
+       exit: 0
+       ```
+
+  4. **The model name comes from the `EXTRACTION_MODEL` setting, not from a name typed into the code: pass.**
+     - `✔ the model in the request is whatever EXTRACTION_MODEL says` (two made-up names, `made-up-model-one` and `quite-another-model-xyz-9`, each arrived in the request as given)
+     - `✔ with EXTRACTION_MODEL not set there is no fallback model: a clear error and no call`
+     - `✔ no model name is typed into the code in app/ or lib/`, `✔ lib/extract.ts reads the model from the EXTRACTION_MODEL setting`
+     - `grep -n -i -E "claude-|sonnet|opus|haiku|gpt-|gemini" lib/*.ts app/*.tsx` printed nothing, `grep exit: 1` (1 means none found). The one line that reads the setting: `lib/extract.ts:150:  const model = (env.EXTRACTION_MODEL ?? "").trim();`
+
+  5. **A search of the code finds no API key and no passcode: pass.**
+     - `git ls-files --cached --others --exclude-standard | grep -v -E '\.env|\.ico$|package-lock.json' | xargs grep -n -I -E "sk-ant-[A-Za-z0-9]|sk-[A-Za-z0-9_-]{20,}"` printed nothing, `grep exit: 1`. That list is every file Git tracks or would track. Files Git ignores, such as `.env.local`, are not in it and were not opened.
+     - A search of `lib/`, `app/`, and `samples/` for `passcode` or `password` printed nothing, `passcode grep exit: 1`.
+     - Every line in `lib/` and `app/` that mentions the key reads the setting or passes it on. None holds a value: `lib/extract.ts:27` (a comment), `:143  const key = (env.ANTHROPIC_API_KEY ?? "").trim();`, `:147` (the error sentence), `:168  "x-api-key": key,`.
+     - `✔ no file in the project holds something that looks like an API key`, `✔ no code file in app/ or lib/ sets a passcode`, `✔ the key in the request is the one from the settings, sent only in the x-api-key header`, `✔ the made-up key never shows up in any error message`.
+
+  6. **The function can only run on the server. No browser code imports it: pass.**
+     - `✔ where a browser window exists, the function refuses and sends nothing` (the result was `server-only` and the stand-in was called 0 times)
+     - `✔ no code file in app/ or lib/ imports the extraction code`, `✔ lib/extract.ts is not marked as browser code`, `✔ the key setting has no NEXT_PUBLIC_ name anywhere in app/ or lib/, so Next.js never hands it to the browser`
+     - `grep -rn -i "extract" app lib`, with the lines of `lib/extract.ts` itself left out, printed nothing, `grep exit: 1`. `grep -rn "use client" app lib` printed nothing, `grep exit: 1`.
+     - `npm run build` ended with `build exit: 0`. Then `grep -rl -E "api\.anthropic\.com|ANTHROPIC_API_KEY|EXTRACTION_MODEL" .next/static` printed nothing, `grep exit: 1`, so the files the browser gets hold nothing from the extraction code.
+     - How it is enforced: the function refuses when it runs where a `window` exists. Nothing stops browser code from importing the file when the app is built. Today nothing imports it. See the question for the owner under "Not checked".
+
+  **The owner's rule for this task** (December 28: an "arrive by" or "due by" time is not a start time, and the instructions to the AI must say so): `✔ the instructions to the AI say an "arrive by" or "due by" time is not a start time and stays in the title`. Also `✔ lib/extract.ts holds no answer from the sample newsletters` (no 2027, school name, child name, sample event name, or month name in the file). The school levels in rule 8 of the instructions match the owner's answer (K to 5, 6 to 8, 9 to 12); this was read by eye in `lib/extract.ts` line 91.
+
+- **Tests run:** `npm test`, once. `tests 94`, `pass 94`, `fail 0`, `npm test exit: 0`. That is 46 new tests in `tests/extract.test.mjs` (new in this job) plus the 48 older tests in `tests/setup.test.mjs`, `tests/expected-raw-items.test.mjs`, and `tests/expected-raw-items-times.test.mjs`, which all still pass. All are free tests. The last new test is `✔ the real network was never used by any test in this file`. No test was changed, skipped, or removed, and `npm test` was not run a second time. The run printed one warning, `[MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///.../lib/extract.ts is not specified and it doesn't parse as CommonJS.` The tests still load the file and pass. Also run: `./node_modules/.bin/tsc --noEmit --incremental false` printed nothing, `tsc exit: 0`. No live extraction test exists or was run.
+
+- **Traps:** This task affects no trap directly. No extraction ran, so each trap is "not run" here. Traps 4, 5, 7, 8, and 9 are first tested in Task 4, which needs the owner's yes.
+  1. Conflict: not run.
+  2. Duplicate: not run.
+  3. Different days: not run.
+  4. Relative dates: not run. The instructions hold a rule for it (rule 1). Whether a model follows it is not known.
+  5. Correction: not run. Rule 2 covers it. Not known whether a model follows it.
+  6. Not for these children: not run.
+  7. Conditional: not run. Rule 5 covers it. Not known whether a model follows it.
+  8. No date: not run. Rule 4 covers it. Not known whether a model follows it.
+  9. Deadline apart from event: not run. Rule 3 covers it. Not known whether a model follows it.
+
+- **Works well:**
+  - Both settings are checked before anything is sent, and there is no fallback model. A missing key or model costs nothing.
+  - Every failure comes back as a code plus one plain sentence, and the sentence names the item ("Item 2 in the AI's reply has no title."). Keep this for the paste form in Task 19.
+  - The `fetchFn` and `env` options let a test stand in for the network and the settings with no change to app code.
+  - The id and the source are made by the code, not by the AI, so a reply cannot set them.
+  - Error messages are built from the status number and the service's error type only. The made-up key never appeared in any message, even when the stand-in's error text held it.
+  - The Builder listed its own doubts under "Assumed" and "Open" instead of hiding them.
+
+- **Not checked:**
+  - **Whether the request is in the form the AI service expects** (the address, the three headers, the version text `2023-06-01`, the body fields) and whether a real reply looks like `samples/example-ai-reply.json`: not checked. No real call was made and the service's documentation was not read in this job. Task 4 is the first proof.
+  - **Whether a model follows the instructions:** not run. That is Task 4.
+  - **The 60-second time limit:** not run. A test would have to wait 60 seconds. The code passes a time limit to the request; that it gives the `network` error when the time runs out was not seen.
+  - **Reading the real settings from `.env.local` through Next.js:** not run. No route uses the function yet (Task 18), and the Tester does not open `.env.local`.
+  - **`npm run lint` and `npm run dev`:** not run. No Done-means line of Task 3 needs them, and Task 3 added no page. No program was left running.
+  - **Note for the Builder, not a failed check:** `readReply(reply)` with no source name throws (shown under finding 2). If Task 4 or Task 18 calls `readReply` directly, it should check the source name the way `extractItems` does.
+  - **Questions this task raises for the owner** (the team lead carries them):
+    1. "Server only" is checked when the code runs, not when the app is built. The stronger guard is the small package `server-only`, which needs a yes to install. Does the owner want it now, later, or not at all?
+    2. `samples/example-ai-reply.json` holds three Maple Grove items typed by hand. The owner's yes of December 28 for hand-typed answers covers `samples/expected-raw-items.json` only. No app code reads the new file. Is this file fine as it is?
+    3. One bad item makes the whole reply refused, so a single slip by the model could mean a second paid call. Is that the wanted behavior, or should good items be kept?
+    4. Pasting the same source twice gives the same ids twice (`maple-grove-elementary-01`). This matters for the later task that joins new items to old ones.
+
+- **Answer:** PASS
+
+- **Reason:** All six Done-means checks were run in this job and each one passed, with a test or a command behind each. Nothing in the Done means is unchecked. The things listed under "Not checked" belong to later tasks or to the owner.
