@@ -35,6 +35,7 @@ This is the short card. The record is "Approved by the owner" in `work/status.md
 - A district item for all students gets every child's tag.
 - An item for a grade no child is in, or from a school no child attends, is "Not applicable". It stays visible on its date, greyed out, with no child tag.
 - Task 8 always passes the district list to the duplicates and tagging functions.
+- Child tags, "Not applicable" marks, and conflicts are worked out again from the items and the family whenever the family changes, by the same plain code. Removing a child never deletes an item: the item stays and its tag goes.
 
 ## Conflicts
 
