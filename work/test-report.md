@@ -413,3 +413,97 @@ Written by the Tester on December 28, 2026. Every command below was run in this 
 - **Answer:** PASS
 
 - **Reason:** All six Done-means checks were run in this job and each one passed, with a test or a command behind each. Nothing in the Done means is unchecked. The things listed under "Not checked" belong to later tasks or to the owner.
+
+## Task 5, try 1
+
+Written by the Tester on December 28, 2026. Every command below was run in this job. Node was `v24.15.0`. Nothing was installed. No request went to the AI and no network was used: the new test file swaps the built-in `fetch` for one that counts and refuses. No `.env` file was opened. The Builder's own check script and its output were not used.
+
+- **Handoff:** The entry "Task 5, try 1" exists in `work/build-notes.md`. The one code file it names exists: `lib/duplicates.ts` (`ls -la` printed `4789 Dec 28 18:46 lib/duplicates.ts`). Task 5's Status line in `work/tasks.md` (line 179) says "ready for testing". The order (Tasks 5, 6, 7 before Task 4) is under "Approved by the owner" in `work/status.md`. `git status --short -- SPEC.md TEAM.md CLAUDE.md data/ samples/ lib/item.ts lib/extract.ts package.json tests/` printed only `?? tests/duplicates.test.mjs`, the file this job wrote, so none of the others changed.
+
+- **The big question:** Yes. The task asked for a plain-code function that takes a list of items and returns it with items that describe the same thing on the same date merged into one. `removeDuplicates(items)` in `lib/duplicates.ts` does that by comparing date, kind, only-if, times, grades, and title words. It asks no AI. It never looks at an item's id or source name, and its code holds no sample date, time, or name, so the answer is worked out and not typed in. Nothing from a later task was built.
+
+- **Findings:** All 28 tests in the new file `tests/duplicates.test.mjs` passed in the one `npm test` run of this job (`tests 122`, `pass 122`, `fail 0`). The names in quotes below are the test names in that file. The lines for single passing tests were filtered out of what the command showed, so the proof for each is the test's name in the file together with `fail 0`.
+
+  1. **Run on `samples/expected-raw-items.json`, the January 13 early release appears once: pass.**
+     - Tests: "before the function runs, the January 13 early release is in the saved file twice", "after the function runs, the January 13 early release appears once", "the saved list goes from 27 items to 26, and only one item is gone".
+     - The Builder's "How to try it" command, run by hand (printing a few fields of each January 13 item):
+
+       ```
+       27 in, 26 out
+       maple-04 | Early release | 12:15 | Maple Grove Elementary | "all" | Early release: Students will be dismissed at 12:15 PM on Wednesday, January 13 for teacher training.
+       ridgeview-03 | Regular full day |  | Ridgeview Middle School | "all" | Please note that Wednesday, January 13 is a regular full day at Ridgeview.
+       exit: 0
+       ```
+
+       One early release is left. The other January 13 item is Ridgeview's "Regular full day", which trap 3 needs and which was rightly not merged.
+
+  2. **The one item kept still has the 12:15 dismissal time and an original sentence: pass.**
+     - Tests: "the one early release kept still has the 12:15 dismissal time", "the one early release kept has an original sentence found word for word in the newsletter of its source", "the one early release kept still has all thirteen fields of an item".
+     - The output above shows it: `maple-04`, `12:15`, and the sentence "Early release: Students will be dismissed at 12:15 PM on Wednesday, January 13 for teacher training." The test found that sentence in `data/maple-grove-elementary.txt`.
+
+  3. **Family Math Night and the Winter Band Concert are both still in the list: pass.**
+     - Tests: "Family Math Night is still in the list, on 2027-01-14 from 18:00 to 19:30", "the Winter Band Concert is still in the list, on 2027-01-14 starting 18:30". Each is there once, with its date and times unchanged.
+
+  4. **The field trip (2027-01-22) and the permission slip (2027-01-15) are both still in the list: pass.**
+     - Tests: "the field trip is still in the list, dated 2027-01-22", "the permission slip is still in the list, dated 2027-01-15, with action needed", and "every item other than the two early releases comes out exactly as it went in, in the same order" (the other 25 items are the same, field for field).
+
+  5. **Running the function twice on the same list gives the same result both times: pass.**
+     - Tests: "running the function twice on the same list gives the same result both times", "the function does not change the list it is given", "running the function on its own result changes nothing".
+     - Also "whatever order the saved items come in, one early release is left and it has 12:15": the saved list was tried upside down and in 26 rotated orders. Every order gave 26 items and one early release with 12:15.
+
+  6. **The function makes no network call: pass.**
+     - Tests: "the only import in lib/duplicates.ts is a type, so no network code can be loaded" (the one import line is `import type { Item } from "./item";`), "the code of lib/duplicates.ts holds no word that reaches the network or the settings" (no `fetch`, `http`, `XMLHttpRequest`, `WebSocket`, `process.env`, and so on), and "the real network was never used by any test in this file" (the blocked `fetch` was called 0 times).
+
+  **Tried with something different** (made-up lists written inside the test, year 2031, schools that are in no saved file): "a made-up school item and a made-up district item for the same thing on the same day become one, and the time is kept" ("Garden Day" at 09:30 and "Garden Day for lower grades"), "the very same made-up item given twice comes out once", "the same made-up title on two different dates stays as two items", "two different made-up events on the same date, from different schools, stay as two items", "a made-up event and the made-up deadline that goes with it, on different dates, stay as two items", "two different made-up reminders with no date stay as two items", "an empty list comes back as an empty list", "a made-up list gives the same result on a second run and is left unchanged". And the two checks that the answer is not typed in: "the code of lib/duplicates.ts (comments left out) holds no answer from the sample newsletters", "the code of lib/duplicates.ts never looks at an item id or a source name".
+
+- **Tests run:** `npm test`, once. `tests 122`, `pass 122`, `fail 0`, `cancelled 0`, `skipped 0`, `npm test exit: 0`. That is 28 new tests in `tests/duplicates.test.mjs` (new in this job) plus the 94 older tests in `tests/setup.test.mjs`, `tests/expected-raw-items.test.mjs`, `tests/expected-raw-items-times.test.mjs`, and `tests/extract.test.mjs`, which all still pass. All are free tests. No test was changed, skipped, or removed, and `npm test` was not run a second time. The run printed the `MODULE_TYPELESS_PACKAGE_JSON` warning for `lib/duplicates.ts` and `lib/extract.ts`; the tests still load both files. Also run: `./node_modules/.bin/tsc --noEmit --incremental false` printed nothing, `tsc exit: 0`. No live extraction test exists or was run.
+
+- **Traps:** No extraction ran. Only trap 2 is reached by this task.
+  1. Conflict: not run. (Both January 14 items are still in the list for Task 7.)
+  2. Duplicate: **pass, from the saved hand-written results.** The app's plain code gave one January 13 early release, `maple-04`, with 12:15. Not run with a real AI reply; that is Tasks 4 and 8.
+  3. Different days: not run. (Ridgeview's "Regular full day" item was not merged away.)
+  4. Relative dates: not run.
+  5. Correction: not run.
+  6. Not for these children: not run.
+  7. Conditional: not run.
+  8. No date: not run.
+  9. Deadline apart from event: not run. (The field trip and the permission slip are both still in the list.)
+
+- **Works well:**
+  - The rule is general. It reads no id and no source name and holds no sample value, and it merged a made-up pair it had never seen.
+  - The item with more detail is kept, and a missing time is filled from the other item, so the 12:15 time survives in any order of the list.
+  - The list given is not changed and the order of the items is kept. Later tasks can rely on both.
+  - Items with no date are never merged, and a different kind or a disagreeing time keeps two items apart, which protects the January 14 pair.
+  - The Builder wrote the rule out in plain words in the build notes and listed its weak spots under "Open".
+
+- **Not checked:**
+  - **Whether a real AI reply gets merged:** not run. That is Task 4 (paid, needs the owner's yes) and Task 8. See probe C below: it is a real risk for trap 2.
+  - **Whether the kept item gets Lily's tag:** not run. Task 6 is not built. The kept item is the school's, for "all" of Maple Grove.
+  - **`npm run build`, `npm run lint`, `npm run dev`:** not run. No Done-means line of Task 5 needs them, and nothing imports `lib/duplicates.ts` yet. The type check passed. No program was started, so none had to be stopped.
+  - **Probes with made-up items.** None is a Done-means check, so none fails the task. They were run once by hand with `node -e` and printed:
+
+    ```
+    A same title, two schools, same day: in 2, out a@School One/Picture day/null
+    B one-word title: in 2, out b@School Two/Winter Band Concert/18:30
+    C differently worded titles: in 2, out a@School One/Early dismissal/12:15 ; b@The District/Early release for elementary schools/null
+    D same reminder, no date, twice: in 2, out a@School One/Bring sneakers/null ; b@School One/Bring sneakers/null
+    E different kind, same title and day: in 2, out a@School One/Early release/null ; b@The District/Early release/null
+    F order t1,t2,t3: in 3, out t1@School One/Band Concert/null ; t2@School One/Winter Concert/null
+    F order t3,t1,t2: in 3, out t3@School One/Winter Band Concert/null
+    ```
+
+    What they show:
+    - A: the same title at two different schools on the same day becomes one item, and the second school's item is lost. The Builder reported this.
+    - B: a one-word title ("Concert") is merged into a longer title that holds the word. The Builder reported this.
+    - C: if the AI words the two early releases differently ("Early dismissal" and "Early release for elementary schools"), they are **not** merged, and trap 2 would fail in a live run.
+    - D: the same reminder with no date, given twice, stays doubled.
+    - E: if the AI calls one early release an "event" and the other a "reminder", they are **not** merged.
+    - F: for three titles that overlap in part, the result depends on the order of the list (2 items in one order, 1 in the other). Each order still gives the same result every time it is run.
+  - **Questions this task raises for the owner** (the team lead carries them):
+    1. Two different schools with the same title on the same day are merged into one (probe A). Should the function merge only when one of the two sources is the district, or stay as it is? The Builder notes that Task 6 also needs to know which source is the district.
+    2. After a merge, only the kept item's original sentence is shown; the district's sentence is dropped. Is that fine?
+    3. Probes C and E: the match depends on the AI using nearly the same title words and the same kind for both newsletters. Nothing can be known until Task 4 runs. If trap 2 fails there, it comes back to this function or to the instructions in `lib/extract.ts`. No decision is needed now; the owner should know the risk.
+
+- **Answer:** PASS
+
+- **Reason:** All six Done-means checks were run in this job and each one passed, with tests behind each and all 122 free tests passing. Nothing in the Done means is unchecked. The probes and questions under "Not checked" are outside the six checks and belong to the owner or to later tasks.

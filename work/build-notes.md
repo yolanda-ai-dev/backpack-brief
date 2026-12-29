@@ -537,3 +537,137 @@ Written by the Builder on December 28, 2026.
 - **Left unfinished:** Nothing.
 
 - **Handoff:** READY FOR TESTING
+
+## Task 5, try 1
+
+Written by the Builder on December 28, 2026.
+
+- **Success was meant to look like:** One new file, `lib/duplicates.ts`, holds a plain function `removeDuplicates(items)`. It takes a list of items in the Task 2 shape and returns a new list where items that are the same thing on the same date are merged into one. It asks no AI and uses no network. The proof is a free check that runs the function on `samples/expected-raw-items.json` and answers each of the task's six Done-means lines with yes or no. No other file changes, except this entry and Task 5's Status line.
+
+- **Gates:** The task says no owner's yes is needed. The order (Tasks 5, 6, 7 before Task 4) is under "Approved by the owner" in `work/status.md`. No package was installed. No request went to the AI. No `.env` file was opened.
+
+- **The rule the code uses.** Two items are the same thing when all of these hold:
+  1. Both have a date, and it is the same date. An item with no date is never merged.
+  2. Same kind (event, deadline, or reminder).
+  3. Both are firm, or both are "only if".
+  4. The last day, the start time, and the end time do not disagree. A missing value never disagrees.
+  5. They can be for the same students: one is for "all", or their grade lists share a grade.
+  6. The titles say the same thing: after dropping small words ("a", "the", "for" and so on), every word of the shorter title is in the longer title.
+
+  When two items are merged, the one with more detail (last day, start time, end time) is kept, in the place of the earlier one. On a tie the first is kept. A last day or a time the kept item lacks is taken from the other. The order of the list does not change, and the list given is not changed.
+
+- **Files created or changed:**
+  - `lib/duplicates.ts` (new): `removeDuplicates(items)`, and `isSameThing(itemA, itemB)`, the rule on its own.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: Task 5's Status line only, set to "ready for testing".
+  - Not in the project: the check script and its logs, in the session's scratch folder. They are not part of the handoff.
+
+- **How to try it:**
+  1. Open a terminal in the `backpack-brief` folder.
+  2. Paste this as one line and press Enter:
+     `node -e "import('./lib/duplicates.ts').then(m => { const raw = JSON.parse(require('fs').readFileSync('samples/expected-raw-items.json','utf8')); const out = m.removeDuplicates(raw); console.log(raw.length, 'in,', out.length, 'out'); console.log(out.filter(i => i.date === '2027-01-13')); })"`
+  3. It should print `27 in, 26 out`, then the January 13 items. Only one of them is an early release, and it has `startTime: '12:15'`. (This one-line command was not run in this job. The check script below did the same steps and was run.)
+  4. In a test file, the function is loaded like this: `const { removeDuplicates } = await import('../lib/duplicates.ts');` then `removeDuplicates(items)` returns the new list.
+
+- **Output of the checks:**
+
+  First run of the check. Line 6 said NO:
+
+  ```
+  NO   6. The function makes no network call
+         network calls counted: 0; network words found in lib/duplicates.ts: Date; import lines: import type { Item } from "./item";
+  AT LEAST ONE: NO
+  check exit: 1
+  ```
+
+  The cause, seen in the output: the check searched the code for the word "Date", and that word is inside the field name `endDate`. A search confirmed it: `grep -n "Date" lib/duplicates.ts | grep -v "endDate"` printed nothing (exit 1). The code was not wrong; the check's word was too wide. The one fix: the check now looks for `new Date` and `Date.now`. `lib/duplicates.ts` was not changed between the two runs.
+
+  Second run, in full:
+
+  ```
+  items in: 27, items out: 26
+  ids no longer in the list: district-02 "Early release for elementary schools"
+  yes  1. The January 13 early release appears once
+         before: 2 (maple-04, district-02), after: 1 (maple-04)
+  yes  2. The one kept has the 12:15 time and an original sentence
+         {"id":"maple-04","title":"Early release","date":"2027-01-13","endDate":null,"startTime":"12:15","endTime":null,"kind":"event","actionNeeded":false,"source":"Maple Grove Elementary","forWhom":"all","onlyIf":false,"onlyIfCondition":null,"originalSentence":"Early release: Students will be dismissed at 12:15 PM on Wednesday, January 13 for teacher training."}
+  yes  3. Family Math Night and the Winter Band Concert are both still there
+         Family Math Night: 1 on 2027-01-14; Winter Band Concert: 1 on 2027-01-14
+  yes  4. The field trip (2027-01-22) and the permission slip (2027-01-15) are both still there
+         field trip: 1, permission slip: 1
+  yes  5. Running twice on the same list gives the same result
+         run 1 and run 2 the same text: true; run on its own output changes nothing: true; list given left unchanged: true
+  yes  6. The function makes no network call
+         network calls counted: 0; network words found in lib/duplicates.ts: none; import lines: import type { Item } from "./item";
+  --- extra
+  all other items untouched: true
+  reversed list: 26 items, early release kept: [["maple-04","12:15"]]
+  sample answers typed into the code lines of lib/duplicates.ts: none
+  made-up list: in 11, out 9: b@09:00 c d e f g h@18:00 i@19:00 j
+  empty list gives: []
+  isSameThing(maple-04, district-02): true
+  ALL SIX: yes
+  check exit: 0
+  ```
+
+  The made-up list in "extra" is a different newsletter, typed into the check, with the year 2030. Its pairs: a and b ("Book Fair" and "The book fair!", same day, one with a time) merged into one that has the 09:00 time. c (another day) stayed. d and e (no date) both stayed. f and g (3rd grade trip and 4th grade trip) both stayed. h and i (two concerts at different times) both stayed. j and k ("Picture day" at two different schools on the same day, no times) merged into one. See "Open" about j and k.
+
+  The rest of the project:
+
+  ```
+  --- type check
+  tsc exit: 0
+  --- tests
+  ℹ tests 94
+  ℹ pass 94
+  ℹ fail 0
+  --- lint
+  lint exit: 0
+  build exit: 0
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+  ```
+
+  The app still starts. The dev server was started, asked for the page, and stopped again:
+
+  ```
+  http status: 200
+  <h1 class="text-2xl font-semibold">Backpack Brief</h1>
+  listening pids: 39540
+  after stop, lsof exit: 1 (1 means nothing is listening)
+  pgrep next dev exit: 1 (1 means none left)
+  lines not OK above (none means checksums same as before)
+   M work/status.md
+  ?? lib/duplicates.ts
+  check-ignore exit: 1 (1 means not ignored)
+  ```
+
+  The checksum line compares the four files in `data/`, the four files in `tests/`, `SPEC.md`, `TEAM.md`, `CLAUDE.md`, the two files in `samples/`, and the two older files in `lib/` with checksums saved before any change. `work/status.md` was already changed before this job started. The Builder did not write it.
+
+- **Seen:**
+  - All six Done-means lines printed yes on the second run of the check, with exit code 0.
+  - 27 items went in and 26 came out. The only id that left is `district-02`. Every other item is the same as before, field for field.
+  - The item kept is `maple-04`, with start time 12:15 and its original sentence.
+  - The same result came out of two runs, the function run on its own output changed nothing, and the list given was not changed.
+  - With the list turned upside down, the kept item is still `maple-04` with 12:15.
+  - The real network was blocked and counted: 0 calls. The file has one import line, and it is a type only.
+  - The code lines of `lib/duplicates.ts` hold no sample year, school name, child name, time, or event name. One comment uses "Early release for elementary schools" as a worked example of how a title is split into words. It is a comment, not code.
+  - Type check, the 94 existing tests, lint, and build each ended with exit code 0. The dev server answered 200 with the heading "Backpack Brief", was stopped, and port 3000 is free.
+  - Nothing in `data/`, `tests/`, or `samples/` changed, and `SPEC.md`, `TEAM.md`, `CLAUDE.md`, `lib/item.ts`, `lib/extract.ts` did not change.
+  - No package was installed. No commit was made.
+
+- **Assumed:**
+  - **The title rule fits what a real AI reply will hold.** The rule was tried on the hand-written titles ("Early release" and "Early release for elementary schools"). A live run may word the two titles so that neither holds all the words of the other, for example "Early dismissal" and "Early release". Then the two would not be merged. Task 4 and Task 8 are the first time this is seen with real replies.
+  - **Keeping the item with more detail is what later tasks need.** Here that is the school's item, which is for the whole school. Task 6 has not been built, so its tagging of the kept item was not run.
+  - **The one-line command in "How to try it" works.** It was not run. The check script did the same steps.
+
+- **Open:**
+  - **Two different schools with the same title on the same day are merged.** In the made-up list, "Picture day" at School One and "Picture day" at School Two, same day, no times, became one item, and the second school's item was dropped. For a family with a child at each school that would lose one child's item. The sample newsletters hold no such pair, so no Done means is affected. The function cannot tell a school from the district today: an item holds only a source name. Two ways to settle it, for the owner to choose: (a) merge only when one of the two sources is the district, which means the function must be told which source name is the district; or (b) leave it as it is. Task 6 has the same need to know which source is the district, so the answer could serve both.
+  - **The dropped item's sentence is not kept.** After the merge, the kept item shows the school's sentence only. The district's sentence is gone. The item shape has one original sentence, and changing the shape is outside this task.
+  - **A one-word title matches any longer title that holds that word,** when the date, kind, and the rest also fit. For example "Concert" and "Winter Band Concert" on the same day with no disagreeing times would merge. Not seen in the samples.
+  - **Pasting the same newsletter twice** (noted in the Task 3 test report) would be merged by this function for dated items, because their titles and dates are equal. Items with no date would stay doubled. Not asked for by this task and not tested beyond the made-up list.
+
+- **Left unfinished:** Nothing.
+
+- **Handoff:** READY FOR TESTING

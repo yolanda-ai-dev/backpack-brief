@@ -4,7 +4,7 @@ The team lead updates this file after every step.
 
 ## Current task
 
-Task 5: Remove duplicates. Not started. (Task 3 is done. Order approved by the owner: Tasks 5, 6, 7, then Task 4.)
+Task 6: Match grades to children. Not started. (Tasks 3 and 5 are done. Order approved by the owner: Tasks 5, 6, 7, then Task 4.)
 
 ## Tries used (out of 3)
 
@@ -14,7 +14,7 @@ Goes up by one each time the task is handed to the Builder. Goes back to 0 when 
 
 ## Last verdict
 
-pass (Task 3, try 1)
+pass (Task 5, try 1)
 
 ## Next owner
 
@@ -24,7 +24,9 @@ The next owner is the one who works next: builder, tester, team lead, or owner. 
 
 ## Waiting for my approval
 
-Nothing is waiting right now. Task 3's commit and its four questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
+Nothing is waiting right now. Task 5's commit and its two questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
+
+Task 3's commit and its four questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
 
 The three points raised by Task 1, try 1 were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
 
@@ -65,6 +67,9 @@ The team lead writes one line for each yes: the date, what was approved, and its
 - **December 28, 2026. Answer on one bad item: keep it strict.** One bad item refuses the whole reply, as Task 3's Done means says.
 - **December 28, 2026. Answer on today's date: sending it to the AI as a fallback for a newsletter with no date of its own is fine.**
 - **December 28, 2026. Run the loop for Tasks 5, 6 and 7, one at a time, before Task 4.** They are free and do not depend on Task 4. Limit: Task 4 still waits for the owner's yes to paid calls. The loop stops at every human gate and waits for the owner's answer.
+- **December 28, 2026. Commit Task 5.** Limit: `lib/duplicates.ts`, `tests/duplicates.test.mjs`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md` only.
+- **December 28, 2026. Answer on the same title at two schools: choice (a).** Two items from two different schools are never merged. A merge happens only inside one source, or between a school and the district. Task 5 is not sent back. This is built as part of Task 6, where the code first knows which source is the district, and it is an extra check for Task 6, for the Builder and the Tester. Limit: in Task 6 the Builder may change `lib/duplicates.ts` for this rule only.
+- **December 28, 2026. Answer on the dropped sentence: dropping the district's original sentence after a merge is fine.** Limit: version 1.
 
 ## Owner checks on the live site
 
@@ -115,3 +120,7 @@ The loop's diary. The team lead adds one short line after every step: who worked
 - Task 3: builder built it (try 1), ready for testing, no BLOCKED. Four questions for the owner noted in the build notes. Handed to the tester
 - Task 3: tester said pass (try 1), 94 tests pass. Loop stopped at the commit gate, waiting for the owner. Notes for later tasks: `readReply` throws when called with no source name (Tasks 4 and 18); pasting the same source twice gives the same ids twice
 - Task 3: owner said yes and answered the four questions, team lead committed. Next: Tasks 5, 6, 7 before Task 4, by the owner's order
+- Task 5: gate checked (no yes needed), handed to the builder, try 1
+- Task 5: builder built it (try 1), ready for testing, no BLOCKED. Two questions for the owner noted in the build notes. Handed to the tester
+- Task 5: tester said pass (try 1), 122 tests pass. Loop stopped at the commit gate, waiting for the owner. Note for Task 4: the merge needs nearly the same title words and the same kind from both newsletters, so trap 2 may fail in a live run. Smaller notes in the test report: a one-word title merges into a longer one, a reminder with no date given twice stays doubled
+- Task 5: owner said yes and answered the two questions, team lead committed. The two-schools merge rule becomes an extra check for Task 6
