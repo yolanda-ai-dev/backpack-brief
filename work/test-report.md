@@ -649,3 +649,320 @@ Written by the Tester on December 28, 2026. Every command below was run in this 
 - **Answer:** PASS
 
 - **Reason:** All eight Done-means checks of Task 6 were run in this job and each one passed, with tests behind each. The owner's extra check passed with the district told, in every order tried, and everything Task 5 required still holds. All 177 free tests pass. Nothing in the Done means is unchecked. The one test that failed at the start contradicted the owner's written two-schools decision; it was replaced by three tests that keep its purpose, and that change is laid out above for the owner to accept or reverse at the commit gate. The limit in finding 9 (the rule needs the district list) is not counted as a fail because no code calls the function yet and the code cannot know the district unless told; it is question 2 for the owner and a must for Task 8.
+
+## Task 7, try 1
+
+Written by the Tester on December 28, 2026. Every command below was run in this job. Node was `v24.15.0`. Nothing was installed. No request went to the AI and no network was used: the test files swap the built-in `fetch` for one that counts and refuses. No `.env` file was opened. The Builder's own check script and its output were not used as evidence.
+
+- **Handoff:** The entry "Task 7, try 1" exists in `work/build-notes.md`. The two code files it names exist: `lib/conflicts.ts` (new) and `lib/duplicates.ts` (changed). Task 7's Status line in `work/tasks.md` says "ready for testing". The answer to Question 2 (Option A), the "arrive by" rule, and the extra check for Task 7 are under "Approved by the owner" in `work/status.md`. `git diff HEAD -- lib/duplicates.ts` shows one change only: the helper `sourcesAllowMerge` got the new rule and a comment (22 lines added, 1 removed). Checksums of `lib/*.ts`, `samples/*`, `data/*`, `SPEC.md`, `TEAM.md`, `CLAUDE.md` and `package.json` were taken at the start of this job and compared at the end: `checksums same as at the start`. This job wrote in `tests/` and in this file only.
+
+- **The big question:** Yes for the conflicts. `findConflicts(items, children)` in `lib/conflicts.ts` follows the owner's rule word for word: same date, different children at different schools, both with a start time, times overlap, one hour when there is no end time. On the sample it flags Family Math Night and the Winter Band Concert and nothing else. It holds no sample name, date or time. Nothing from a later task was built. For the extra merge rule: it holds for every pair of items, and trap 2 still passes, but in one order of three made-up items a district item for all students still ends up inside a school's item (finding 7).
+
+- **The six failing tests, and what was done about them.** This is said first because it changes tests.
+  - **What was seen.** `npm test`, run as the files were found, before this job wrote anything:
+
+    ```
+    ✖ two schools and the district with the same title: both schools stay, in every order of the three (0.952166ms)
+    ✖ two schools with different times and the district with no time: both schools stay with their own time, in every order (0.139584ms)
+    ✖ three schools and the district with the same title: all three schools stay, in every order of the four (0.206834ms)
+    ✖ a school and the district still merge into one, in both orders, and the school's item is the one kept (0.0825ms)
+    ✖ when the district gives a time and the school does not, the one item kept has the time (0.052375ms)
+    ✖ the district name is matched whatever its capital letters or spaces at the ends (0.05725ms)
+    ℹ tests 177
+    ℹ pass 171
+    ℹ fail 6
+    test at tests/duplicates-two-schools.test.mjs:79:1
+    test at tests/duplicates-two-schools.test.mjs:88:1
+    test at tests/duplicates-two-schools.test.mjs:97:1
+    test at tests/duplicates-two-schools.test.mjs:107:1
+      2 !== 1
+    test at tests/duplicates-two-schools.test.mjs:116:1
+      2 !== 1
+    test at tests/duplicates-two-schools.test.mjs:138:1
+      2 !== 1
+    exit: 1
+    ```
+
+  - **What it means.** The Builder's account is right. The Tester wrote these six in Task 6. Each one used the made-up district item `area()`, which is for all students (`forWhom: 'all'`), and each expected it to merge into a school's item. On December 28, 2026 the owner decided in writing that a school's item is never merged with a district item that is for all students. So the six tests and the owner's written decision cannot both be met. The code is not wrong on these six; the tests described the Task 6 behaviour the owner has since changed.
+  - **What was changed,** in `tests/duplicates-two-schools.test.mjs` only. No test was deleted or skipped. In each of the six, one thing changed: the made-up district item is now for a list of grades (`areaGrades()`, grades 2 and 3), which the owner's rule still allows to merge. The name of each test and every line of what it expects are word for word as before. Each of the six also got a partner test that runs the old input (the district item for all) and expects what the owner's new rule says. Test by test (line numbers are the new ones):
+    1. Line 96, "two schools and the district with the same title: both schools stay, in every order of the three". It protects: one school can never be merged into another by going through the district's item. Still protected, with a district item that can merge. Partner, line 106: "district for all: two schools and the district with the same title all stay, three items, in every order of the three".
+    2. Line 116, "two schools with different times and the district with no time: both schools stay with their own time, in every order". It protects: each school keeps its own time. Still protected. Partner, line 126: "district for all: ... all stay, and the district takes no school's time, in every order".
+    3. Line 136, "three schools and the district with the same title: all three schools stay, in every order of the four" (24 orders). Same protection with three schools. Partner, line 147: "district for all: three schools and the district with the same title all stay, four items, in every order of the four".
+    4. Line 158, "a school and the district still merge into one, in both orders, and the school's item is the one kept". It protects: the school-and-district merge that trap 2 needs, and that the school's item is kept. Still protected. Partner, line 168: "district for all: a school's item and a district item for all students stay as two items, in both orders".
+    5. Line 196, "when the district gives a time and the school does not, the one item kept has the time". It protects: a time the kept item lacks is taken from the other. Still protected. Partner, line 203: "district for all: when the district gives a time and the school does not, both stay and the school's item gets no time".
+    6. Line 228, "the district name is matched whatever its capital letters or spaces at the ends". It protects: the district name is compared without capital letters or end spaces. Still protected. Partner, line 235: "district for all: stays apart from a school's item also when the district name is written with other capital letters and spaces".
+  - **Eight more new tests in the same file,** for the owner's rule and for what Tasks 5 and 6 required: lines 176, 182, 190, 242, 257, 268, 281, 356. They are named in finding 7. The file went from 20 tests to 34.
+  - **Why this is not weakening a test so that it passes.** No expectation was loosened. The input of six tests changed because the owner changed which inputs may merge. What each test was for is still checked, and the old input is now checked against the owner's new rule. The Tester's contract forbids weakening a test so that it passes; it also says the owner's written decisions count. The owner's earlier yes ("the Tester's replaced test in `tests/duplicates.test.mjs` is fine") is limited to that one change, so it does not cover this one. **The owner should look at this change at the gate.** `git checkout tests/duplicates-two-schools.test.mjs` restores the file as it was; then the new merge rule cannot stay in `lib/duplicates.ts`.
+
+- **Findings:** All test names in quotes are in the new file `tests/conflicts.test.mjs` unless another file is named. Each one printed a `✔` line in the `npm test` run made after the tests were written (`tests 234`, `pass 233`, `fail 1`), except the one failing test named in finding 7. The table below was printed by a hand run of `removeDuplicates(raw, district)`, `tagItems(...)`, then `findConflicts(...)` on `samples/expected-raw-items.json`, with the sample family and the district name typed into the probe, not into the app. The columns are: id, date, last day, start time, end time, child names, not applicable, only-if, conflicts, title.
+
+  ```
+  27 in, 26 out
+  maple-01      2027-01-08            null  null  ["Lily"]                    [] | Spirit Day
+  maple-02      2027-01-12            null  null  ["Lily"]                    [] | Picture retakes
+  maple-03      2027-01-12            null  null  ["Lily"]                    [] | Picture retake order forms due
+  maple-04      2027-01-13            12:15 null  ["Lily"]                    [] | Early release
+  maple-05      2027-01-14            18:00 19:30 ["Lily"]                    ["ridgeview-04"] | Family Math Night
+  maple-06      2027-01-22            null  null  ["Lily"]                    [] | 3rd grade field trip to the Science Discovery Museum
+  maple-07      2027-01-15            null  null  ["Lily"]                    [] | Permission slip and $8
+  maple-08      2027-01-29            null  null  ["Lily"]                    [] | Lost and found items donated
+  maple-09      null                  null  null  ["Lily"]                    [] | Sneakers on PE days
+  ridgeview-01  2027-01-11 2027-01-13 15:15 16:45 ["Ava"]                     [] | Basketball tryouts
+  ridgeview-02  null                  null  null  ["Ava"]                     [] | Sports physical on file before basketball tryouts
+  ridgeview-03  2027-01-13            null  null  ["Ava"]                     [] | Regular full day
+  ridgeview-04  2027-01-14            18:30 null  ["Ava"]                     ["maple-05"] | Winter Band Concert
+  ridgeview-05  2027-01-14            null  null  ["Ava"]                     [] | Band students arrive by 5:45 PM in black bottoms and a white shirt
+  ridgeview-06  2027-01-21            17:00 19:00 ["Ava"]                     [] | Science Fair
+  ridgeview-07  2027-01-19            null  null  ["Ava"]                     [] | Science Fair project boards due
+  ridgeview-08  2027-01-15            null  null  ["Ava"]                     [] | Quarter ends
+  ridgeview-09  2027-01-22            null  null  ["Ava"]                     [] | Report cards go home
+  ridgeview-10  2027-01-29            null  null  ["Ava"]                     [] | 7th grade immunization records due to the nurse
+  ridgeview-11  2027-01-26            18:00 null  []              n/a         [] | High School Information Night
+  district-01   2027-01-18            null  null  ["Lily","Ava"]              [] | No school
+  district-03   2027-01-12            19:00 null  ["Lily","Ava"]              [] | School Board meeting
+  district-04   2027-01-19            null  null  ["Lily","Ava"]              [] | Bus Routes 12 and 27 pick up 10 minutes earlier
+  district-05   2027-02-12            null  null  ["Lily","Ava"]       onlyIf [] | Snow make-up day
+  district-06   2027-01-22            null  null  ["Lily","Ava"]              [] | Annual family survey closes
+  district-07   2027-02-01            null  null  []              n/a         [] | Kindergarten registration opens
+  --- flagged: [["maple-05","2027-01-14",["ridgeview-04"]],["ridgeview-04","2027-01-14",["maple-05"]]]
+  --- Ava only flagged: 0 ; Lily only flagged: 0 ; empty family flagged: 0
+  --- n/a and only-if moved to Jan 14 18:15: [["maple-05",false,false,["ridgeview-04"]],["ridgeview-04",false,false,["maple-05"]],["ridgeview-05",false,false,[]],["ridgeview-11",true,false,[]],["district-05",false,true,[]],["district-07",true,false,[]]]
+  probe exit: 0
+  ```
+
+  1. **Family Math Night and the Winter Band Concert on 2027-01-14 are each marked as in conflict with the other: pass.** Table lines `maple-05 ... ["ridgeview-04"]` and `ridgeview-04 ... ["maple-05"]`. Tests: "Family Math Night on 2027-01-14 is marked as in conflict with the Winter Band Concert", "the Winter Band Concert on 2027-01-14 is marked as in conflict with Family Math Night", "every conflict in the sample goes both ways: if A names B, B names A".
+  2. **No item on any other date is marked as a conflict: pass.** The "flagged" line holds two items, both on 2027-01-14; the 24 other lines show `[]`. Tests: "no item on any date other than 2027-01-14 is marked as a conflict", "exactly two items in the whole sample are marked as a conflict", "the band arrival item on January 14, which has no start time, is not part of a conflict", "on January 13 the 12:15 early release and the 15:15 basketball tryouts are not a conflict", "whatever order the saved items come in, the same two items are flagged and no other" (27 orders).
+  3. **An item marked not applicable is never part of a conflict: pass.** Table lines `ridgeview-11 ... n/a []` and `district-07 ... n/a []`. In the sample neither is near another timed item, so the check was also made harder: both were moved to 18:15 on January 14, and they still have no conflict and are named by no other item (the "moved" line above). Tests: "the two items marked not applicable in the sample have no conflict and are named by no other item", "a not applicable item moved to 18:15 on January 14 is still never part of a conflict".
+  4. **The only-if item (February 12) is never part of a conflict: pass.** Table line `district-05 2027-02-12 ... onlyIf []`. Moved to 18:15 on January 14, tagged Lily and Ava, it still has no conflict. Tests: "the only-if item on February 12 has no conflict and is named by no other item", "the only-if item moved to 18:15 on January 14 is still never part of a conflict".
+  5. **With a family of one child, no conflict is marked at all: pass.** Probe line `Ava only flagged: 0 ; Lily only flagged: 0 ; empty family flagged: 0`. Tests: "with a family of Ava only, no conflict is marked at all", "with a family of Lily only, no conflict is marked at all", "with an empty family, no conflict is marked at all, and an empty list gives an empty list".
+  6. **The function makes no network call: pass.** Tests: "the only imports in lib/conflicts.ts are types, so no network code can be loaded", "the code of lib/conflicts.ts holds no word that reaches the network or the settings", "the real network was never used by any test in this file" (the blocked `fetch` was called 0 times).
+  7. **Extra check from the owner (December 28, 2026): when removing duplicates, a school's item is never merged with a district item that is for all students, and trap 2 must still pass: fail, in one case.** All tests here are in `tests/duplicates-two-schools.test.mjs`, with made-up schools and the year 2031. Hand probe lines (the text in brackets is who the item is for):
+
+     ```
+     M1 school, district for all                                    -> oak("all"), areaAll("all")
+     M2 district for all, school                                    -> areaAll("all"), oak("all")
+     M3 school, district for grades                                 -> oak("all")
+     M4 district for grades, school                                 -> oak("all")
+     M5 two schools                                                 -> oak("all"), birch("all")
+     M6 school for grade 5 only, district for all                   -> oak(["5"]), areaAll("all")
+     M7 district for all with a time, school without                -> areaAll("all" 09:00), oak("all")
+     M8 school, district for all, list of districts left out -> oak
+     M9 district for all, twice                                     -> areaAll("all")
+     M10 district for grades, district for all, school              -> oak("all")
+     M11 district for all, district for grades, school              -> areaAll("all"), oak("all")
+     M12 school, district for grades, district for all              -> oak("all"), areaAll("all")
+     M13 district for grades, district for all (no school)          -> areaG(["K","5"])
+     M1 tags: oak:Noor  areaAll:Noor+Kai
+     M10 tags: oak:Noor
+     M11 tags: areaAll:Noor+Kai  oak:Noor
+     ```
+
+     (M8 was first run with a mistake in the probe itself, which still passed the district list. It was run again correctly; the line above is from the second run.)
+     - **What passes.** For any two items, the rule holds: M1, M2, M6, M7. Tests: the six partner tests named above, and "district for all: both items come out exactly as they went in", "district for all: a school's item for one grade only and a district item for all students stay as two items", "district for all: after the duplicates step, a child at another school still has the district's item" (M1 tags: Kai keeps the district's item), "district for all: a second run gives the same result and the lists given are not changed".
+     - **Trap 2 still passes.** `27 in, 26 out`, one early release, `maple-04`, `12:15`. Tests: "with the district told, the January 13 early release appears once and has 12:15", "with the district told, whatever order the saved items come in, one early release is left and it has 12:15" (27 orders), "with the district told, no district item for all students in the saved list is merged away".
+     - **What Tasks 5 and 6 required still holds.** Two different schools are never merged (M5; tests at lines 85, 90, 96, 116, 136). A school's item and a district item that is not for all still merge, and the school's item is kept (M3, M4; tests at lines 158, 196, 228, and "a school's item for a list of grades and a district item for a list of grades merge only when they share a grade"). The same source twice still merges (M9; lines 211, 216). With the list of districts left out the result is as in Task 5 (M8; "with the list of districts left out, a school's item and a district item for all students merge as in Task 5"). All 30 tests of `tests/duplicates.test.mjs` pass unchanged.
+     - **What fails.** Test "district for all: with a second district item for a list of grades and a school's item, a district item for all students is still there, in every order of the three" (line 257):
+
+       ```
+       ✖ district for all: with a second district item for a list of grades and a school's item, a district item for all students is still there, in every order of the three (0.464083ms)
+       test at tests/duplicates-two-schools.test.mjs:257:1
+         +   'area-grades,area,oak -> oak'
+       ```
+
+       Three made-up items with the same title on the same day: a district item for grades 2 and 3, a district item for all students, and a school's item. In five of the six orders two items come out, and one is the district's item for all. In the order "district for grades, district for all, school" (M10) one item comes out: the school's. The cause, seen in `lib/duplicates.ts`: the two district items merge first (same source, allowed), and `mergeTwo` keeps the first one, which is for grades. That merged item is no longer "for all", so `sourcesAllowMerge` lets it merge into the school's item. The district's item for all students is now inside the school's item, and the child at the other school has nothing (M10 tags: `oak:Noor`, Kai gets no item). That is the loss the owner's rule is there to stop, and the result depends on the order of the list. In Task 6 the same kind of path ("by going through the district's item") was counted as part of the rule and tested in every order, so it is counted here too. The sample newsletters hold no such trio.
+
+- **Tests run:** `npm test`, for two different purposes, and both results are reported here.
+  - First, as the files were found: `tests 177`, `pass 171`, `fail 6`, exit 1 (output above).
+  - Second, after the new tests were written and the six old tests were changed: `tests 234`, `pass 233`, `fail 1`, `cancelled 0`, `skipped 0`, `npm test exit: 1`. The one failure is the new test at line 257, named in finding 7. The command line that made this run called `npm test` a second time straight after, only to count the `✔` lines (233). No test was edited between or after, and the result was the same.
+  - Tests per file (counted with `grep -cE "^test\("`): `tests/conflicts.test.mjs` 43 (new), `tests/duplicates-two-schools.test.mjs` 34 (was 20: six changed, fourteen added), `tests/child-tags.test.mjs` 33, `tests/duplicates.test.mjs` 30, `tests/expected-raw-items-times.test.mjs` 5, `tests/expected-raw-items.test.mjs` 36, `tests/extract.test.mjs` 46, `tests/setup.test.mjs` 7. All are free tests. No live extraction test exists or was run.
+  - Also run: `./node_modules/.bin/tsc --noEmit --incremental false` printed nothing, `tsc exit: 0`.
+
+- **Traps:** No extraction ran. Everything below is from the saved hand-written results only.
+  1. Conflict: **pass, from the saved hand-written results.** The app's plain code marked `maple-05 "Family Math Night"` (18:00 to 19:30, Lily) and `ridgeview-04 "Winter Band Concert"` (18:30, Ava) on 2027-01-14, each naming the other, and no other item. Not run with a real AI reply, and not seen on a page (Task 14).
+  2. Duplicate: **pass, from the saved hand-written results.** With the district told, one January 13 early release came out, `maple-04`, with 12:15. Not run with a real AI reply. See the note on trap 2 under "Not checked".
+  3. Different days: **pass, from the saved hand-written results.** On January 13: `maple-04 "Early release" 12:15` tagged Lily only, `ridgeview-03 "Regular full day"` tagged Ava only. The 33 tests of `tests/child-tags.test.mjs` pass unchanged.
+  4. Relative dates: not run.
+  5. Correction: not run.
+  6. Not for these children: **pass, from the saved hand-written results.** `ridgeview-11` and `district-07` came out with no child name and not applicable, no other item did, and neither is part of a conflict.
+  7. Conditional: not run. (The only-if item is never part of a conflict; that is finding 4, not this trap.)
+  8. No date: not run.
+  9. Deadline apart from event: not run.
+
+- **Works well:**
+  - `lib/conflicts.ts` is short and reads like the owner's rule, in the same order. It holds no name, date or time from the samples, and it never reads a title or a source.
+  - The result does not depend on the order of the items or of the two items in a pair. Every conflict goes both ways.
+  - The lists given are not changed, the order is kept, and one field is added (`conflictsWith`).
+  - Made-up cases came out right: touching ends are not an overlap, one hour for no end time, different dates, missing start times, two children at one school, one child only, an item over several days. The tests moved the Winter Band Concert to 19:30 and to another day, and the conflict went away, so the answer is worked out and not typed in.
+  - The change to `lib/duplicates.ts` is small and inside one helper. For any two items it does what the owner asked, and trap 2 was kept.
+  - The Builder reported the six failing tests plainly, named the cause correctly, and did not touch `tests/`.
+
+- **Not checked:**
+  - **A real AI reply:** not run. Tasks 4 and 8.
+  - **The conflict flag on a page:** not run. No page uses this code yet (Task 14). Not checked in a real browser.
+  - **`npm run build`, `npm run lint`, `npm run dev`:** not run. No Done-means line of Task 7 needs them, and no file in `app/` imports the new code. The type check passed. No program was started, so none had to be stopped (`lsof -i :3000` exit 1, nothing listening).
+  - **The Builder's one-line "How to try it" command:** not run as typed. The probe above did the same steps.
+  - **Probes with made-up or changed items.** None is a Done-means check. Run once by hand:
+
+    ```
+    --- if the band arrival item had start 17:45: [["maple-05",["ridgeview-04","ridgeview-05"]],["ridgeview-04",["maple-05"]],["ridgeview-05",["maple-05"]]]
+    P7 if the district early release came back as for all: 27 items; early releases on Jan 13: [["maple-04","12:15"],["district-02",null]]
+    C1 district for all 09:00 and school 09:00: areaAll:[oak] oak:[areaAll]
+    C2 two district items for all, both 09:00: areaAll:[areaAll2] areaAll2:[areaAll]
+    C3 two schools 09:00 and 09:30: oak:[birch] birch:[oak]
+    C4 two items with the same id at two schools: same:[same] same:[same]
+    ```
+
+    What they show:
+    - Band arrival: if a live AI reply gives the "arrive by 5:45 PM" item a start time of 17:45, it is flagged against Family Math Night, and trap 1 then shows a third item. The owner's "arrive by" rule in the AI's instructions is what prevents this. A note for Task 4.
+    - P7, **a note on trap 2 for Task 4:** with the owner's new rule, trap 2 now also depends on the AI saying the district's early release is for a list of grades. If a live reply marks it "for all", the two early releases are not merged and trap 2 fails.
+    - C1 and C2: a district item for all students counts as belonging to every child. So it is flagged against a school's item at the same time, and two district items at the same time are flagged against each other. The Builder reported this. The sample has no such pair.
+    - C4: when two items have the same id, each one's conflict list names that id, which is also its own. The Task 3 report noted that pasting the same source twice gives the same ids twice. For Task 14 and the task that joins new items to old ones.
+    - M13 (in finding 7): two district items with the same title and day, one for all and one for grades, merge into one, and who it is for depends on which came first. This comes from Task 5's merge and is the root of the failing case.
+  - **Questions this task raises for the owner** (the team lead carries them):
+    1. **The six changed tests.** Is changing their made-up district item from "for all" to "for a list of grades", and adding a partner test for each, fine? (It follows from your district-for-all decision.)
+    2. **A district item in a conflict (C1, C2).** Choose: (a) leave it, so a district event at the same time as a school event is flagged, and two district events at the same time are flagged; or (b) only two items from two different schools can conflict, and a district item is never part of one. The spec says "clashes between schools".
+    3. **The failing case in finding 7.** The Tester counted it as part of your rule because the child at the other school loses the item. If you see it as outside the rule (the district would have to say the same thing twice, once for all and once for some grades), say so, and the test at line 257 is the only thing between this task and a pass.
+    4. **An item over several days** counts on each of its days at its times (the Builder's assumption). Your rule says "same date" and is silent on this. Nothing in the sample depends on it.
+
+- **Answer:** REVISE
+
+- **Reason:** All six Done-means checks of Task 7 were run in this job and each one passed. The owner's extra check fails in one case. The check: when removing duplicates, a school's item is never merged with a district item that is for all students. Expected: with a school's item, a district item for all students, and a second district item for a list of grades (same title, same day), a district item for all students is still in the result in every order. What happened: in the order "district for grades, district for all, school" one item came out, the school's (`area-grades,area,oak -> oak`), and the child at the other school gets nothing. The one fix, in `lib/duplicates.ts` only: when two items from a district are merged and either one is for all students, the merged item must be for all students, so that it can never afterwards merge into a school's item. Nothing in `lib/conflicts.ts` needs to change. When unsure between pass and revise, the Tester's contract says to choose the more careful one.
+
+## Task 7, try 2
+
+Written by the Tester on December 28, 2026. Every command below was run in this job. Node was `v24.15.0`. Nothing was installed. No request went to the AI and no network was used: the test files swap the built-in `fetch` for one that counts and refuses. No `.env` file was opened. The Builder's own probe and its output were not used as evidence.
+
+- **Handoff:** The entry "Task 7, try 2" exists in `work/build-notes.md`. The one code file it names as changed exists: `lib/duplicates.ts`. `lib/conflicts.ts` exists and the entry says it was not changed in try 2. Task 7's Status line in `work/tasks.md` says "ready for testing". `work/status.md` says Tries used 2 out of 3, and the extra check for Task 7 is under "Approved by the owner". `git diff HEAD -- lib/duplicates.ts` shows two changes in the whole file: the helper `sourcesAllowMerge` (try 1) and the helper `mergeTwo` (try 2), `35 insertions(+), 1 deletion(-)`, which matches the Builder's count. In `mergeTwo` the try 2 change is: a flag `bothFromDistrict`, and the merged item's "who it is for" is set to "all" when both items are from a district and either one is for all students. Nothing else in the file changed. Checksums of `lib/*.ts`, `samples/*`, `data/*`, `SPEC.md`, `TEAM.md`, `CLAUDE.md`, `package.json`, the eight test files that existed, `work/tasks.md`, `work/status.md` and `work/build-notes.md` were taken at the start of this job and compared at the end: `checksums same as at the start`. This job wrote one new file in `tests/` and this entry, nothing else.
+
+- **The big question:** Yes. `findConflicts` in `lib/conflicts.ts` follows the owner's rule (Question 2, Option A) and on the sample flags Family Math Night and the Winter Band Concert and nothing else. The owner's extra merge rule now holds for pairs and for the three-item case that failed in try 1, in every order. The fix is the one change the try 1 reason named, in the one helper, and it is general: it compares sources and "who it is for", and holds no name or date. Nothing from a later task was built.
+
+- **Earlier findings (Task 7, try 1), one by one:**
+  1. Finding 1 (the two January 14 items name each other): passed in try 1, **still passes**. Not touched by the fix.
+  2. Finding 2 (no other date): passed, **still passes**.
+  3. Finding 3 (not applicable never in a conflict): passed, **still passes**.
+  4. Finding 4 (only-if never in a conflict): passed, **still passes**.
+  5. Finding 5 (one child, no conflict): passed, **still passes**.
+  6. Finding 6 (no network call): passed, **still passes**.
+  7. Finding 7 (the owner's extra check; failed in the order "district for grades, district for all, school"): **fixed.** The test at line 257 of `tests/duplicates-two-schools.test.mjs` now passes, unchanged. Probe line then: `M10 ... -> oak("all")`, `M10 tags: oak:Noor`. Probe line now: `M10 district for grades, district for all, school -> areaG("all"), oak("all")   tags: areaG:Noor+Kai  oak:Noor`. Kai, the child at the other school, has the district's item again.
+  - **Did the fix break anything else: no, as far as was checked.** All 234 tests that existed before this job pass unchanged, the sample result is the same as in try 1 (26 items, the same two flagged), and 15 new tests aimed at the fix pass. One thing the fix changed on purpose is noted under finding 7 below (M13).
+
+- **Findings:** The lines marked ✔ are what `npm test` printed in this job. Test names in quotes with no file named are in `tests/conflicts.test.mjs` (written in try 1, not changed). The table is from a hand run of `removeDuplicates(raw, district)`, `tagItems(...)`, then `findConflicts(...)` on `samples/expected-raw-items.json`, with the sample family and the district name typed into the probe, not into the app. It shows every item that has a start time, is not applicable, is only-if, or is on January 13 or 14. The columns are: id, date, last day, start time, end time, child names, not applicable, only-if, conflicts, title.
+
+  ```
+  27 in, 26 out
+  maple-04      2027-01-13            12:15 null  ["Lily"]                   [] | Early release
+  maple-05      2027-01-14            18:00 19:30 ["Lily"]                   ["ridgeview-04"] | Family Math Night
+  ridgeview-01  2027-01-11 2027-01-13 15:15 16:45 ["Ava"]                    [] | Basketball tryouts
+  ridgeview-03  2027-01-13            null  null  ["Ava"]                    [] | Regular full day
+  ridgeview-04  2027-01-14            18:30 null  ["Ava"]                    ["maple-05"] | Winter Band Concert
+  ridgeview-05  2027-01-14            null  null  ["Ava"]                    [] | Band students arrive by 5:45 PM in black bottoms and a white shirt
+  ridgeview-06  2027-01-21            17:00 19:00 ["Ava"]                    [] | Science Fair
+  ridgeview-11  2027-01-26            18:00 null  []              n/a        [] | High School Information Night
+  district-03   2027-01-12            19:00 null  ["Lily","Ava"]             [] | School Board meeting
+  district-05   2027-02-12            null  null  ["Lily","Ava"]      onlyIf [] | Snow make-up day
+  district-07   2027-02-01            null  null  []              n/a        [] | Kindergarten registration opens
+  --- flagged: [["maple-05","2027-01-14",["ridgeview-04"]],["ridgeview-04","2027-01-14",["maple-05"]]]
+  --- early releases on Jan 13: [["maple-04","Maple Grove Elementary","12:15",["Lily"]]]
+  --- reversed list early releases: [["maple-04","12:15"]]
+  --- Ava only flagged: 0 ; Lily only flagged: 0 ; empty family flagged: 0
+  --- not applicable: [["ridgeview-11",[],[]],["district-07",[],[]]]
+  --- only-if: [["district-05","2027-02-12",[]]]
+  --- n/a and only-if moved to Jan 14 18:15: [["maple-05",false,false,["ridgeview-04"]],["ridgeview-04",false,false,["maple-05"]],["ridgeview-05",false,false,[]],["ridgeview-11",true,false,[]],["district-05",false,true,[]],["district-07",true,false,[]]]
+  --- concert moved to 19:30, flagged: []
+  probe exit: 0
+  ```
+
+  1. **Family Math Night and the Winter Band Concert on 2027-01-14 are each marked as in conflict with the other: pass.** Table lines `maple-05 ... ["ridgeview-04"]` and `ridgeview-04 ... ["maple-05"]`. `✔ Family Math Night on 2027-01-14 is marked as in conflict with the Winter Band Concert`, `✔ the Winter Band Concert on 2027-01-14 is marked as in conflict with Family Math Night`. With the concert moved to 19:30 in the probe, nothing is flagged, so the answer is worked out and not typed in.
+  2. **No item on any other date is marked as a conflict: pass.** The "flagged" line holds two items, both on 2027-01-14. `✔ no item on any date other than 2027-01-14 is marked as a conflict`, `✔ exactly two items in the whole sample are marked as a conflict`. New in this job, in `tests/duplicates-district-for-all.test.mjs`: `✔ on the saved sample, after all three steps, the only two items marked as a conflict are the two on 2027-01-14, each naming the other`.
+  3. **An item marked not applicable is never part of a conflict: pass.** Probe line `not applicable: [["ridgeview-11",[],[]],["district-07",[],[]]]`, and the "moved" line: at 18:15 on January 14 both still have no conflict and no item names them. `✔ the two items marked not applicable in the sample have no conflict and are named by no other item`, `✔ a not applicable item moved to 18:15 on January 14 is still never part of a conflict`.
+  4. **The only-if item (February 12) is never part of a conflict: pass.** Probe line `only-if: [["district-05","2027-02-12",[]]]`, and the "moved" line. `✔ the only-if item on February 12 has no conflict and is named by no other item`, `✔ the only-if item moved to 18:15 on January 14 is still never part of a conflict`.
+  5. **With a family of one child, no conflict is marked at all: pass.** Probe line `Ava only flagged: 0 ; Lily only flagged: 0 ; empty family flagged: 0`. `✔ with a family of Ava only, no conflict is marked at all`, `✔ with a family of Lily only, no conflict is marked at all`, `✔ with an empty family, no conflict is marked at all, and an empty list gives an empty list`.
+  6. **The function makes no network call: pass.** `✔ the only imports in lib/conflicts.ts are types, so no network code can be loaded`, `✔ the code of lib/conflicts.ts holds no word that reaches the network or the settings`. By hand: `grep -n "^import" lib/conflicts.ts lib/duplicates.ts` printed three lines, all `import type`. `grep -nE "fetch|http|XMLHttpRequest|WebSocket|process\.env|require\(" lib/conflicts.ts lib/duplicates.ts` printed nothing, `grep exit: 1` (1 means none found). The last test of each test file that blocks the network passed, so the blocked `fetch` was called 0 times.
+  7. **Extra check from the owner (December 28, 2026): when removing duplicates, a school's item is never merged with a district item that is for all students, and trap 2 must still pass: pass.** Hand probe with made-up items (the text in brackets is who the item is for after the duplicates step; "tags" is who gets each item, for Noor at Oak Hollow School and Kai at Birch Lane Middle):
+
+     ```
+     M1 school, district for all                                    -> oak("all"), areaAll("all")    tags: oak:Noor  areaAll:Noor+Kai
+     M2 district for all, school                                    -> areaAll("all"), oak("all")    tags: areaAll:Noor+Kai  oak:Noor
+     M3 school, district for grades                                 -> oak("all")    tags: oak:Noor
+     M4 district for grades, school                                 -> oak("all")    tags: oak:Noor
+     M5 two schools                                                 -> oak("all"), birch("all")    tags: oak:Noor  birch:Kai
+     M9 district for all, twice                                     -> areaAll("all")    tags: areaAll:Noor+Kai
+     M10 district for grades, district for all, school              -> areaG("all"), oak("all")    tags: areaG:Noor+Kai  oak:Noor
+     M11 district for all, district for grades, school              -> areaAll("all"), oak("all")    tags: areaAll:Noor+Kai  oak:Noor
+     M12 school, district for grades, district for all              -> oak("all"), areaAll("all")    tags: oak:Noor  areaAll:Noor+Kai
+     M12b school, district for all, district for grades             -> oak("all"), areaAll("all")    tags: oak:Noor  areaAll:Noor+Kai
+     M12c district for grades, school, district for all             -> oak("all"), areaAll("all")    tags: oak:Noor  areaAll:Noor+Kai
+     M12d district for all, school, district for grades             -> areaAll("all"), oak("all")    tags: areaAll:Noor+Kai  oak:Noor
+     M13 district for grades, district for all (no school)          -> areaG("all")    tags: areaG:Noor+Kai
+     M14 district for grades twice                                  -> areaG(["K","5"])    tags: areaG:Noor
+     M8 school, district for all, list of districts left out        -> oak
+     M15 district grades, district all, list left out               -> areaG(["K","5"])
+     ```
+
+     - **The case that failed in try 1 now passes.** All six orders of the three items (M10, M11, M12, M12b, M12c, M12d) give two items, the school's and one district item for all, and Kai has the district's item in each. `✔ district for all: with a second district item for a list of grades and a school's item, a district item for all students is still there, in every order of the three` (in `tests/duplicates-two-schools.test.mjs`, line 257, not changed).
+     - **Checked again with something different,** in the new file `tests/duplicates-district-for-all.test.mjs` (other made-up schools, a district called "Lakeshore Unified", the year 2032): `✔ a school, a district item for all, and a district item for some grades: two items come out in every order, the school's and one district item for all`, `✔ in every order of those three, the child at the other school still gets exactly one item, and it is from the district`, `✔ in every order of those three, the school's item still belongs to the child at that school only`, `✔ two schools, a district item for all, and a district item for some grades: both schools and one district item for all stay, in every order of the four` (24 orders), `✔ when the district item for some grades has a time and the others have none, a district item for all is still there in every order`.
+     - **For any two items the rule still holds** (M1, M2). The six partner tests of try 1 and the other "district for all" tests in `tests/duplicates-two-schools.test.mjs` all pass unchanged.
+     - **Trap 2 still passes.** Probe: `27 in, 26 out`, `early releases on Jan 13: [["maple-04","Maple Grove Elementary","12:15",["Lily"]]]`, and the same with the list reversed. `✔ with the district told, the January 13 early release appears once and has 12:15`, `✔ with the district told, whatever order the saved items come in, one early release is left and it has 12:15` (27 orders), `✔ with the district told, no district item for all students in the saved list is merged away`. New: `✔ on the saved sample, with the district told, no item that comes out has a different "who it is for" than it went in with`.
+     - **One thing the fix changed on purpose (M13).** Two district items with the same title and day, one for all and one for a list of grades, still merge into one, as before. The one item is now always for all students. In try 1 who it was for depended on which came first. `✔ a district item for all and a district item for some grades merge into one item that is for all, in both orders`, `✔ when those two district items merge, a time only one of them gives is kept, in both orders`. The item keeps the id, title and original sentence of the one that was kept, which may be the one written for a few grades (M10 and M13 show `areaG("all")`). See the questions for the owner.
+  8. **What Tasks 5 and 6 required still holds: pass.**
+     - Task 5: all 30 tests of `tests/duplicates.test.mjs` pass unchanged (they call the function with no district list). With the list of districts left out, the result is as in Task 5 (M8, M15): `✔ with the list of districts left out, a school's item and a district item for all students merge as in Task 5`, `✔ with the list of districts left out, the result is the Task 5 one: the first item is kept with its own "who it is for"`.
+     - Task 6, two different schools are never merged (M5, and the four-item test above). A school's item and a district item for a list of grades still merge, and the school's item is kept (M3, M4): `✔ a school's item and a district item for some grades still merge, and the item kept is the school's with its own "who it is for"`. The same source twice still merges (M9, M14): `✔ two district items that are both for a list of grades merge and stay for a list of grades, not for all`, `✔ two items from one school, one for all and one for some grades, come out as before: the first one is kept with its own "who it is for"`. So the fix reaches district items only.
+     - Task 6, tags: all 33 tests of `tests/child-tags.test.mjs` pass unchanged. The table shows `maple-04` tagged Lily, `ridgeview-03` tagged Ava, and `ridgeview-11` and `district-07` not applicable with no child name.
+     - Same result every run: `✔ for those three items, a second run gives the same result, a run on the result changes nothing, and the list given is not changed, in every order`.
+
+- **Tests run:** `npm test`, for two different purposes, and both results are reported here.
+  - First, as the files were found, before this job wrote anything: `tests 234`, `pass 234`, `fail 0`, `cancelled 0`, `skipped 0`, `npm test exit: 0`. 234 lines started with `✔`. This agrees with what the Builder reported.
+  - Second, after the one new test file was written: `tests 249`, `pass 249`, `fail 0`, `cancelled 0`, `skipped 0`, `todo 0`, `npm test exit: 0`. 249 lines started with `✔`, none with `✖`. It was not run again after that, and no test was edited after that run.
+  - **Tests changed or added in this try.** No existing test was changed, skipped, or deleted. One file is new: `tests/duplicates-district-for-all.test.mjs`, 15 tests, named in findings 2, 7 and 8. Why: the test that failed in try 1 was the only one covering the fix, and the Builder knew it. The new tests use other made-up items, check who gets the item after tagging, add a second school, and check that the fix did not change a school's own items, the Task 5 way, or the sample.
+  - Tests per file (counted with `grep -cE "^test\("`): `tests/duplicates-district-for-all.test.mjs` 15 (new), `tests/conflicts.test.mjs` 43, `tests/duplicates-two-schools.test.mjs` 34, `tests/child-tags.test.mjs` 33, `tests/duplicates.test.mjs` 30, `tests/expected-raw-items-times.test.mjs` 5, `tests/expected-raw-items.test.mjs` 36, `tests/extract.test.mjs` 46, `tests/setup.test.mjs` 7. All are free tests. No live extraction test exists or was run.
+  - Also run: `./node_modules/.bin/tsc --noEmit --incremental false` printed nothing, `tsc exit: 0`.
+
+- **Traps:** No extraction ran. Everything below is from the saved hand-written results only.
+  1. Conflict: **pass, from the saved hand-written results.** The app's plain code marked `maple-05 "Family Math Night"` (18:00 to 19:30, Lily) and `ridgeview-04 "Winter Band Concert"` (18:30, Ava) on 2027-01-14, each naming the other, and no other item. Not run with a real AI reply, and not seen on a page (Task 14).
+  2. Duplicate: **pass, from the saved hand-written results.** With the district told, one January 13 early release came out, `maple-04`, from Maple Grove Elementary, with 12:15, also with the list reversed and in 27 orders. Not run with a real AI reply. See the note on trap 2 under "Not checked".
+  3. Different days: **pass, from the saved hand-written results.** On January 13: `maple-04 "Early release" 12:15` tagged Lily only, `ridgeview-03 "Regular full day"` tagged Ava only.
+  4. Relative dates: not run.
+  5. Correction: not run.
+  6. Not for these children: **pass, from the saved hand-written results.** `ridgeview-11` and `district-07` came out with no child name and not applicable, no other item did, and neither is part of a conflict.
+  7. Conditional: not run. (The only-if item is never part of a conflict; that is finding 4, not this trap.)
+  8. No date: not run.
+  9. Deadline apart from event: not run.
+
+- **Works well:**
+  - The fix is small and in the right place: one helper, 15 lines added, none removed, and it is the one change the try 1 reason named. Nothing that passed was reworked.
+  - The result of the three-item case no longer depends on the order of the list.
+  - The fix holds no name. It reads only whether both sources are in the district list and whether either item is for all.
+  - `lib/conflicts.ts` was left alone, and its 43 tests pass unchanged.
+  - The Builder did not touch `tests/`, said plainly which test had failed, and listed the side effect of the fix (the kept sentence) under "Open" instead of hiding it.
+
+- **Not checked:**
+  - **A real AI reply:** not run. Tasks 4 and 8.
+  - **The conflict flag on a page:** not run. No page uses this code yet (Task 14). Not checked in a real browser.
+  - **`npm run build`, `npm run lint`, `npm run dev`:** not run. No Done-means line of Task 7 needs them, and no file in `app/` imports the code. The type check passed. No program was started, so none had to be stopped (`lsof -nP -iTCP:3000 -sTCP:LISTEN` exit 1 at the start and at the end, nothing listening).
+  - **The Builder's "How to try it" steps:** step 2 (`npm test`) was run and gave what the entry says for the files as found (234, 234, 0). The one-line command from try 1 was not run as typed; the probe did the same steps.
+  - **Probes with made-up or changed items.** None is a Done-means check. Run once by hand:
+
+    ```
+    M16 two district names: B for grades, A for all, school        -> area2G("all"), oak("all")    tags: area2G:none  oak:Noor
+    P7 if the district early release came back as for all: 27 items; early releases: [["maple-04","12:15"],["district-02",null]]
+    C1 district for all 09:00 and school 09:00: areaAll:[oak] oak:[areaAll]
+    C3 two schools 09:00 and 09:30: oak:[birch] birch:[oak]
+    C5 two schools 09:00-10:00 and 10:00 (touching): oak:[] birch:[]
+    ```
+
+    What they show:
+    - M16: with two district names in the list, an item from one district for grades and an item from the other for all merge into one item for all, and the school's item stays apart. The "tags" part of that line is not valid: the probe gave the tagging step only one of the two district names. That was a mistake in the probe, not in the app, and it was not run again. The app has one district. The Builder marked this "assumed, not tested".
+    - P7, **still a note on trap 2 for Task 4:** trap 2 depends on the AI saying the district's early release is for a list of grades. If a live reply marks it "for all", the two early releases are not merged and trap 2 fails.
+    - C1: a district item for all students at the same time as a school's item is flagged as a conflict. Unchanged from try 1. Question 2 below.
+    - Still true from try 1 and not run again in this job: if a live AI reply gives the "arrive by 5:45 PM" item a start time, it is flagged against Family Math Night; and two items with the same id name each other by that id.
+  - **Questions still open for the owner, from both tries** (the team lead carries them):
+    1. **The six changed tests (try 1).** In `tests/duplicates-two-schools.test.mjs` the Tester changed the made-up district item of six Task 6 tests from "for all" to "for a list of grades" and gave each a partner test for the new rule. Your earlier yes covers one other test only. Is this change fine? It needs your look at the commit gate.
+    2. **A district item in a conflict (try 1).** Choose: (a) leave it, so a district event at the same time as a school event is flagged, and two district events at the same time are flagged; or (b) only two items from two different schools can conflict, and a district item is never part of one. The spec says "clashes between schools". The sample has no such pair.
+    3. **Whether the three-item case is inside your rule (try 1).** The Builder built the fix on the reading that it is, and it now passes. Nothing to decide unless you see it differently.
+    4. **An item over several days (try 1)** counts on each of its days at its times. Your rule says "same date" and is silent on this. Nothing in the sample depends on it.
+    5. **The sentence shown after two district items merge (try 2, raised by the Builder).** When the district says the same thing twice, once for all students and once for a few grades, the one item kept is for all students but may show the title and original sentence that were written for the few grades. You said dropping the district's sentence after a school-and-district merge is fine for version 1. Is the same fine here? The sample has no such pair.
+    6. **The new test file (try 2).** `tests/duplicates-district-for-all.test.mjs` is new and should be in the commit with Task 7 if you approve it. No existing test was changed in this try.
+
+- **Answer:** PASS
+
+- **Reason:** All six Done-means checks of Task 7 were run in this job and each one passed. The owner's extra check passes: the one case that failed in try 1 is fixed in every order, the rule still holds for pairs, and trap 2 still gives one early release with 12:15. What Tasks 5 and 6 required still holds. All 249 free tests pass, with no existing test changed in this try. Nothing in the Done means is unchecked. The questions above do not change any Done-means check; they are for the owner at the commit gate.

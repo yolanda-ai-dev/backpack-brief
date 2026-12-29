@@ -4,6 +4,16 @@
 // between a school and the district.
 // These tests also check that everything Task 5 required still holds
 // when the function is told which source is the district.
+//
+// Changed in Task 7, on December 28, 2026. The owner added one more rule
+// that day: a school's item is never merged with a district item that is
+// for all students. Six tests in this file used a made-up district item
+// that was for all students and expected it to merge into a school's
+// item. The new rule forbids exactly that. In each of the six, the
+// made-up district item is now for a list of grades (areaGrades), which
+// may still merge, and what the test expects is word for word what it
+// expected before. Each of the six also got a partner test, marked
+// "district for all", that checks the owner's new rule on the old input.
 // They call no AI, use no network, and open no .env file.
 
 import { test } from 'node:test';
@@ -22,6 +32,7 @@ globalThis.fetch = async () => {
 };
 
 const { removeDuplicates, isSameThing } = await import('../lib/duplicates.ts');
+const { tagItems } = await import('../lib/childTags.ts');
 
 const loadSample = () => JSON.parse(read('samples/expected-raw-items.json'));
 const copy = (value) => JSON.parse(JSON.stringify(value));
@@ -53,7 +64,12 @@ function make(overrides) {
 const AREA = ['Pine County Schools'];
 const oak = (more = {}) => make({ id: 'oak', source: 'Oak Hollow School', ...more });
 const birch = (more = {}) => make({ id: 'birch', source: 'Birch Lane Middle', ...more });
+// A district item for all students. By the owner's Task 7 rule it never
+// merges with a school's item.
 const area = (more = {}) => make({ id: 'area', source: 'Pine County Schools', ...more });
+// A district item for a list of grades. It may still merge with a
+// school's item.
+const areaGrades = (more = {}) => area({ forWhom: ['2', '3'], ...more });
 const ids = (items) => items.map((item) => item.id);
 
 // Every order of a short list.
@@ -76,36 +92,71 @@ test('isSameThing says no for the same title on the same day at two different sc
   assert.equal(isSameThing(birch(), oak(), AREA), false);
 });
 
+// Changed in Task 7: the district item was for all, now for a list of grades.
 test('two schools and the district with the same title: both schools stay, in every order of the three', () => {
   const wrong = [];
-  for (const order of everyOrder([oak(), birch(), area()])) {
+  for (const order of everyOrder([oak(), birch(), areaGrades()])) {
     const out = ids(removeDuplicates(order, AREA)).sort();
     if (JSON.stringify(out) !== '["birch","oak"]') wrong.push(`${ids(order).join(',')} -> ${out.join(',')}`);
   }
   assert.deepEqual(wrong, []);
 });
 
+// New in Task 7: the partner of the test above.
+test('district for all: two schools and the district with the same title all stay, three items, in every order of the three', () => {
+  const wrong = [];
+  for (const order of everyOrder([oak(), birch(), area()])) {
+    const out = ids(removeDuplicates(order, AREA)).sort();
+    if (JSON.stringify(out) !== '["area","birch","oak"]') wrong.push(`${ids(order).join(',')} -> ${out.join(',')}`);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+// Changed in Task 7: the district item was for all, now for a list of grades.
 test('two schools with different times and the district with no time: both schools stay with their own time, in every order', () => {
   const wrong = [];
-  for (const order of everyOrder([oak({ startTime: '09:00' }), birch({ startTime: '13:00' }), area()])) {
+  for (const order of everyOrder([oak({ startTime: '09:00' }), birch({ startTime: '13:00' }), areaGrades()])) {
     const out = removeDuplicates(order, AREA).map((item) => `${item.id}@${item.startTime}`).sort();
     if (JSON.stringify(out) !== '["birch@13:00","oak@09:00"]') wrong.push(`${ids(order).join(',')} -> ${out.join(',')}`);
   }
   assert.deepEqual(wrong, []);
 });
 
+// New in Task 7: the partner of the test above.
+test('district for all: two schools with different times and the district with no time all stay, and the district takes no school\'s time, in every order', () => {
+  const wrong = [];
+  for (const order of everyOrder([oak({ startTime: '09:00' }), birch({ startTime: '13:00' }), area()])) {
+    const out = removeDuplicates(order, AREA).map((item) => `${item.id}@${item.startTime}`).sort();
+    if (JSON.stringify(out) !== '["area@null","birch@13:00","oak@09:00"]') wrong.push(`${ids(order).join(',')} -> ${out.join(',')}`);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+// Changed in Task 7: the district item was for all, now for a list of grades.
 test('three schools and the district with the same title: all three schools stay, in every order of the four', () => {
   const elm = make({ id: 'elm', source: 'Elm Street School' });
   const wrong = [];
-  for (const order of everyOrder([oak(), birch(), elm, area()])) {
+  for (const order of everyOrder([oak(), birch(), elm, areaGrades()])) {
     const out = ids(removeDuplicates(order, AREA)).sort();
     if (JSON.stringify(out) !== '["birch","elm","oak"]') wrong.push(`${ids(order).join(',')} -> ${out.join(',')}`);
   }
   assert.deepEqual(wrong, []);
 });
 
+// New in Task 7: the partner of the test above.
+test('district for all: three schools and the district with the same title all stay, four items, in every order of the four', () => {
+  const elm = make({ id: 'elm', source: 'Elm Street School' });
+  const wrong = [];
+  for (const order of everyOrder([oak(), birch(), elm, area()])) {
+    const out = ids(removeDuplicates(order, AREA)).sort();
+    if (JSON.stringify(out) !== '["area","birch","elm","oak"]') wrong.push(`${ids(order).join(',')} -> ${out.join(',')}`);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+// Changed in Task 7: the district item was for all, now for a list of grades.
 test('a school and the district still merge into one, in both orders, and the school\'s item is the one kept', () => {
-  for (const order of [[oak(), area()], [area(), oak()]]) {
+  for (const order of [[oak(), areaGrades()], [areaGrades(), oak()]]) {
     const out = removeDuplicates(order, AREA);
     assert.equal(out.length, 1);
     assert.equal(out[0].id, 'oak');
@@ -113,10 +164,48 @@ test('a school and the district still merge into one, in both orders, and the sc
   }
 });
 
+// New in Task 7: the partner of the test above.
+test('district for all: a school\'s item and a district item for all students stay as two items, in both orders', () => {
+  assert.deepEqual(ids(removeDuplicates([oak(), area()], AREA)), ['oak', 'area']);
+  assert.deepEqual(ids(removeDuplicates([area(), oak()], AREA)), ['area', 'oak']);
+  assert.equal(isSameThing(oak(), area(), AREA), false);
+  assert.equal(isSameThing(area(), oak(), AREA), false);
+});
+
+// New in Task 7.
+test('district for all: both items come out exactly as they went in', () => {
+  const list = [oak({ startTime: '09:00' }), area({ endTime: '11:00' })];
+  assert.deepEqual(removeDuplicates(list, AREA), list);
+});
+
+// New in Task 7.
+test('district for all: a school\'s item for one grade only and a district item for all students stay as two items', () => {
+  assert.deepEqual(ids(removeDuplicates([oak({ forWhom: ['5'] }), area()], AREA)), ['oak', 'area']);
+  assert.deepEqual(ids(removeDuplicates([area(), oak({ forWhom: ['5'] })], AREA)), ['area', 'oak']);
+});
+
+// New in Task 7. A district item for grades and a school's item for
+// grades that share a grade still merge. For grades that share none,
+// they stay two, as in Task 5.
+test('a school\'s item for a list of grades and a district item for a list of grades merge only when they share a grade', () => {
+  assert.deepEqual(ids(removeDuplicates([oak({ forWhom: ['3'] }), areaGrades()], AREA)), ['oak']);
+  assert.deepEqual(ids(removeDuplicates([oak({ forWhom: ['7'] }), areaGrades()], AREA)), ['oak', 'area']);
+});
+
+// Changed in Task 7: the district item was for all, now for a list of grades.
 test('when the district gives a time and the school does not, the one item kept has the time', () => {
-  const out = removeDuplicates([area({ startTime: '09:00', endTime: '11:00' }), oak()], AREA);
+  const out = removeDuplicates([areaGrades({ startTime: '09:00', endTime: '11:00' }), oak()], AREA);
   assert.equal(out.length, 1);
   assert.deepEqual([out[0].id, out[0].startTime, out[0].endTime], ['oak', '09:00', '11:00']);
+});
+
+// New in Task 7: the partner of the test above.
+test('district for all: when the district gives a time and the school does not, both stay and the school\'s item gets no time', () => {
+  const out = removeDuplicates([area({ startTime: '09:00', endTime: '11:00' }), oak()], AREA);
+  assert.deepEqual(out.map((item) => [item.id, item.startTime, item.endTime]), [
+    ['area', '09:00', '11:00'],
+    ['oak', null, null],
+  ]);
 });
 
 test('the same item twice from one school still comes out once', () => {
@@ -135,10 +224,62 @@ test('with an empty list of districts, two schools stay apart and two different 
   assert.equal(removeDuplicates([oak(), copy(oak())], []).length, 1);
 });
 
+// Changed in Task 7: the district item was for all, now for a list of grades.
 test('the district name is matched whatever its capital letters or spaces at the ends', () => {
-  const out = removeDuplicates([oak(), area()], ['  pine county SCHOOLS ']);
+  const out = removeDuplicates([oak(), areaGrades()], ['  pine county SCHOOLS ']);
   assert.equal(out.length, 1);
   assert.equal(removeDuplicates([oak(), birch()], ['  pine county SCHOOLS ']).length, 2);
+});
+
+// New in Task 7: the partner of the test above.
+test('district for all: stays apart from a school\'s item also when the district name is written with other capital letters and spaces', () => {
+  assert.equal(removeDuplicates([oak(), area()], ['  pine county SCHOOLS ']).length, 2);
+  assert.equal(removeDuplicates([area(), oak()], ['  pine county SCHOOLS ']).length, 2);
+});
+
+// New in Task 7. Why the owner chose this rule: the child at the other
+// school must still get the district's item.
+test('district for all: after the duplicates step, a child at another school still has the district\'s item', () => {
+  const noor = { name: 'Noor', grade: 'K', school: 'Oak Hollow School', color: '#111111' };
+  const kai = { name: 'Kai', grade: '10', school: 'Birch Lane Middle', color: '#333333' };
+  for (const order of [[oak(), area()], [area(), oak()]]) {
+    const tagged = tagItems(removeDuplicates(order, AREA), [noor, kai], AREA);
+    const forKai = tagged.filter((item) => item.childNames.includes('Kai'));
+    assert.deepEqual(ids(forKai), ['area']);
+    assert.deepEqual(tagged.find((item) => item.id === 'oak').childNames, ['Noor']);
+  }
+});
+
+// New in Task 7. The district says the same thing twice, once for all
+// students and once for a list of grades, and a school says it too. The
+// item for all students must not end up inside the school's item by
+// going through the district's other item.
+test('district for all: with a second district item for a list of grades and a school\'s item, a district item for all students is still there, in every order of the three', () => {
+  const wrong = [];
+  for (const order of everyOrder([oak(), area(), areaGrades({ id: 'area-grades' })])) {
+    const out = removeDuplicates(order, AREA);
+    const districtForAll = out.filter((item) => item.source === 'Pine County Schools' && item.forWhom === 'all');
+    if (districtForAll.length !== 1) wrong.push(`${ids(order).join(',')} -> ${ids(out).join(',')}`);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+// New in Task 7.
+test('district for all: a second run gives the same result and the lists given are not changed', () => {
+  const list = [oak(), area(), birch()];
+  const before = copy(list);
+  const first = removeDuplicates(list, AREA);
+  assert.deepEqual(ids(first), ['oak', 'area', 'birch']);
+  assert.deepEqual(removeDuplicates(list, AREA), first);
+  assert.deepEqual(removeDuplicates(first, AREA), first);
+  assert.deepEqual(list, before);
+});
+
+// New in Task 7. The owner said the district list stays optional for now.
+// With the list left out, the function cannot tell a school from a
+// district, so it merges as in Task 5.
+test('with the list of districts left out, a school\'s item and a district item for all students merge as in Task 5', () => {
+  assert.equal(removeDuplicates([oak(), area()]).length, 1);
 });
 
 test('two schools kept apart: a second run gives the same result and the lists given are not changed', () => {
@@ -208,6 +349,19 @@ test('with the district told, running twice gives the same result and the saved 
   assert.deepEqual(removeDuplicates(raw, DISTRICT), first);
   assert.deepEqual(removeDuplicates(first, DISTRICT), first);
   assert.deepEqual(raw, before);
+});
+
+// New in Task 7. Trap 2 still works because the district's early release
+// is for a list of grades, not for all students.
+test('with the district told, no district item for all students in the saved list is merged away', () => {
+  const raw = loadSample();
+  const out = removeDuplicates(raw, DISTRICT);
+  const forAll = (items) => items.filter((item) => item.source === DISTRICT[0] && item.forWhom === 'all');
+  assert.ok(forAll(raw).length > 0);
+  assert.deepEqual(forAll(out), forAll(raw));
+  const districtEarly = earlyReleases(raw).filter((item) => item.source === DISTRICT[0]);
+  assert.equal(districtEarly.length, 1);
+  assert.notEqual(districtEarly[0].forWhom, 'all');
 });
 
 // ---------- The source names are compared, not typed in ----------

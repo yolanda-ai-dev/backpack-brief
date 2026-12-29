@@ -856,3 +856,320 @@ Written by the Builder on December 28, 2026.
 - **Left unfinished:** Nothing.
 
 - **Handoff:** READY FOR TESTING
+
+## Task 7, try 1
+
+- **Success was meant to look like:** A new plain-code function in `lib/conflicts.ts` takes the tagged items (the result of Tasks 5 and 6) and the family list, and returns each item with the ids of the items it clashes with. It uses the owner's rule (Question 2, Option A): same date, different children at different schools, both with a start time, times overlap, and one hour for an item with no end time. Run on the sample, only Family Math Night and the Winter Band Concert are marked, each naming the other. The owner's extra check is added to `lib/duplicates.ts`: a school's item is never merged with a district item that is for all students, and trap 2 still gives one early release with 12:15. The proof is a check script that prints yes or no for each of the six Done means and for the extra check, plus `npm test`, the type check, lint, build, and a start of the app.
+
+- **Files created or changed:**
+  - `lib/conflicts.ts` (new): `findConflicts(items, children)` and the rule on its own, `isConflict(itemA, itemB, children)`. It also holds the type `ConflictItem`.
+  - `lib/duplicates.ts` (changed, added to, not rewritten): only the helper `sourcesAllowMerge` changed. It got one more rule and a comment. Nothing else in the file was touched.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: Task 7's Status line only, set to "ready for testing".
+  - Not in the project: the check script and its logs, in the session's scratch folder. They are not part of the handoff.
+
+- **How the code works, in short:**
+  - **What goes in.** The list that `tagItems` returns (each item has `childNames` and `notApplicable`), and the family list. The family list is needed because an item holds only the children's names, and the rule needs each child's school.
+  - **What is added to an item:** one field, `conflictsWith`, a list of the ids of the items it clashes with, in list order. An empty list means no conflict. All other fields are left as they were.
+  - **The rule, in the order the code checks it.** Neither item is not applicable. Neither item is "only if". The two share a day. Both have a start time. Their times overlap. One item belongs to a child and the other belongs to a different child who goes to a different school.
+  - **Times.** No end time means the item lasts one hour. One item ending at the minute the other starts is not an overlap.
+  - **Days.** An item with a last day (the basketball tryouts, January 11 to 13) is on every day from its first to its last day, at its times each day.
+  - **The band arrival item** has no start time in the item list (the owner's rule: "arrive by" is not a start time), so it is never part of a conflict. The code needs no special case for it.
+  - **The extra merge rule in `lib/duplicates.ts`.** When the list of district names is given, and one item is from a school and the other is from a district, the two are not merged if the district's item is for "all". A district item for a list of grades can still merge with a school's item. That is why trap 2 still works: the district's early release is for grades K to 5, not for all. When the list of district names is left out, nothing changes from Task 5.
+
+- **How to try it:**
+  1. Open a terminal in the `backpack-brief` folder.
+  2. Paste this as one line and press Enter:
+     `node -e "Promise.all([import('./lib/duplicates.ts'), import('./lib/childTags.ts'), import('./lib/conflicts.ts')]).then(([d, t, c]) => { const raw = JSON.parse(require('fs').readFileSync('samples/expected-raw-items.json','utf8')); const district = ['Cedar Valley School District']; const family = [{name:'Lily',grade:'3',school:'Maple Grove Elementary',color:'#111111'},{name:'Ava',grade:'7',school:'Ridgeview Middle School',color:'#222222'}]; for (const i of c.findConflicts(t.tagItems(d.removeDuplicates(raw, district), family, district), family)) console.log(i.id, i.conflictsWith, i.title); })"`
+  3. It should print 26 lines. Two of them show a conflict: `maple-05 [ 'ridgeview-04' ] Family Math Night` and `ridgeview-04 [ 'maple-05' ] Winter Band Concert`. Every other line shows `[]`. (This one-line command was not run in this job. The check script below did the same steps and was run.)
+  4. In a test file: `const { findConflicts, isConflict } = await import('../lib/conflicts.ts');`. Then `findConflicts(tagItems(removeDuplicates(items, districtSources), children, districtSources), children)`. `isConflict(itemA, itemB, children)` takes two tagged items and gives true or false.
+
+- **Output of the checks:**
+
+  The check script, in full. The sample family and the district name are typed into the check script, not into the app code. The script was run twice. The first run printed "ALL: yes", but one extra line was wrong because of a mistake in the script itself, not in the app: the line "list of districts left out (the Task 5 way)" still passed the district list. The script was corrected, and this is the second run.
+
+  ```
+  items in: 27, after the three steps: 26
+  --- every item with a start time: id, date, start, end, children, conflictsWith
+    maple-04      2027-01-13        12:15-(1h)  ["Lily"]        []  Early release
+    maple-05      2027-01-14        18:00-19:30  ["Lily"]        ["ridgeview-04"]  Family Math Night
+    ridgeview-01  2027-01-11..01-13 15:15-16:45  ["Ava"]         []  Basketball tryouts
+    ridgeview-04  2027-01-14        18:30-(1h)  ["Ava"]         ["maple-05"]  Winter Band Concert
+    ridgeview-06  2027-01-21        17:00-19:00  ["Ava"]         []  Science Fair
+    ridgeview-11  2027-01-26        18:00-(1h)  []              []  High School Information Night
+    district-03   2027-01-12        19:00-(1h)  ["Lily","Ava"]  []  School Board meeting
+  --- items with a conflict: [["maple-05","Family Math Night","2027-01-14",["ridgeview-04"]],["ridgeview-04","Winter Band Concert","2027-01-14",["maple-05"]]]
+  yes  1. Family Math Night and the Winter Band Concert on 2027-01-14 are each marked as in conflict with the other
+         maple-05 -> ["ridgeview-04"]; ridgeview-04 -> ["maple-05"]
+  yes  2. No item on any other date is marked as a conflict
+         dates of flagged items: ["2027-01-14","2027-01-14"]
+  yes  3. An item marked not applicable is never part of a conflict
+         not applicable: [["ridgeview-11",[]],["district-07",[]]]
+  yes  4. The only-if item (February 12) is never part of a conflict
+         only-if: [["district-05","2027-02-12",[]]]
+  yes  5. With a family of one child, no conflict is marked at all
+         Ava only: 0 flagged; Lily only: 0 flagged
+  yes  6. The function makes no network call
+         network calls counted: 0; network words: none; import lines: import type { Child } from "./child"; import type { TaggedItem } from "./childTags";
+  --- extra: conflicts, harder cases on the sample
+  yes  Extra. Not applicable and only-if items moved to 18:15 on January 14 are still never part of a conflict
+         [["maple-05",false,false,["ridgeview-04"]],["ridgeview-04",false,false,["maple-05"]],["ridgeview-05",false,false,[]],["ridgeview-11",true,false,[]],["district-05",false,true,[]],["district-07",true,false,[]]]
+  same result on a second run: true
+  lists given left unchanged: true
+  fields added to an item: conflictsWith
+  order kept: true
+  whatever order the items come in, the same two are flagged: true
+  empty list gives: []; empty family flags: 0
+  sample answers typed into code lines of lib/conflicts.ts: none
+  --- extra: a different family and a different newsletter (all made up)
+    ok  conflict true  (other order true ) two schools, 09:00-10:00 and 09:30-10:30
+    ok  conflict false (other order false) two schools, 09:00-10:00 and 10:00-11:00 (touching)
+    ok  conflict true  (other order true ) two schools, 09:00 no end and 09:59 no end
+    ok  conflict false (other order false) two schools, 09:00 no end and 10:00 no end
+    ok  conflict true  (other order true ) two schools, 08:00-12:00 around 09:00-09:30
+    ok  conflict false (other order false) two schools, same time, different dates
+    ok  conflict false (other order false) two schools, one has no start time
+    ok  conflict false (other order false) two schools, neither has a start time
+    ok  conflict false (other order false) same school, two children (Noor and Sam), same time
+    ok  conflict false (other order false) same school, same child, same time
+    ok  conflict false (other order false) two schools, one is only-if
+    ok  conflict false (other order false) two schools, one for a grade no child is in
+    ok  conflict true  (other order true ) a deadline and an event, two schools, same time
+    ok  conflict true  (other order true ) several days 05-04..05-06 15:00-16:00, and 05-06 15:30 at the other school
+    ok  conflict false (other order false) several days 05-04..05-05 15:00-16:00, and 05-06 15:30 at the other school
+    ok  conflict true  (other order true ) end time before start time (09:00-08:00) counts as one hour, other at 09:30
+    ok  conflict false (other order false) a start time that is not a time ("evening")
+    ok  conflict true  (other order true ) OPEN: district item for all (Noor, Sam, Kai) and a School One item, same time
+    ok  conflict true  (other order true ) OPEN: two district items for all, same time
+    ok  conflict true  (other order true ) district item for grade 10 (Kai) and a School One item, same time
+    ok  conflict false (other order false) district item for grade K (Noor) and a School One item, same time
+  yes  Extra. The made-up cases came out as written above
+    one item clashing with two: [["a",["b","c"]],["b",["a"]],["c",["a"]],["d",[]]]
+    one child only (Kai), two schools, same time: false
+    isConflict on its own, two schools same time: true
+  --- extra check: a school item is never merged with a district item that is for all students
+      school, then district for all: 2 in -> s1(School One), area(The Area)
+      district for all, then school: 2 in -> area(The Area), s1(School One)
+      school, then district for grades K-5: 2 in -> s1(School One)
+      district for grades K-5, then school: 2 in -> s1(School One)
+      district for all, twice: 2 in -> area(The Area)
+      same school twice: 2 in -> s1(School One)
+      two schools: 2 in -> s1(School One), s2(School Two)
+      school one, district for all, school two: 3 in -> s1(School One), area(The Area), s2(School Two)
+      school for grade 5, then district for all: 2 in -> s1(School One), area(The Area)
+      school, district for all: list of districts left out (the Task 5 way): 2 in -> s1(School One)
+      tags after "school, then district for all": s1:Noor+Sam  area:Noor+Sam+Kai
+  yes  Extra. A school item is never merged with a district item that is for all students
+         Kai, at School Two, still has the district item: true
+  yes  Extra. What passed before still holds: district for a list of grades merges with a school, one source merges, two schools never merge
+  yes  Extra. Trap 2: the Maple Grove and district early release still merge into one, with 12:15
+         out: 26; kept: maple-04(Maple Grove Elementary 12:15); reversed list: maple-04(Maple Grove Elementary 12:15)
+  ALL: yes
+  check exit: 0
+  ```
+
+  The made-up family in the extra parts is a different family and a different newsletter, typed into the check: Noor (kindergarten, School One), Sam (5th, School One), Kai (10th, School Two), and a district called "The Area". Each made-up case was run in both orders of the two items.
+
+  `npm test`, before any change: 177 tests, 177 pass. After the change:
+
+  ```
+  npm test exit: 1
+  ✖ two schools and the district with the same title: both schools stay, in every order of the three
+  ✖ two schools with different times and the district with no time: both schools stay with their own time, in every order
+  ✖ three schools and the district with the same title: all three schools stay, in every order of the four
+  ✖ a school and the district still merge into one, in both orders, and the school's item is the one kept
+  ✖ when the district gives a time and the school does not, the one item kept has the time
+  ✖ the district name is matched whatever its capital letters or spaces at the ends
+  ℹ tests 177
+  ℹ pass 171
+  ℹ fail 6
+  test at tests/duplicates-two-schools.test.mjs:79:1
+    + 'oak,birch,area -> area,birch,oak',   (and the five other orders, the same)
+  test at tests/duplicates-two-schools.test.mjs:88:1
+    + 'oak,birch,area -> area@null,birch@13:00,oak@09:00',   (and the five other orders, the same)
+  test at tests/duplicates-two-schools.test.mjs:97:1
+    + 'oak,birch,elm,area -> area,birch,elm,oak',   (and the other orders, the same)
+  test at tests/duplicates-two-schools.test.mjs:107:1
+    2 !== 1
+  test at tests/duplicates-two-schools.test.mjs:116:1
+    2 !== 1
+  test at tests/duplicates-two-schools.test.mjs:138:1
+    2 !== 1
+  ```
+
+  **Six existing tests now fail, and it is expected.** All six are in `tests/duplicates-two-schools.test.mjs` (lines 79, 88, 97, 107, 116, 138). The cause was seen in the test file and in the output: the made-up district item in that file (`area()`) is for "all" (`forWhom: 'all'`, line 45), and each of the six tests expects it to merge into a school's item. The owner's new rule says a school's item is never merged with a district item that is for all students, so the district's item now stays as its own item. In the first three, both (or all three) schools still stay apart, as the Task 6 rule asks; the only difference is that the district's item is also still in the list. The last three expect one item where there are now two. The new rule cannot be built while these six pass as written. The Builder may not edit tests, so they are left as they are for the Tester. No repair was tried, because nothing in the code is wrong by the owner's rule. The other 171 tests pass, among them every Task 5 test, every Task 6 tag test, the two-schools tests that do not merge a school with a district item for all, and the trap 2 tests with the district told.
+
+  The rest of the project:
+
+  ```
+  --- tsc
+  tsc exit: 0
+  --- lint
+  lint exit: 0
+  build exit: 0
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+  ```
+
+  The app still starts. The dev server was started, asked for the page, and stopped again:
+
+  ```
+  port 3000 before start, lsof exit: 1
+  http status: 200
+  <h1 class="text-2xl font-semibold">Backpack Brief</h1>
+  listening pids: 42854
+  after stop, lsof exit: 1 (1 means nothing is listening)
+  started process still there exit: 1 (1 means gone)
+  --- checksums
+  lines not OK above (none means same as before)
+   M lib/duplicates.ts
+   M work/status.md
+  ?? lib/conflicts.ts
+  ```
+
+  The checksum line compares the four files in `data/`, the seven files in `tests/`, the two files in `samples/`, `SPEC.md`, `TEAM.md`, `CLAUDE.md`, `lib/item.ts`, `lib/extract.ts`, `lib/child.ts`, `lib/childTags.ts`, `work/status.md`, and `work/test-report.md` with checksums saved before any change. `work/status.md` was already changed before this job started. The Builder did not write it.
+
+- **Seen:**
+  - All six Done-means lines and all the extra lines printed yes, with exit code 0.
+  - `lib/conflicts.ts`: on the sample, exactly two items are marked, `maple-05` (Family Math Night) and `ridgeview-04` (Winter Band Concert), both on 2027-01-14, each naming the other. Nothing on any other date. With Ava only, and with Lily only, nothing is marked. The two not applicable items and the only-if item have no conflict, also when the check moved them to 18:15 on January 14. The same result came out of a second run and with the items in other orders. The lists given were not changed. The real network was blocked and counted: 0 calls. Both import lines are types only. The code lines hold no sample year, school name, child name, event name, or sample time.
+  - The 21 made-up cases came out as listed, in both orders: overlap, touching ends, the one-hour rule, different dates, missing start times, same school, only-if, not applicable, several days.
+  - `lib/duplicates.ts`: with the district told, a school's item and a district item for all stay two items, in both orders, and the child at the other school keeps the district's item. A district item for a list of grades still merges with a school's item, and the school's item is kept. The same source twice still merges. Two schools still never merge. With the list of districts left out, the result is as in Task 5. On the sample: 26 items, `maple-04` kept with 12:15, also with the list turned upside down.
+  - `npm test`: 171 pass, 6 fail, the six named above. Type check, lint, and build ended with exit code 0. The dev server answered 200 with the heading "Backpack Brief", was stopped, and port 3000 is free.
+  - Nothing in `data/`, `tests/`, or `samples/` changed, and `SPEC.md`, `TEAM.md`, `CLAUDE.md`, and the other files in `lib/` did not change.
+  - No package was installed. No AI call was made. No commit was made. `.env.local` was not opened.
+
+- **Assumed:**
+  - **An item that runs over several days counts on each of its days.** The owner's rule says "on the same date" and does not speak of an item with a last day. The code treats the tryouts (January 11 to 13, 15:15 to 16:45) as being on all three days. On the sample this changes nothing: nothing else overlaps those times.
+  - **Any kind of item with a start time can be in a conflict,** a deadline or a reminder too, not only an event. The owner's rule does not name a kind.
+  - **An end time that is not after the start time counts as no end time** (one hour). A start time that is not written like `18:30` counts as no start time. The extraction code of Task 3 already refuses such replies, so this should not come up. Not checked against Task 3 in this job.
+  - **Children are told apart by name,** as in Task 6. Two children with the same name count as one child here.
+  - **Ids are enough to name the other item.** `conflictsWith` holds ids. Task 14 must look the title up by id. The Task 3 test report noted that pasting the same source twice can give the same ids twice.
+  - **The one-line command in "How to try it" works.** It was not run. The check script did the same steps.
+
+- **Open:**
+  - **A district item counts as belonging to every child it is tagged with. A question for the owner.** The rule says "belong to different children at different schools". A district item for all is tagged Lily and Ava. So, read word for word, it clashes with a school's item at the same time (the district item belongs to Ava at Ridgeview, the school's item to Lily at Maple Grove), and two district items at the same time clash with each other. The code does this (the two cases marked OPEN in the output). The spec's words are "clashes between schools", and the district is not a school. The sample has no such pair: the School Board meeting at 19:00 on January 12 overlaps nothing. Two ways to settle it: (a) leave it, a district event at the same time as a school event is flagged; or (b) a district item is never part of a conflict, only two items from two different schools are.
+  - **The six failing tests** in `tests/duplicates-two-schools.test.mjs`, described above. For the Tester to deal with.
+  - **After the new merge rule, one child can see the same thing twice.** Example, not in the samples: the district says "No school" for all students and Maple Grove says "No school" on the same day. Both stay, so Lily sees it twice. This is what the owner's choice (a) accepts.
+  - **Leaving the list of districts out switches both source rules off,** as before. The owner said the list stays optional for now, and Task 8 must always pass it.
+  - **Still open from Task 5, not touched here:** a one-word title merges into a longer one; a reminder with no date given twice stays doubled.
+
+- **Left unfinished:** Nothing.
+
+- **Handoff:** READY FOR TESTING
+
+## Task 7, try 2
+
+- **Success was meant to look like:** The Tester's reason for REVISE (Task 7, try 1, finding 7) is fixed, and nothing else changes. In `lib/duplicates.ts`, when two items from a district are merged and either one is for all students, the merged item is for all students. Then it can never be merged into a school's item afterwards. Only the helper `mergeTwo` changes. The proof is that the test at line 257 of `tests/duplicates-two-schools.test.mjs` passes, `npm test` shows no failure, and trap 2 still gives one early release with 12:15.
+
+- **Files created or changed:**
+  - `lib/duplicates.ts` (changed, added to, not rewritten): only the helper `mergeTwo`. It got one more rule and a comment. `git diff --stat HEAD -- lib/duplicates.ts` now shows 35 lines added and 1 removed for tries 1 and 2 together. In try 2: 15 lines added, none removed.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: not changed in this try. Task 7's Status line already said "ready for testing", and that is still right.
+  - `lib/conflicts.ts`: not changed. The Tester said nothing there needs to change.
+  - Not in the project: a probe script and logs, in the session's scratch folder. They are not part of the handoff.
+
+- **The cause and the one fix, in plain words:** The Tester's report names the cause, and it was seen again here in the first `npm test` run of this job (`area-grades,area,oak -> oak`). Two district items with the same title and day were merged first, which is allowed inside one source. `mergeTwo` kept the first one, which was for grades 2 and 3. The merged item was no longer "for all", so the rule in `sourcesAllowMerge` let it merge into the school's item, and the child at the other school lost it. The fix: `mergeTwo` now sets the merged item to "for all" when both items are from a district and either one is for all students. This is used only when the list of district names is given. With the list left out, the code cannot tell a district from a school, and it works as in Task 5.
+
+- **How to try it:**
+  1. Open a terminal in the `backpack-brief` folder.
+  2. Type `npm test` and press Enter.
+  3. Look for the line that starts `✔ district for all: with a second district item for a list of grades and a school's item`. It should have a check mark.
+  4. At the end, the summary should say `tests 234`, `pass 234`, `fail 0`.
+
+- **Output of the checks:**
+
+  `npm test` before the change, as the files were found:
+
+  ```
+  npm test exit: 1
+  ✖ district for all: with a second district item for a list of grades and a school's item, a district item for all students is still there, in every order of the three (0.47125ms)
+  ℹ tests 234
+  ℹ pass 233
+  ℹ fail 1
+  ℹ cancelled 0
+  ℹ skipped 0
+  ```
+
+  `npm test` after the change (the count of `✔` lines in the log was 234):
+
+  ```
+  npm test exit: 0
+  ℹ tests 234
+  ℹ pass 234
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ✔ district for all: with a second district item for a list of grades and a school's item, a district item for all students is still there, in every order of the three (0.055292ms)
+  ```
+
+  A hand probe with made-up items (a school "oak", a district item for all "area", a district item for grades 2 and 3 "area-grades", same title, same day). The text in brackets is who the item is for after the duplicates step. The sample family and the district name are typed into the probe, not into the app.
+
+  ```
+  oak, area, area-grades -> oak("all"), area("all")
+  oak, area-grades, area -> oak("all"), area("all")
+  area, oak, area-grades -> area("all"), oak("all")
+  area, area-grades, oak -> area("all"), oak("all")
+  area-grades, area, oak -> area-grades("all"), oak("all")
+  area-grades, oak, area -> oak("all"), area("all")
+  district for grades, district for all (no school) -> area-grades("all")
+  district for all, district for grades (no school) -> area("all")
+  district for grades twice -> area-grades(["2","3"])
+  school for all, same school for grades -> oak("all")
+  list of districts left out: district for grades, district for all -> area-grades(["2","3"])
+  items given left unchanged: true
+  tags for "district for grades, district for all, school": area-grades:Noor+Kai  oak:Noor
+  sample: 27 in, 26 out; early releases: [["maple-04","Maple Grove Elementary","12:15"]]
+  sample flagged: [["maple-05","2027-01-14",["ridgeview-04"]],["ridgeview-04","2027-01-14",["maple-05"]]]
+  probe exit: 0
+  ```
+
+  (Node also printed its usual warning that `package.json` has no "type" line. It is a warning about speed, not an error.)
+
+  The rest of the project:
+
+  ```
+  tsc exit: 0
+  lint exit: 0
+  build exit: 0
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+  ```
+
+  The app still starts. The dev server was started, asked for the page, and stopped again:
+
+  ```
+  port 3000 before start, lsof exit: 1
+  http status: 200
+  <h1 class="text-2xl font-semibold">Backpack Brief</h1>
+  listening pids: 44254
+  after stop, lsof exit: 1 (1 means nothing is listening)
+  started process still there exit: 1 (1 means gone)
+  --- checksums
+  lines not OK above (none means same as before)
+  ```
+
+  The checksum line compares the files in `data/`, `tests/`, and `samples/`, plus `SPEC.md`, `TEAM.md`, `CLAUDE.md`, `lib/item.ts`, `lib/extract.ts`, `lib/child.ts`, `lib/childTags.ts`, `lib/conflicts.ts`, `work/status.md`, `work/test-report.md`, and `package.json` with checksums saved at the start of this job. None changed.
+
+- **Seen:**
+  - The failing test at line 257 now passes. All 234 tests pass, with exit code 0. No test was touched.
+  - In all six orders of the three made-up items, two items come out, and one of them is a district item for all students. In the order that failed before ("district for grades, district for all, school"), Kai, the child at the other school, now has the district's item.
+  - Two district items for a list of grades still merge and stay for that list. A school's own two items are not affected. With the list of districts left out, the result is as before.
+  - Trap 2 on the sample: 27 in, 26 out, one early release, `maple-04`, 12:15. The conflict result on the sample is the same as in try 1: `maple-05` and `ridgeview-04` only.
+  - The items given to the function are not changed.
+  - Type check, lint, and build ended with exit code 0. The dev server answered 200 with the heading "Backpack Brief", was stopped, and port 3000 is free.
+  - Nothing in `data/`, `tests/`, `samples/`, `SPEC.md`, `TEAM.md`, `CLAUDE.md`, `lib/conflicts.ts` or the other `lib/` files changed in this job. No package was installed. No AI call was made. No commit was made. `.env.local` was not opened.
+
+- **Assumed:**
+  - Two different district names in the list, if there are ever two, count as "both from the district" for this rule. Not tested. The app has one district.
+  - Everything listed under "Assumed" in try 1 still stands. None of it was looked at again.
+
+- **Open:**
+  - **The merged district item keeps the id, title and original sentence of the item that was kept.** In the order "district for grades, district for all", the item that comes out is `area-grades`, now for all students, with the sentence that was written for grades 2 and 3. The owner said dropping the district's sentence after a merge is fine for version 1; that was said about a school and a district, not about two district items. The sample holds no such pair. A small question for the owner, not a blocker.
+  - **After this fix, the trio can show the same thing twice to one child** (the school's item and the district's item for all). This is what the owner's choice (a) accepts, as noted in try 1.
+  - The Tester's four questions for the owner in its try 1 entry (the six changed tests, a district item in a conflict, whether the trio is inside the rule, an item over several days) are still open. This try built the fix on the reading that the trio is inside the rule.
+
+- **Left unfinished:** Nothing.
+
+- **Handoff:** READY FOR TESTING

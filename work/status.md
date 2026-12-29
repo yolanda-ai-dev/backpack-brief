@@ -4,7 +4,7 @@ The team lead updates this file after every step.
 
 ## Current task
 
-Task 7: Find conflicts. Not started. (Tasks 3, 5 and 6 are done. Order approved by the owner: Tasks 5, 6, 7, then Task 4.)
+Task 4: First live extraction run on the three samples. Not started. Waiting for the owner: it needs a yes to paid AI calls, the number of runs, and the name of the stronger model. (Tasks 1, 2, 3, 5, 6 and 7 are done.)
 
 ## Tries used (out of 3)
 
@@ -14,17 +14,19 @@ Goes up by one each time the task is handed to the Builder. Goes back to 0 when 
 
 ## Last verdict
 
-pass (Task 6, try 1)
+pass (Task 7, try 2)
 
 ## Next owner
 
-builder
+owner
 
 The next owner is the one who works next: builder, tester, team lead, or owner. "owner" means the loop has stopped at a gate and is waiting for an answer.
 
 ## Waiting for my approval
 
-Nothing is waiting right now. Task 6's commit and its five questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
+Nothing is waiting right now. Task 7's commit and its questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner". The run of the loop for Tasks 5, 6 and 7 has ended. Task 4 is next and does not start until the owner says so.
+
+Task 6's commit and its five questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
 
 Task 5's commit and its two questions were answered by the owner on December 28, 2026. The answers are under "Approved by the owner".
 
@@ -35,7 +37,7 @@ The three points raised by Task 1, try 1 were answered by the owner on December 
 Coming later, each at its own task:
 
 - Task 4: a yes to paid AI calls, the number of runs, and the name of the stronger model.
-- Task 8: where the district's source name is kept (the family list holds children only).
+- Task 8: where the district's source name is kept (the family list holds children only). Task 8 also carries two extra checks from the owner: it always passes the district list, and a district item is never part of a conflict.
 - Task 18: the size limit for pasted text, in characters. Also ask again whether to install the `server-only` package.
 - Task 19: a yes to paid AI calls for its two live checks, and the number of runs.
 - Task 20: a yes to paid AI calls, the number of runs, and the name of the cheaper model.
@@ -79,6 +81,13 @@ The team lead writes one line for each yes: the date, what was approved, and its
 - **December 28, 2026. Answer on the district and one school saying the same thing for everyone: choice (a).** A school's item is never merged with a district item that is for all students. This is built as part of Task 7 and is an extra check for Task 7, for the Builder and the Tester. Trap 2 must still pass. Limit: in Task 7 the Builder may change `lib/duplicates.ts` for this rule only.
 - **December 28, 2026. An item from a school no child attends keeps the label "Not applicable".**
 - **December 28, 2026. Where the district's name is kept waits until Task 8.** The team lead asks then.
+- **December 28, 2026. Commit Task 7, and upload all commits to GitHub.** Limit: `lib/conflicts.ts`, `lib/duplicates.ts`, `tests/conflicts.test.mjs`, `tests/duplicates-district-for-all.test.mjs`, `tests/duplicates-two-schools.test.mjs`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md` only. The repository stays private.
+- **December 28, 2026. The six changed tests in `tests/duplicates-two-schools.test.mjs` are fine.** Limit: those six changes and their partner tests.
+- **December 28, 2026. Answer on a district item in a conflict: choice (b).** Only items from two different schools can conflict. A district item is never part of a conflict. This is built as an extra check in Task 8, for the Builder and the Tester. Limit: in Task 8 the Builder may change `lib/conflicts.ts` for this rule only.
+- **December 28, 2026. Two district items merging and keeping the narrower title and sentence is fine.** Limit: version 1.
+- **December 28, 2026. An item over several days counts on each of its days for conflicts.**
+- **December 28, 2026. The three-item case (a district item for grades, a district item for all, a school's item) is inside the owner's merge rule.**
+- **December 28, 2026. The run ends after Task 7. Do not start Task 4.** Task 4 still waits for the owner's yes to paid AI calls, the number of runs, and the name of the stronger model.
 
 ## Owner checks on the live site
 
@@ -137,3 +146,10 @@ The loop's diary. The team lead adds one short line after every step: who worked
 - Task 6: builder built it (try 1), ready for testing, no BLOCKED. One Task 5 test now fails (it forbids reading an item's source, which the owner's merge rule needs). Three questions for the owner noted in the build notes. Handed to the tester
 - Task 6: tester said pass (try 1), 177 tests pass, extra merge check passed. The tester replaced one of its own Task 5 tests with three and reported it. Loop stopped at the commit gate, waiting for the owner. Smaller notes: a school name spelled two ways gives no tag; two children with the same name get tags that cannot be told apart
 - Task 6: owner said yes and answered the five questions, team lead committed. The district-for-all merge rule becomes an extra check for Task 7; Task 8 gets an extra check that it always passes the district list
+- Task 7: gate checked (no yes needed, Question 2 answered), handed to the builder, try 1, with the extra merge check
+- Task 7: builder built it (try 1), ready for testing, no BLOCKED. Six Task 6 tests in `tests/duplicates-two-schools.test.mjs` now fail (their made-up district item is for all students and they expect it to merge with a school's item, which the owner's new rule forbids). Three questions for the owner noted in the build notes. Handed to the tester
+- Task 7: tester said revise (try 1). The six Done means pass; the owner's extra merge check fails in one made-up case (two district items merge first, then the result merges into a school's item). The tester changed the six failing Task 6 tests (district item now for grades 2 and 3) and gave each a partner test for the new rule; this needs the owner's look at the gate. 234 tests, 233 pass, 1 fail
+- Task 7: handed back to the builder with the test report, try 2
+- Task 7: builder fixed it (try 2), ready for testing, no BLOCKED. One helper in `lib/duplicates.ts` changed. One new question for the owner noted in the build notes. Handed to the tester
+- Task 7: tester said pass (try 2), 249 tests pass, the try 1 finding is fixed. The tester added one new test file and changed no existing test in this try. Loop stopped at the commit gate, waiting for the owner. Notes for Task 4: trap 2 needs the AI to mark the district's early release as for a list of grades; if the AI gives the band "arrive by" item a start time, it is flagged against Family Math Night
+- Task 7: owner said yes and answered the questions, team lead committed and uploaded all commits to GitHub. The district-never-in-a-conflict rule becomes an extra check for Task 8. The run for Tasks 5, 6 and 7 ended here; Task 4 not started, by the owner's order

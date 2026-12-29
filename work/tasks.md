@@ -210,7 +210,7 @@ These are gaps the spec does not fill. None is big enough to be one of the three
 - **Trap affected:** 1 Conflict.
 - **Depends on:** Tasks 5 and 6, and the owner's answer to Question 2.
 - **Needs the owner's yes first:** No.
-- **Status:** todo
+- **Status:** done
 
 ### Task 8: Join the plain-code steps and save the sample results
 

@@ -67,10 +67,29 @@ function isInList(sourceName: string, names: string[]): boolean {
 // districtSources is the list of source names that are a district, not a
 // school. When it is not given, this file cannot tell a school from a
 // district, so it does not apply this rule.
+//
+// One more rule: a school's item is never merged with a district item
+// that is for all students. The district's item reaches the children at
+// every school. The school's item reaches only its own children. If the
+// two were merged, the children at the other schools would lose the item.
+// A district item for a list of grades can still merge with a school's
+// item.
 function sourcesAllowMerge(itemA: Item, itemB: Item, districtSources?: string[]): boolean {
   if (districtSources === undefined) return true;
   if (isInList(itemA.source, [itemB.source])) return true;
-  return isInList(itemA.source, districtSources) || isInList(itemB.source, districtSources);
+
+  const aIsDistrict = isInList(itemA.source, districtSources);
+  const bIsDistrict = isInList(itemB.source, districtSources);
+
+  // Two different schools: never merged.
+  if (!aIsDistrict && !bIsDistrict) return false;
+
+  // A school and a district: not merged when the district's item is for
+  // all students.
+  if (aIsDistrict && !bIsDistrict && itemA.forWhom === "all") return false;
+  if (bIsDistrict && !aIsDistrict && itemB.forWhom === "all") return false;
+
+  return true;
 }
 
 // The rule: are these two items the same thing on the same date?
@@ -121,20 +140,35 @@ function detailCount(item: Item): number {
 // is from a school and the other is from the district, the school's item
 // is kept. This way a second school can never be merged into the first
 // school's item by going through the district's item.
+//
+// And one more, also only when districtSources is given: when both items
+// are from the district and either one is for all students, the merged
+// item is for all students. Without this, a district item for all
+// students could be merged into a district item for a few grades, and
+// that one could then be merged into a school's item. The children at
+// the other schools would lose the item.
 function mergeTwo(first: Item, second: Item, districtSources?: string[]): Item {
   let kept = detailCount(second) > detailCount(first) ? second : first;
+  let bothFromDistrict = false;
 
   if (districtSources !== undefined) {
     const firstIsSchool = !isInList(first.source, districtSources);
     const secondIsSchool = !isInList(second.source, districtSources);
     if (firstIsSchool && !secondIsSchool) kept = first;
     if (secondIsSchool && !firstIsSchool) kept = second;
+    bothFromDistrict = !firstIsSchool && !secondIsSchool;
   }
 
   const other = kept === first ? second : first;
 
+  // Who the merged item is for. Two district items, one of them for all
+  // students: the merged item is for all students.
+  const eitherIsForAll = first.forWhom === "all" || second.forWhom === "all";
+  const forWhom = bothFromDistrict && eitherIsForAll ? "all" : kept.forWhom;
+
   return {
     ...kept,
+    forWhom,
     endDate: kept.endDate ?? other.endDate,
     startTime: kept.startTime ?? other.startTime,
     endTime: kept.endTime ?? other.endTime,
