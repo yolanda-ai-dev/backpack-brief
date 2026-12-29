@@ -67,7 +67,7 @@ Written by the Builder on December 28, 2026.
 
   ▲ Next.js 16.5.3 (Turbopack)
   - Local:         http://localhost:3000
-  - Network:       http://10.0.0.227:3000
+  - Network:       http://[address removed]:3000
   ✓ Ready in 120ms
   ✓ Running next.config.ts took 1530ms
   - Cache Components enabled
@@ -1644,7 +1644,7 @@ Written by the Builder on December 28, 2026. This is still try 1. The entry abov
   
     true !== false
   
-        at TestContext.<anonymous> (file:///Users/yolandaaidev/Documents/backpack-brief/tests/conflicts.test.mjs:210:10)
+        at TestContext.<anonymous> (file://[home folder]/Documents/backpack-brief/tests/conflicts.test.mjs:210:10)
         at Test.runInAsyncScope (node:async_hooks:227:14)
         at Test.run (node:internal/test_runner/test:1201:25)
         at Test.processPendingSubtests (node:internal/test_runner/test:831:18)

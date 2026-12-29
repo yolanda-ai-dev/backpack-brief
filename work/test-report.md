@@ -24,7 +24,7 @@ Written by the Tester on December 28, 2026. Every command below was run in this 
 
      ▲ Next.js 16.5.3 (Turbopack)
      - Local:         http://localhost:3000
-     - Network:       http://10.0.0.227:3000
+     - Network:       http://[address removed]:3000
      ✓ Ready in 171ms
      ✓ Running next.config.ts took 52ms
      - Cache Components enabled

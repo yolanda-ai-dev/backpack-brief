@@ -4,27 +4,40 @@ The team lead updates this file after every step.
 
 ## Current task
 
-Task 10: Family setup. Not started. It waits until the lint change is settled, by the owner's order. (Tasks 1 to 9 are done.) (Tasks 1 to 8 are done.) This run of the loop covers Tasks 9 and 10, one at a time, by the owner's order. Before Task 19, one new task is still to be planned: the look-alike merge rule (see "Waiting for my approval"). It needs a Plan v2 from the Planner and is not started.
+Task 10: Family setup. Sent back by the owner for three changes. Try 2 starts after the address change is committed. (Tasks 1 to 9 are done.) (Tasks 1 to 8 are done.) This run of the loop covers Tasks 9 and 10, one at a time, by the owner's order. Before Task 19, one new task is still to be planned: the look-alike merge rule (see "Waiting for my approval"). It needs a Plan v2 from the Planner and is not started.
 
 ## Tries used (out of 3)
 
-0 out of 3
+1 out of 3
 
 Goes up by one each time the task is handed to the Builder. Goes back to 0 when a task passes.
 
 ## Last verdict
 
-pass (Task 9, try 1)
+pass (Task 10, try 1)
 
 ## Next owner
 
-owner
+team lead
 
 The next owner is the one who works next: builder, tester, team lead, or owner. "owner" means the loop has stopped at a gate and is waiting for an answer.
 
 ## Waiting for my approval
 
-Nothing is waiting right now. The lint change is settled and committed. The loop goes on with Task 10 and stops at its commit gate.
+Nothing is waiting right now. The owner answered the six Task 10 questions on December 28, 2026 and sent Task 10 back as try 2. The answers are under "Approved by the owner". The next stop is the commit gate for Task 10.
+
+Earlier, kept for the record. Task 10 passed the Tester (try 1) and the loop stopped at the gate "Committing a passed task". It was waiting for:
+
+- A yes to commit Task 10. Files: `lib/family.ts`, `app/FamilySection.tsx`, `app/page.tsx`, `tests/family.test.mjs`, `tests/browser_check.py`, `work/build-notes.md`, `work/test-report.md`, `work/tasks.md`, `work/status.md`. Then the upload of this run's commits (Task 9, the lint change, Task 10).
+- Question 1. School is a text box the parent types into. A child is matched to items by the exact school name, and nothing stops a different spelling. Right for now?
+- Question 2. Color is a pick list of eight fixed colors: Teal, Purple, Blue, Red, Green, Orange, Pink, Brown. Teal and Purple are the owner's approved sample colors; the other six are the Builder's choice. Is a fixed list right, and are these the colors?
+- Question 3. The same color can be given to two children. The form only starts a new child on a free color. Should it be refused?
+- Question 4. Two children with the same name are refused. No task or ruling asks for this; the Builder added it because of a Task 6 note (their tags could not be told apart). Keep it or take it out?
+- Question 5. "Remove" takes a child out at once, with no "Are you sure?". Should it ask?
+- Question 6, outside this task. Two committed Task 1 entries (line 70 of `work/build-notes.md`, line 27 of `work/test-report.md`) hold this computer's home network address, printed by `npm run dev`. Change them before the repository goes public?
+- A look at the Tester's change to `tests/browser_check.py`, the file the owner asked the team lead to write: Task 10's on-screen checks were added, the four earlier checks keep their names, and the screenshot is now taken with two children in the list.
+
+Earlier, kept for the record. Nothing was waiting. The lint change was settled and committed. The loop went on with Task 10.
 
 Earlier, kept for the record. It was waiting for the owner's yes to one ignore line for `.venv/` in `eslint.config.mjs`, shown first. The owner said yes on December 28, 2026.
 
@@ -207,6 +220,11 @@ The team lead writes one line for each yes: the date, what was approved, and its
 - **December 28, 2026. Yes to save the one line `".venv/**"` in the ignore list of `eslint.config.mjs`, as shown.** Then run `npm run lint` and `npm run build` and show how each ended. If both end cleanly, commit `eslint.config.mjs` and `work/status.md` on their own with the message "Keep the lint tool out of .venv". If the build reads `.venv`, stop and tell the owner the one line first. Limit: that one line, those two files.
 - **December 28, 2026. The made-up passcode in `tests/storage.test.mjs` (`made-up-word-7391`) is not the owner's. It can stay.**
 - **December 28, 2026. After the lint commit, go on with the loop for Task 10 and stop at the commit gate.**
+- **December 28, 2026. Task 10 is not committed. It goes back to the Builder as try 2, for three changes only, all in the Family section.** (1) Two children cannot have the same color; the form refuses it with a plain message. (2) The color list is six colors: Teal, Purple, Blue, Green, Pink, Brown. Red and Orange are taken out, so they stay free for the conflict flag. (3) "Remove" asks first, for example "Remove Lily?"; saying no removes nothing. Then the Tester checks again, including the browser check, and the loop stops at the commit gate. Limit: these three changes only.
+- **December 28, 2026. Task 10 answers that need no change.** School stays a text box. The same name twice stays refused. The Tester's changes to `tests/browser_check.py` are fine.
+- **December 28, 2026. Yes to rewrite three old lines in the work notes, as its own small change.** Line 70 of `work/build-notes.md` and line 27 of `work/test-report.md`: the home network address becomes `[address removed]`. Line 1647 of `work/build-notes.md`: the owner's home folder path becomes `[home folder]`. Commit on its own with the message "Remove a network address and a folder path from the work notes". Limit: those three lines only. The team lead shows each line before and after, with the address itself left out.
+- **December 28, 2026. New rule for the Builder and the Tester: no entry in `work/` holds a network address or a home folder path.** The "Network:" line that `npm run dev` prints is left out of every report.
+- **December 28, 2026. Note for the go-public gate, no work now.** The old Task 1 commit still holds the address in the repository's history. The team lead asks the owner about it before the repository is made public.
 
 ## Owner checks on the live site
 
@@ -300,3 +318,8 @@ The loop's diary. The team lead adds one short line after every step: who worked
 - Task 9: tester said pass (try 1), 703 tests pass (93 new, in `tests/storage.test.mjs`; no earlier test changed), `npm run build` ends with no errors. The item-rules card and the browser check did not apply: the task changes nothing the visitor sees. Not checked: the real browser storage, and whether Next.js can bundle `lib/storage.ts` into a page (no page uses it until Task 10). Loop stopped at the commit gate, waiting for the owner. Two questions: the district list as a fourth saved part; lint reading `.venv/`. Notes for later tasks in the test report: one damaged part empties everything; the shape check on load is light; the passcode check covers the top level only (Tasks 18 and 19); no "remove what is saved" function yet (Task 17)
 - Task 9: owner said yes and answered the two questions (the district list stays saved, as a ruling; lint gets one ignore line as its own commit, shown first). Team lead marked Task 9 done, set Tries used to 0 and committed. Task 10 waits until the lint change is settled
 - Lint change, outside any task: team lead showed the owner one line, `".venv/**"`, for the ignore list in `eslint.config.mjs`, and saved it after the owner's yes. `npm run lint` ended with no problems, exit 0 (before: 11298 problems, exit 1). `npm run build` ended with no errors, exit 0. The build does not read `.venv`: its output never names it, and the TypeScript check read 579 files, none of them in `.venv`. Committed on its own as "Keep the lint tool out of .venv"
+- Task 10: gate checked (no yes needed: no install, no paid call, Task 9 is done). Handed to the builder, try 1
+- Task 10: builder built it (try 1), ready for testing, no BLOCKED. New files `lib/family.ts` and `app/FamilySection.tsx`; two lines changed in `app/page.tsx`. Five questions for the owner noted in the build notes (school as a text box; a fixed list of eight colors; the same color twice is allowed; the same name twice is refused; Remove has no "Are you sure?"). Notes: the family section does not re-work tags on saved items (the Task 11 question); one earlier entry in `work/build-notes.md` and one in `work/test-report.md` hold this computer's home network address, printed by `npm run dev`. Handed to the tester
+- Task 10: tester said pass (try 1). 751 tests pass (48 new, in `tests/family.test.mjs`; no earlier `.test.mjs` file changed), lint and build end clean. First use of the browser check by the tester: it added Task 10's on-screen checks to `tests/browser_check.py`; 15 PASS, 0 FAIL, with made-up children. The team lead ran `npm test` and the browser check once more and saw the same. The Task 9 gap is closed: Next.js bundles `lib/storage.ts` and it works with the real browser storage. Not checked: a real phone, a wide window, dark mode, the save-failed message, three form messages on screen, the built app with `npm run start`. Loop stopped at the commit gate, waiting for the owner, with six questions. Notes for Task 11: the family section reads storage once when the page opens; changing or removing a child leaves saved items and tags as they are. One command of the team lead was refused by the `secrets-guard` hook before it ran (it held the text `.env` in a search next to a Python command); nothing was read, the hook was not changed, and the check was rerun without that search
+- Task 10: owner did not approve the commit and sent it back as try 2 for three changes (no two children with the same color; six colors, Red and Orange taken out; Remove asks first). School as a text box and the refused same name stay. Owner also ordered a small change of its own first: three old lines in the work notes lose a network address and a home folder path
+- Address change, outside any task: team lead rewrote three old lines after the owner's yes. Line 70 of `work/build-notes.md` and line 27 of `work/test-report.md` now read `[address removed]` where the home network address was; line 1647 of `work/build-notes.md` now reads `[home folder]` where the home folder path was. No other line changed. Committed on its own as "Remove a network address and a folder path from the work notes", with this file. The old Task 1 commit still holds the address in the history: a note for the go-public gate
