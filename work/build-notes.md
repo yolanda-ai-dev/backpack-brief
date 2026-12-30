@@ -3763,3 +3763,284 @@ Written by the Builder on December 28, 2026. This is still try 1. The entry abov
 - **Hook refusals:** None in this job.
 
 - **Handoff:** READY FOR TESTING. All eight messages now have the new words (4, 8, 11 and 12 from try 1; 3, 5 and 14 from try 2; 22 from this try). `npm test` ends with 1 failure, in a test that names the old words of message 22 (`tests/family.test.mjs` line 611), for the Tester to bring up to date.
+
+## Task 24, try 1
+
+On the branch `clerk-sign-in`. Words only.
+
+- **Success was meant to look like:** The one paragraph under the heading "Signing in and your privacy" in `app/page.tsx` shows the owner's approved words from Task 24, character for character, with straight apostrophes on screen. Only that paragraph changes: the heading, the class names and every other file of the app stay as they were. The proof is a comparison of the paragraph with the approved words, a search that finds the two old sentences nowhere in `app/` or `lib/`, and `npm test`, `npm run lint` and `npm run build`.
+
+- **Gate:** The task says no yes is needed first. The owner's yes for the words is under "Approved by the owner" in `work/status.md`, in the lines dated December 29, 2026 ("Yes to the new privacy text for the page, built by the Builder as a task of words only, with one change by the owner").
+
+- **Files created or changed:**
+  - `app/page.tsx`: the text inside the one `<p className="mt-2 text-sm">` under the privacy heading. 4 lines of words became 10. The four apostrophes ("Clerk's" three times, "app's" once) are written as `&apos;` in the code, because the lint tool does not allow a bare apostrophe in page text; the screen shows a straight apostrophe.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: the Status line of Task 24 only.
+  - No other file. Nothing in `tests/`, `data/`, `samples/`, `lib/`, `proxy.ts`, the package files or `README.md`.
+
+- **How to try it:**
+  1. In the `backpack-brief` folder, on the branch `clerk-sign-in`, run `npm run dev`.
+  2. Open `http://localhost:3000` in a browser.
+  3. Scroll to the bottom of the page, to the heading "Signing in and your privacy".
+  4. Read the paragraph under it and compare it with the new words in Task 24 in `work/tasks.md`.
+  5. Stop the program with Ctrl and C.
+
+- **Output of the checks:**
+
+  Check 1, the paragraph against the approved words. A short Node command read the paragraph from `app/page.tsx` (lines joined with one space, `&apos;` turned into an apostrophe) and from the page the build wrote (`.next/server/app/index.html`), and compared each with the approved words typed from Task 24:
+
+  ```
+  source paragraph equals approved words: true length 756 756
+  built page paragraph equals approved words: true
+  ```
+
+  Check 2, the old sentences. A search of `app` and `lib` for "your email address goes to Clerk, the service that runs the sign-in" and "Clerk also gets some details" printed nothing and ended with exit 1 (nothing found).
+
+  Check 3, what changed in the app. `git diff --stat -- app lib`:
+
+  ```
+   app/page.tsx | 14 ++++++++++----
+   1 file changed, 10 insertions(+), 4 deletions(-)
+  ```
+
+  The diff holds one block, lines 34 to 43, all inside the paragraph. The heading and the `className` values are not in it.
+
+  Check 4, `npm test`: exit 1.
+
+  ```
+  ℹ tests 1414
+  ℹ pass 1411
+  ℹ fail 3
+  ✖ failing tests:
+  ✖ the code behind the button names no passcode, no key, and no settings from the environment (Done means 7)
+  ✖ the family code names no passcode, no key, and no settings from the environment
+  ✖ the privacy text names Clerk and says the children, items and checkmarks never go to it
+  ```
+
+  The three failures, all in files I may not edit:
+
+  1. `tests/sign-in.test.mjs` line 187 wants the words "Clerk, the service that runs the sign-in". Those are the old words. The approved words say "A service called Clerk runs the sign-in." I believe this check is out of date. Its two other lines ("Signing in is optional" and the last two sentences) still match.
+  2. `tests/family.test.mjs` line 694: `app/page.tsx holds "password"`.
+  3. `tests/app-data.test.mjs` line 543: `app/page.tsx holds "password"` (same message; the test at line 539).
+
+  Failures 2 and 3 have the same cause, seen in the output and in the test files: both tests read `app/page.tsx` as text and refuse the word "password" anywhere in it. The approved words hold the sentence "Clerk's window asks for an email address and a password". The word is in the text a visitor reads, not in any code that handles a passcode or a key. I believe both checks are out of date for this file on this branch, but that is the Tester's and the owner's call, because these two tests are a guard, not a check of old words. I made no repair: the only way to pass them from the app's side would be to change the approved words or to hide the word from the test, and neither is mine to do.
+
+  Check 5, `npm run lint`: exit 0, no problem printed.
+
+  Check 6, `npm run build`: exit 0.
+
+  ```
+  ✓ Compiled successfully in 303ms
+    Finished TypeScript in 792ms ...
+  ✓ Generating static pages using 5 workers (4/4) in 91ms
+
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+
+  ƒ Proxy (Middleware)
+  ```
+
+  Not run: `tests/browser_check.py`. Reason: the team lead said not to run it, because its wait for a quiet network cannot finish on this branch until the Tester changes it. Not run: `npm run dev`; I started no program, so there was none to stop.
+
+- **Repairs made in this job:** None.
+
+- **Seen:**
+  - `app/page.tsx`: the paragraph in the source and in the built page equals the approved words, 756 characters (check 1).
+  - The two old sentences are nowhere in `app/` or `lib/` (check 2).
+  - Only `app/page.tsx` changed in the app, and only inside the paragraph (check 3).
+  - `npm test` 1411 pass, 3 fail, the three named above. Lint exit 0. Build exit 0.
+- **Assumed:**
+  - That a browser shows the paragraph the same as the built page holds it. Not looked at in a browser in this try.
+  - That the approved words I compared against are the same as in Task 24. I typed them into the check from the task text; I did not have the check read `work/tasks.md` itself.
+  - Whether each sentence of the new words is true. Not checked by me; the words are the owner's.
+- **Open:**
+  - For the Tester and the owner: two older tests refuse the word "password" in `app/page.tsx`, and the approved words hold it. Either the tests leave the privacy paragraph out, or the words change. Not mine to settle.
+  - For the Tester: `tests/sign-in.test.mjs` line 187 names the old words.
+  - The Done means "the free tests, lint, the build and the browser check all pass" is not true yet: 3 free tests fail and the browser check was not run.
+- **Left unfinished:** Nothing in the Builder's part.
+- **Hook refusals:** None in this job.
+
+- **Handoff:** READY FOR TESTING. The words are in and match. `npm test` ends with 3 failures, all in the Tester's files and all caused by the new approved words; by the owner's ruling of December 29, 2026 they are listed here and the Tester decides.
+
+## Task 24, try 2
+
+On the branch `clerk-sign-in`. One sentence only.
+
+- **What the Tester's try 1 entry said:** ESCALATE, for a reason that was not the words: one earlier browser line (Task 12) fails because Clerk saves three names of its own in the browser's storage. The owner then changed one sentence of the approved words (lines of December 29, 2026 at the end of "Approved by the owner" in `work/status.md`: "Task 24 goes back to the Builder as try 2, for one sentence").
+
+- **Success was meant to look like:** In the one paragraph under "Signing in and your privacy" in `app/page.tsx`, the sentence "Clerk sets cookies in your browser." reads "Clerk sets cookies and saves a few small entries in your browser's storage." The whole paragraph equals the approved words as they stand in Task 24 in `work/tasks.md`, read from that file by the check. No other sentence and no other file of the app changes. The proof is that comparison, a search for the old sentence, and `npm test`, `npm run lint` and `npm run build`.
+
+- **Files created or changed:**
+  - `app/page.tsx`: lines 38 and 39, inside the paragraph. The end of line 38 "Clerk sets cookies in" became "Clerk sets cookies and", and line 39 "your browser. One of them marks this browser and can stay for about a year." became "saves a few small entries in your browser&apos;s storage. One of them marks this browser and can stay for about a year." The apostrophe is written as `&apos;` for the lint tool. No other line of the file was touched.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: the Status line of Task 24 only (it already said "ready for testing"; see Handoff).
+  - No other file.
+
+- **How to try it:**
+  1. In the `backpack-brief` folder, on the branch `clerk-sign-in`, run `npm run dev`.
+  2. Open `http://localhost:3000` in a browser.
+  3. Scroll to the heading "Signing in and your privacy" at the bottom.
+  4. Find the sentence that starts "Clerk sets cookies" and compare the whole paragraph with the new words in Task 24 in `work/tasks.md`.
+  5. Stop the program with Ctrl and C.
+
+- **Output of the checks:**
+
+  Check 1, the paragraph against the approved words. A short Node command read the approved words from Task 24 in `work/tasks.md` (the text between the first pair of quotation marks after "The new words"), and compared them with the paragraph in `app/page.tsx` and with the paragraph in the page the build wrote:
+
+  ```
+  approved words read from work/tasks.md, characters: 796
+  source paragraph equals approved words: true 796
+  built page paragraph equals approved words: true 796
+  ```
+
+  Check 2, the old sentences. A search of `app` and `lib` for "Clerk sets cookies in" printed nothing (exit 1, nothing found). The same for the two older sentences "your email address goes to Clerk, the service" and "Clerk also gets some details" (exit 1).
+
+  Check 3, what changed in the app since commit `9462e0d`:
+
+  ```
+   app/page.tsx | 14 ++++++++++----
+   1 file changed, 10 insertions(+), 4 deletions(-)
+  ```
+
+  One block, inside the paragraph.
+
+  Check 4, `npm test`: exit 1.
+
+  ```
+  ℹ tests 1422
+  ℹ pass 1420
+  ℹ fail 2
+  ✖ failing tests:
+  ✖ Task 24: the approved words in work/tasks.md are eleven sentences that start and end as the owner wrote them
+  ✖ Task 24: the paragraph under "Signing in and your privacy" is exactly the approved words
+  ```
+
+  Both stop at the same place, before they look at the page: `AssertionError [ERR_ASSERTION]: Task 24 holds the new words between quotation marks`, at `approvedWords` in `tests/sign-in.test.mjs` line 200.
+
+  The cause, seen in that file and in `work/tasks.md`: the Tester's helper finds the approved words with a pattern that wants a line break straight after the closing quotation mark. Since try 1 the team lead added a note in brackets after the closing quotation mark on that line of Task 24 ("(Changed by the owner after try 1: ...)"), so the pattern finds nothing. It is not about the words on the page: my check 1 reads the same line and the paragraph matches. Both files are ones I may not change (a test, and a line of `work/tasks.md` that is not my Status line), so I made no repair. I believe the two tests are out of date with the task line; the Tester decides. One fix is either of: the pattern allows text after the closing quotation mark, or the note moves to its own line.
+
+  Also for the Tester: the first of the two tests counts eleven sentences. The new words still split into eleven sentences by my reading; not run, because the test stops earlier.
+
+  Check 5, `npm run lint`: exit 0, it printed `> eslint` and nothing else.
+
+  Check 6, `npm run build`: exit 0. It ended with:
+
+  ```
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+
+  ƒ Proxy (Middleware)
+
+  ○  (Static)  prerendered as static content
+  ```
+
+  Not run: `tests/browser_check.py` (the team lead said the Tester runs it next). Not run: `npm run dev`; I started no program.
+
+- **Repairs made in this job:** None.
+
+- **Seen:**
+  - The paragraph in the source and in the built page equals the approved words read from `work/tasks.md`, 796 characters (check 1).
+  - The old sentence is nowhere in `app/` or `lib/` (check 2).
+  - Only `app/page.tsx` differs from commit `9462e0d` in the app, in one block (check 3).
+  - `npm test` 1420 pass, 2 fail, the two named above, both at the Tester's helper. Lint exit 0. Build exit 0.
+  - The 3 tests that failed in try 1 pass now, after the Tester's changes.
+- **Assumed:**
+  - That a browser shows the paragraph as the built page holds it. Not looked at in a browser.
+  - That the new sentence is true. The Tester's try 1 entry reports three storage names saved by Clerk; I did not see them myself.
+  - "One of them marks this browser" now follows a sentence about cookies and storage entries, so "them" can be read as either. The words are the owner's; I only point it out.
+- **Open:**
+  - For the Tester: the two failing tests and the helper at `tests/sign-in.test.mjs` line 199.
+  - Line 39 of `app/page.tsx` is now longer than the lines around it. I left it so that only the two lines of the sentence changed. Lint passes.
+  - The Done means "the free tests, lint, the build and the browser check all pass" is not true yet: 2 free tests fail and the browser check was not run.
+- **Left unfinished:** Nothing in the Builder's part.
+- **Hook refusals:** None in this job.
+
+- **Handoff:** READY FOR TESTING. The one sentence is changed and the paragraph matches the approved words in `work/tasks.md`. `npm test` ends with 2 failures, both in the Tester's file and both because its helper cannot read the Task 24 line since the note was added after the quotation mark; listed here for the Tester to decide. The Status line of Task 24 already said "ready for testing" from try 1, so it reads the same.
+
+## Task 24, try 3
+
+On the branch `clerk-sign-in`. Words only. The last try.
+
+- **What the Tester's try 2 entry said:** Every Done means passed. In its finding 8 it noted that "One of them" could be read as a storage entry. The owner then asked for one more words-only fix before the commit (the lines of December 29, 2026 at the end of "Approved by the owner" in `work/status.md`, from "Task 24: one more words-only fix before the commit" on).
+
+- **Success was meant to look like:** In the one paragraph under "Signing in and your privacy" in `app/page.tsx`, "One of them marks this browser" reads "One of the cookies marks this browser". The whole paragraph equals the approved words as they stand in Task 24 in `work/tasks.md`, read from that file by the check, in the source and in the built page. Nothing else changes in that file or in any other file of the app. The proof is that comparison, a search for the old words, and `npm test`, `npm run lint` and `npm run build`.
+
+- **Files created or changed:**
+  - `app/page.tsx`: line 39, two words. "One of them marks this browser" became "One of the cookies marks this browser". No other line.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: not changed in this try. The Status line of Task 24 already says "ready for testing".
+  - No other file.
+
+- **How to try it:**
+  1. In the `backpack-brief` folder, on the branch `clerk-sign-in`, run `npm run dev`.
+  2. Open `http://localhost:3000` in a browser.
+  3. Scroll to the heading "Signing in and your privacy" at the bottom.
+  4. Find the sentence "One of the cookies marks this browser and can stay for about a year." and compare the whole paragraph with the new words in Task 24 in `work/tasks.md`.
+  5. Stop the program with Ctrl and C.
+
+- **Output of the checks:**
+
+  Check 1, the paragraph against the approved words. A short Node command read the approved words from Task 24 in `work/tasks.md` and compared them with the paragraph in `app/page.tsx` and in the page the build wrote:
+
+  ```
+  approved words read from work/tasks.md, characters: 803
+  source paragraph equals approved words: true 803
+  built page paragraph equals approved words: true 803
+  ```
+
+  Check 2, the old words. A search of `app` and `lib` for "One of them marks this browser" printed nothing (exit 1, nothing found).
+
+  Check 3, what changed in the app since commit `9462e0d`:
+
+  ```
+   app/page.tsx | 14 ++++++++++----
+   1 file changed, 10 insertions(+), 4 deletions(-)
+  ```
+
+  Check 4, `npm test`: exit 1.
+
+  ```
+  ℹ tests 1423
+  ℹ pass 1422
+  ℹ fail 1
+  ✖ failing tests:
+  ✖ Task 24, try 2: the paragraph holds the owner's changed sentence about cookies and storage entries
+  ```
+
+  The one failure is at `tests/sign-in.test.mjs` line 237. The test wants the paragraph to hold "Clerk sets cookies and saves a few small entries in your browser's storage. One of them marks this browser and can stay for about a year." Those are the try 2 words; "One of them" is what the owner has just changed. I believe the test is out of date. I may not edit it, so I made no repair; the Tester decides. The test "Task 24: the paragraph under "Signing in and your privacy" is exactly the approved words" passes.
+
+  Check 5, `npm run lint`: exit 0, it printed `> eslint` and nothing else.
+
+  Check 6, `npm run build`: exit 0. It ended with:
+
+  ```
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+
+  ƒ Proxy (Middleware)
+
+  ○  (Static)  prerendered as static content
+  ```
+
+  Not run: `tests/browser_check.py` (the team lead said not to run it). Not run: `npm run dev`; I started no program.
+
+- **Repairs made in this job:** None.
+
+- **Seen:**
+  - The paragraph in the source and in the built page equals the approved words read from `work/tasks.md`, 803 characters (check 1).
+  - "One of them marks this browser" is nowhere in `app/` or `lib/` (check 2).
+  - Only `app/page.tsx` differs from commit `9462e0d` in the app (check 3).
+  - `npm test` 1422 pass, 1 fail, the one named above. Lint exit 0. Build exit 0.
+- **Assumed:**
+  - That a browser shows the paragraph as the built page holds it. Not looked at in a browser.
+  - That the on-screen Task 24 line in `tests/browser_check.py` reads the approved words from the task file and so needs no change. Not run and not read by me in this try.
+- **Open:**
+  - For the Tester: the one failing test at `tests/sign-in.test.mjs` line 237.
+  - The Done means "the free tests, lint, the build and the browser check all pass" is not true until that test is brought up to date and the browser check is run.
+- **Left unfinished:** Nothing in the Builder's part.
+- **Hook refusals:** None in this job.
+
+- **Handoff:** READY FOR TESTING. The two words are changed and the paragraph matches the approved words in `work/tasks.md`. `npm test` ends with 1 failure, in a Tester's test that names the try 2 words; listed here for the Tester to decide.

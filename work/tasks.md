@@ -500,6 +500,26 @@ Added by the team lead on December 29, 2026, by the owner's order, after the fir
 - **Needs the owner's yes first:** No for this task. Putting the app online, changing Vercel's settings, and making the repository public each need the owner's yes. The team lead does them after this task passes, not the Builder.
 - **Status:** todo
 
+## On the branch `clerk-sign-in` only
+
+### Task 24: New words for the privacy text under "Signing in and your privacy"
+
+Added by the team lead on December 29, 2026, by the owner's order, after the Tester's browser run of the sign-in branch check found two sentences of the text incomplete. It exists only on the branch `clerk-sign-in`. It has the number 24 so that no other task changes its number.
+
+- **Goal:** Replace the words of the one paragraph under the heading "Signing in and your privacy" in `app/page.tsx` with the new words below. Only the words change.
+- **Spec feature:** None. `SPEC.md` leaves accounts out; the owner keeps sign-in on this branch by a ruling in `work/status.md`.
+- **The new words** (approved by the owner on December 29, 2026): "Signing in is optional, and for now it changes nothing in the app. A service called Clerk runs the sign-in. Opening this page contacts Clerk, even if you never sign in. Clerk gets details about your browser and device, such as the browser type, the operating system and your language. On a first visit, your browser is sent to Clerk's address for a moment and then back to this page. Clerk sets cookies and saves a few small entries in your browser's storage. One of the cookies marks this browser and can stay for about a year. Clerk's code also runs on this app's server each time a page is opened. If you sign up, Clerk's window asks for an email address and a password, and what you type there goes to Clerk. Your children, your items and your checkmarks stay on this device. They never go to Clerk."
+- **Note on the new words:** (Changed by the owner after try 2: "One of them marks this browser" became "One of the cookies marks this browser", because the sentence before it now names cookies and storage entries, and the run showed it is true of a cookie. After the change, "One of them marks this browser" is nowhere in `app/` or `lib/`.) (Changed by the owner after try 1: "Clerk sets cookies in your browser." became "Clerk sets cookies and saves a few small entries in your browser's storage.", because the Tester's run showed that Clerk's script also saves entries in the browser's storage. After the change, the old sentence "Clerk sets cookies in your browser." is nowhere in `app/` or `lib/`.)
+- **Done means:**
+  - The paragraph under "Signing in and your privacy" shows exactly the new words above on screen. Yes or no.
+  - The old sentences "If you sign up, your email address goes to Clerk, the service that runs the sign-in." and "Clerk also gets some details about your browser and device, even if you never sign in." are nowhere in `app/` or `lib/`. Yes or no.
+  - In `app/page.tsx` nothing but that paragraph changed, and no other file of the app changed. Yes or no.
+  - The free tests, lint, the build and the browser check all pass. Yes or no.
+- **Trap affected:** None.
+- **Depends on:** Commit `9462e0d` on this branch.
+- **Needs the owner's yes first:** No. The owner ordered it and approved the words on December 29, 2026.
+- **Status:** done
+
 ## Coverage
 
 **Must-have features and Supporting pieces**

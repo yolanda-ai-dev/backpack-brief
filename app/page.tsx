@@ -31,10 +31,16 @@ export default function Home() {
           Signing in and your privacy
         </h2>
         <p className="mt-2 text-sm">
-          Signing in is optional, and for now it changes nothing in the app. If you sign up,
-          your email address goes to Clerk, the service that runs the sign-in. Clerk also gets
-          some details about your browser and device, even if you never sign in. Your children,
-          your items and your checkmarks stay on this device. They never go to Clerk.
+          Signing in is optional, and for now it changes nothing in the app. A service called
+          Clerk runs the sign-in. Opening this page contacts Clerk, even if you never sign in.
+          Clerk gets details about your browser and device, such as the browser type, the
+          operating system and your language. On a first visit, your browser is sent to
+          Clerk&apos;s address for a moment and then back to this page. Clerk sets cookies and
+          saves a few small entries in your browser&apos;s storage. One of the cookies marks this browser and can stay for about a year.
+          Clerk&apos;s code also runs on this app&apos;s server each time a page is opened. If
+          you sign up, Clerk&apos;s window asks for an email address and a password, and what
+          you type there goes to Clerk. Your children, your items and your checkmarks stay on
+          this device. They never go to Clerk.
         </p>
       </section>
     </main>

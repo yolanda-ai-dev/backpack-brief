@@ -27,15 +27,34 @@ Backpack Brief turns school and district newsletters into one weekly view with d
 - **Reminders.** Items with no date sit in their own section.
 - **"Only if" and "Not applicable" labels.** A conditional date is marked "Only if". An item for a grade or school no child is in is greyed out.
 - **Family setup.** Add, change, and remove children, each with a name, grade, school, and color.
-- **Saved on the device.** Everything is kept in the browser. There is no database and no account.
+- **Saved on the device.** Everything is kept in the browser. There is no database, and you do not need an account.
 
 ## What version 1.0 is
 
 Version 1.0 shows saved results. The results come from real AI runs on three made-up newsletters: Maple Grove Elementary, Ridgeview Middle School, and the Cedar Valley School District. The app is live at https://backpack-brief.vercel.app/ with the made-up samples. It also runs on your own computer. Pasting your own newsletter and the "Clear the app" button are planned for the next version. The full plan is in the [roadmap](ROADMAP.md).
 
+## Optional sign-in (on the branch `clerk-sign-in`)
+
+This branch adds "Sign in" and "Sign up" buttons. A service called Clerk runs the sign-in. Signing in is optional, and for now it changes nothing else: every part of the app works without an account.
+
+What Clerk receives, as checked on a test setup:
+
+- Opening the page contacts Clerk, even if you never sign in. Clerk gets details about your browser and device, such as the browser type, the operating system and your language. On a first visit, your browser is sent to Clerk's address for a moment and then back to this page.
+- Clerk sets cookies and saves a few small entries in your browser's storage. One of the cookies marks this browser and can stay for about a year.
+- Clerk's code runs on the app's server each time a page is opened.
+- If you sign up, what you type into Clerk's window goes to Clerk.
+
+Your children, your items and your checkmarks stay on your device and never go to Clerk.
+
+This branch is not part of version 1.0 and is not on the live site. It was added outside the agent team's loop and then checked by the Tester.
+
+This was checked with test keys on one computer. A live site may behave differently.
+
 ## How to run it
 
 You need Node.js on your computer. The project was built with Node.js 24. No key and no passcode are needed.
+
+On the branch `clerk-sign-in`, the sign-in buttons need two Clerk test keys of your own in `.env.local`. Running that branch without keys has not been checked.
 
 1. Download or clone this repository.
 2. Open a terminal in the `backpack-brief` folder.
