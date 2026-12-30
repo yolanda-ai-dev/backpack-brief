@@ -3284,3 +3284,482 @@ Written by the Builder on December 28, 2026. This is still try 1. The entry abov
 - **Hook refusals:** None in this job.
 
 - **Handoff:** READY FOR TESTING
+
+## Task 23, try 1
+
+- **Success was meant to look like:** Each of the eight messages (3, 4, 5, 8, 11, 12, 14 and 22) either shows exactly the new words from the task, or is listed here as `BLOCKED` with its reason and still shows its old words. Before any file changes, every sentence of the new words is checked against the code and marked "true" or "not true" with the file and line. Only words change, in `app/BackpackApp.tsx`, `app/TodoSection.tsx`, `app/WeekView.tsx`, `app/FamilySection.tsx` and `lib/family.ts`, and only for a message whose sentences are all true. The proof is the truth check below, a search that finds the new words and no old words for the changed messages, and `npm test`, lint and the build run to the end.
+
+- **The owner's yes:** read in `work/status.md` under "Approved by the owner", December 29, 2026, "The first Judge report: ... ordered one task to fix them ... (Task 23)". Limit: Task 23 only, words only, no install, no paid call, no upload.
+
+- **Result in one view:**
+
+  | Message | Result |
+  |---|---|
+  | 3, `app/BackpackApp.tsx` | `BLOCKED`, old words kept |
+  | 4, `app/TodoSection.tsx` | changed to the new words |
+  | 5, `app/TodoSection.tsx` | `BLOCKED`, old words kept |
+  | 8, `app/WeekView.tsx` | changed to the new words |
+  | 11, `app/FamilySection.tsx` | changed to the new words |
+  | 12, `app/FamilySection.tsx` | changed to the new words |
+  | 14, `app/FamilySection.tsx` | `BLOCKED`, old words kept |
+  | 22, `lib/family.ts` | `BLOCKED`, old words kept |
+
+- **The truth check (done before any file was changed).** The line numbers are those of the files as they are now. "Script line" means a line printed by my read-only script, pasted under "Output of the checks".
+
+  **Message 3.** Shows when `saveFailed` is true (`app/BackpackApp.tsx` line 159). It is set in one place only, `loadSamples` (line 109), from what the save returned.
+  - "The samples could not be saved on this device." True at the moment it shows: `saveData` returned false (`lib/storage.ts` lines 99 to 117).
+  - "You can still look at them now, ..." True. `keep` puts the new data on screen before it saves (`app/BackpackApp.tsx` lines 81 and 82), and the sample week is put on screen even if it cannot be saved (lines 88 and 112). Read in the code; not looked at in a browser with a refused save.
+  - "... but they will be gone when you reload the page." **Not true in every case.** Case 1: the message stays on screen until the samples are loaded again (line 109 is the only place that clears it). A later click on a checkbox or a later family change saves everything again, the sample items included (lines 96 and 103, `lib/storage.ts` lines 104 to 109). If that later save works, the samples are saved and are not gone after a reload, while the message still says they will be. Script lines M and N show a refused save followed by an accepted one in the plain code. Case 2: if the samples were loaded and saved once before, and a second load cannot be saved, a reload brings the earlier saved samples back (`lib/storage.ts` lines 126 to 152). Whether a real browser ever accepts a save after refusing one: not checked in a browser.
+  - "This can happen when the browser's storage is full or turned off." True as far as the code goes: no storage gives false (`lib/storage.ts` line 100, lines 57 to 64; script line K) and a refused write gives false (lines 111 to 116; script line L). That a browser refuses the write when its storage is full, and gives no storage when it is turned off, is assumed; the file's own comments say so (lines 54 to 56, 96 and 97).
+  - `BLOCKED: message 3, "they will be gone when you reload the page", because the message stays on screen after a later save has worked (app/BackpackApp.tsx lines 109, 96 and 103).` The old words hold the same sentence, so the old words have the same gap. The Judge's first report names this case under "Honest: 4".
+
+  **Message 4.** Shows when the to-do list is empty (`app/TodoSection.tsx` line 47).
+  - "No to-dos with a date yet." True. The list holds every item that needs action, is not "Not applicable" and has a date that can be read (`lib/todo.ts` lines 36 to 38), so an empty list means there is no such item. A checked to-do stays in the list, so an empty list never means "all done". With an empty app it is true too (script line R). One note: an action item with a date that is "Not applicable" is on its day in the week and is not in this list; by the owner's rule it is never a to-do.
+  - "Things with no date are under Reminders." True. Every item with no date, or with a date that cannot be read, is in the Reminders section, "Not applicable" ones included: `lib/week.ts` lines 130 to 132, `app/RemindersSection.tsx` line 24 (no item is left out), and the section is always on the page (`app/BackpackApp.tsx` line 183). Script lines O and P. With an empty app the sentence is still true as a rule, but the Reminders section then says "No reminders." (seen on screen, look 1).
+
+  **Message 5.** Shows when the last click on a checkbox could not be saved (`app/TodoSection.tsx` lines 69 and 129).
+  - "The checkmark could not be saved on this device." True when a box is checked. **Not true when a box is unchecked:** line 69 runs for both, and `toggleChecked` then takes the checkmark out (`lib/todo.ts` lines 67 to 69; script line S). What could not be saved is the removal.
+  - "It will be lost when you reload the page." **Not true when a box is unchecked** and the checkmark was saved before: a reload brings the checkmark back (`lib/storage.ts` lines 147 to 152). Also not true in the stale case of message 3: a later family change saves the checkmarks too (`app/BackpackApp.tsx` line 96) and does not clear this message.
+  - "This can happen when the browser's storage is full or turned off." True, the same as for message 3.
+  - `BLOCKED: message 5, "The checkmark could not be saved on this device. It will be lost when you reload the page.", because the same message shows when a box is unchecked and the save fails; then the checkmark comes back on reload (app/TodoSection.tsx line 69, lib/todo.ts lines 67 to 69).`
+
+  **Message 8.** Shows when there are items and no week to show (`app/WeekView.tsx` lines 54 to 58).
+  - "None of your items has a date, so there is no week to show." True. The week is null only when no week was saved and no item has a date that can be read (`lib/week.ts` lines 140 to 177; `app/BackpackApp.tsx` line 170). Script line Q.
+  - "You can find them under Reminders." True. In that case every item is in the Reminders list (script line Q: 3 of 3; `lib/week.ts` lines 130 to 132), "Not applicable" ones included, and the section is on the same page. Seen on screen with two made-up items (look 2).
+  - One note: with the app as it is, the sample button always saves a week, so I could reach this message only by putting made-up items into the browser storage by hand.
+
+  **Message 11.** Shows only when the form passes its check and adding still gives nothing (`app/FamilySection.tsx` lines 115 to 122).
+  - "This child could not be added." True. The code returns before anything is kept (line 122).
+  - "Check the name, grade, school and color, then try again." This is an instruction, not a fact. It fits the only cause the code has: `addChild` gives nothing only when the form does not pass the check (`lib/family.ts` lines 160 to 162 and 179 to 182), which is about those four boxes. In what case it can show: none that I found. Line 115 and `addChild` run the same check on the same form and the same family, so when the first passes the second passes too (script line J). It is a backup message.
+
+  **Message 12.** Shows only when the form passes its check and changing still gives nothing (`app/FamilySection.tsx` lines 145 to 153).
+  - "This child could not be changed." True. The code returns before anything is kept (line 153).
+  - "Check the name, grade, school and color, then try again." An instruction. `changeChild` gives nothing in two cases (`lib/family.ts` lines 188 to 192): (a) the form does not pass the check, which cannot differ from line 146; (b) there is no child at that place in the list (line 189; script line I). In case (b) the four boxes are not the cause and trying again would not help. I found no way for the screen to reach case (b): the open change form is closed before a removal (`askRemove`, line 161), an added child goes to the end of the list, and loading the samples starts the section fresh. So I found no case in which this message can show. That the screen cannot reach case (b) is read in the code, not run.
+
+  **Message 14.** Shows when the last add, change or removal of a child could not be saved (`app/FamilySection.tsx` lines 108 to 111, 124, 155, 173 and 183).
+  - "Your change to the family could not be saved on this device." True at the moment it shows.
+  - "It will be lost when you reload the page." **Not true in every case.** The message is only cleared by the next family change or by loading the samples (line 110). A later click on a checkbox saves everything, the new family included (`app/BackpackApp.tsx` line 103, `lib/storage.ts` lines 104 to 109). If that save works, the change is saved and is not lost, while the message still says it will be. Script lines M and N: after a refused save and an accepted later save, the child is read back. Whether a real browser ever accepts a save after refusing one: not checked in a browser. In every other case I found it is true: after a reload the family is what was saved before (`lib/storage.ts` lines 122 to 152), for an add, a change and a removal. One more note: "Save changes" with nothing edited also saves; if that fails the message shows though nothing was changed.
+  - "This can happen when the browser's storage is full or turned off." True, the same as for message 3.
+  - `BLOCKED: message 14, "It will be lost when you reload the page.", because the message stays on screen after a later checkbox save has saved the family (app/FamilySection.tsx line 110, app/BackpackApp.tsx line 103).` The old words have the same gap in that case.
+
+  **Message 22.** Shows when the chosen color belongs to another child and none of the listed colors is free (`lib/family.ts` lines 140 to 146). It can show while a child is added (`app/FamilySection.tsx` line 115) and while a child is changed (lines 145 and 146).
+  - "All six colors are in use, ..." True. The list has six colors (`lib/family.ts` lines 41 to 48; script line A), and the message shows only when each of them belongs to another child (lines 143 to 146).
+  - "... and each child needs their own." True (`lib/family.ts` lines 140 to 152; script lines C and F).
+  - "To add another child, remove one first." True when a child is added to a family of six (script lines B and H). **Not right in two cases**, both with a child whose saved color is outside the six (the owner ruled on December 28, 2026 that a child saved earlier with Red or Orange keeps it): (1) the message shows while that child is being **changed** to a listed color (script line D). The parent is not adding a child, and the way forward is to keep the child's own color, which passes (script line E). (2) With that child in the family, removing "one" is not always enough: after that child is removed, adding is still refused (script line G).
+  - `BLOCKED: message 22, "To add another child, remove one first.", because the message also shows while a child is being changed (app/FamilySection.tsx lines 145 and 146, lib/family.ts lines 140 to 146), where the parent is not adding a child, and removing one child does not always free a color.` As far as I can see from the code, the form today cannot save a color outside the six for a new child, so both cases need a child saved earlier that way.
+
+  No new words mention a private window. I wrote no replacement words for a blocked message.
+
+- **Files created or changed:**
+  - `app/TodoSection.tsx`: message 4. "Nothing to do." became "No to-dos with a date yet. Things with no date are under Reminders."
+  - `app/WeekView.tsx`: message 8. "None of the items has a date." became "None of your items has a date, so there is no week to show. You can find them under Reminders."
+  - `app/FamilySection.tsx`: messages 11 and 12. "This child could not be added." became "This child could not be added. Check the name, grade, school and color, then try again." and "This child could not be changed." became "This child could not be changed. Check the name, grade, school and color, then try again." Each text is now on its own line, so the lines after it moved down by three and six.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: the Status line of Task 23.
+  - Not changed: `app/BackpackApp.tsx` and `lib/family.ts` (messages 3 and 22 are blocked), the message 5 and 14 lines, `tests/`, `data/`, `samples/`. When each message shows is unchanged: only the text inside the quote marks changed.
+  - Outside the project, in the session's scratch folder: `truth23.mjs` and `look23.py` (my two check scripts) and their output. Nothing of them is in the project.
+
+- **How to try it:**
+  1. In a terminal, go to the `backpack-brief` folder and run `npm run dev`. Open `http://localhost:3000`.
+  2. In a browser that holds nothing saved for this page, look at "To-do list". It says: "No to-dos with a date yet. Things with no date are under Reminders."
+  3. Click "Load sample newsletters". The to-do list fills and that line goes away.
+  4. Message 8 needs items that all have no date and no saved week. The app cannot get into that state by its buttons. The Tester can put made-up items into the browser storage, as my script did.
+  5. Messages 11 and 12: I found no way to make them show on screen.
+  6. Stop the app with Ctrl and C.
+
+- **Output of the checks:**
+
+  Check 1, my read-only script over the plain code, run before any file was changed (`node truth23.mjs <the project folder>`, with Node's own warnings about module type left out):
+
+  ```
+  A. number of color choices: 6
+  B. add a 7th child, six children hold the six colors: "Every color is already taken by another child."
+  C. add a 6th child with a taken color, five children: "Child1 already has Teal. Choose a different color."
+  D. CHANGE the 7th child (old color outside the list) to a listed color: "Every color is already taken by another child."
+  E. CHANGE the 7th child, keeping its old color: null
+  F. change one of six children to another child's color (five others): "Child2 already has Purple. Choose a different color."
+  G. after removing the old-color child from the seven, add another: "Every color is already taken by another child."
+  H. after removing one listed-color child from the six, add with the freed color: null
+  I. changeChild with a good form and a place that is not in the list: null
+  J. addChild with a good form: a list
+  K. saveData with no storage: false
+  L. saveData when the storage refuses the write (full): false
+  M. first save (refused): false
+  N. later save of a checkmark, same data (accepted): true ; children read back: 1
+  O. to-do list: []
+  P. Reminders: [ 'no-date-action', 'no-date-na', 'bad-date' ]
+  Q. week for items with no readable date: null ; Reminders holds 3 of 3
+  R. empty app: to-do 0 , Reminders 0
+  S. uncheck: [ 'b' ]
+  ```
+
+  In lines O and P the five made-up items were: an action item with no date, the same marked not applicable, an action item dated February 31, a not applicable action item with a date, and a dated item that needs no action.
+
+  Check 2, a search of `app/` and `lib/` for "Nothing to do" and "None of the items has a date" after the change: no line found. For messages 11 and 12 the old words are the first sentence of the new words, so a search for "This child could not be added." still finds line 120 and "This child could not be changed." still finds line 151 of `app/FamilySection.tsx`. A note for the Tester on the third Done means.
+
+  Check 3, `npm test`: exit 0. It ended with
+
+  ```
+  ℹ tests 1356
+  ℹ suites 0
+  ℹ pass 1356
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ```
+
+  Tests that fail because they name old words: none. A search of `tests/` for the old words of the four changed messages found no line. One test names the old words of blocked message 22 and still passes: `tests/family.test.mjs` line 611.
+
+  Check 4, `npm run lint`: it printed `> eslint` and nothing else, exit 0.
+
+  Check 5, `npm run build`: exit 0. It ended with
+
+  ```
+  ✓ Compiled successfully in 225ms
+    Running TypeScript ...
+    Finished TypeScript in 654ms ...
+  ✓ Generating static pages using 5 workers (4/4) in 68ms
+    Finalizing page optimization ...
+
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+
+  ○  (Static)  prerendered as static content
+  ```
+
+  Check 6, the Tester's `tests/browser_check.py`, not edited, run once with `.venv/bin/python -B tests/browser_check.py`: exit 0, 147 lines starting with PASS, 0 starting with FAIL, and it ended with "The app was stopped." It also saved its screenshot in `tmp/` again.
+
+  Check 7, my own look at the page at 375 pixels wide (`look23.py`, the app started with `npm run dev`, made-up items only, the storage emptied again at the end):
+
+  ```
+  1. empty app, To-do section: ['To-do list', '', 'No to-dos with a date yet. Things with no date are under Reminders.']
+  1. empty app, Week section: ['Week', '', 'No items yet. Use the button above to load the samples.']
+  1. empty app, Reminders section: ['Reminders', '', 'No reminders.']
+  2. two made-up items with no date, Week section: ['Week', '', 'None of your items has a date, so there is no week to show. You can find them under Reminders.']
+  2. To-do section: ['To-do list', '', 'No to-dos with a date yet. Things with no date are under Reminders.']
+  2. Reminders, number of items: 2
+  2. sideways scroll at 375 wide: False
+  browser errors: []
+  ```
+
+  In look 2 one of the two made-up items was marked not applicable; both were in Reminders.
+
+  The app I started was stopped (its process, then `pkill -f "next dev"`). Port 3000 was free before I started it and nothing was listening on it at the end.
+
+- **Repairs made in this job:** None. No check failed.
+
+- **Seen:**
+  - `app/TodoSection.tsx`: the new words of message 4 on screen with an empty app and with two undated made-up items (check 7).
+  - `app/WeekView.tsx`: the new words of message 8 on screen with two undated made-up items, both of them listed under Reminders; no sideways scroll at 375 wide; no browser error (check 7).
+  - `app/FamilySection.tsx`: the file builds and lints; the two new texts are in it (checks 2, 4, 5). The family checks of the browser check still pass (check 6).
+  - The plain-code cases behind every "true" and "not true" above that names a script line (check 1).
+  - `npm test`, lint, the build and the unedited browser check all end with no failure (checks 3 to 6).
+  - `git status` shows only `app/FamilySection.tsx`, `app/TodoSection.tsx`, `app/WeekView.tsx` and `work/` files changed by me. `TEAM.md`, `work/status.md`, `.claude/agents/judge.md` and `work/judge-report.md` were already changed or new before this job.
+- **Assumed:**
+  - Messages 11 and 12 on screen. Not seen; I found no way to make them show.
+  - That a browser refuses a write when its storage is full and gives no storage when it is turned off. Read in the comments of `lib/storage.ts`, not tried in a browser.
+  - That a real browser can accept a save after refusing one (the stale case of messages 3, 5 and 14). Shown only with a stand-in storage in the plain code.
+  - Messages 3, 5 and 14 on screen with a refused save. Not looked at; they were not changed.
+  - That the screen cannot reach case (b) of message 12. Read in the code, not run.
+  - The built app (`npm run start`) behaves like `npm run dev`. Only the build was run.
+- **Open:** (for the owner, through the team lead)
+  1. Message 3 is blocked. Its one untrue case is the stale one: the message stays after a later save has worked. The old words have the same gap. Choices I can see: keep the old words; use the new words knowing this case; or order a change to when the message goes away, which is not "words only" and would be a new task.
+  2. Message 5 is blocked. On an uncheck with a failed save, "The checkmark could not be saved" and "It will be lost" are both wrong: the checkmark comes back. The owner decides the words.
+  3. Message 14 is blocked for the same stale case as message 3. In every other case I found, its sentences are true, and the old words ("The family ... will be gone") have the gap the Judge named as well.
+  4. Message 22 is blocked. It also shows while a child is changed, where "To add another child" does not fit, and "remove one first" is not always enough. Both cases need a child saved earlier with a color outside the six.
+  5. Message 12 was changed, with one thing to know: if it ever showed because there is no child at that place in the list, "Check the name, grade, school and color" would not be the cause. I found no way for the screen to get there.
+  6. Message 4 with an empty app points to Reminders, which then says "No reminders." The sentence is true as a rule. Fine?
+  7. The task text names `work/judge-report-previous.md` as the first Judge report. I was told to read `work/judge-report.md`, and that is the file I read; I did not look for the other one.
+- **Left unfinished:** The new words of messages 3, 5, 14 and 22 are not built, on purpose (blocked above). The last Done means (a new Judge run) is the team lead's step.
+- **Hook refusals:** None in this job.
+
+- **Handoff:** READY FOR TESTING for messages 4, 8, 11 and 12. BLOCKED: messages 3, 5, 14 and 22, each with a sentence that is not true in every case where the message can show (reasons above). Their old words are still in place. The owner decides.
+
+## Task 23, try 2
+
+- **Why a try 2:** Try 1 ended with `BLOCKED` for messages 3, 5, 14 and 22. There is no Tester entry for Task 23 in `work/test-report.md` yet. The owner answered: the task now holds new words for those four messages (each marked "Changed by the owner after try 1"), and the yes is in `work/status.md` under "Approved by the owner" (December 29, 2026, "Task 23, the four blocked messages"). The owner also ruled that messages 4 and 12 stay as built, and that message 5 keeps its first sentence also for an uncheck. Messages 4, 8, 11 and 12 were not touched in this try.
+
+- **Success was meant to look like:** Each of the four messages (3, 5, 14 and 22) either shows exactly the new words from the task, or is listed here as `BLOCKED` with its reason and still shows its old words. Before any file changes, every sentence of the four new messages is checked against the code and marked "true" or "not true" with the file and line. Only words change: message 3 in `app/BackpackApp.tsx`, message 5 in `app/TodoSection.tsx`, message 14 in `app/FamilySection.tsx`, message 22 in `lib/family.ts`, and only for a message whose sentences are all true. The proof is the truth check below, a search that finds no old words of a changed message, the new words read on screen with a refused save, and `npm test`, lint and the build run to the end.
+
+- **Result in one view:**
+
+  | Message | Result |
+  |---|---|
+  | 3, `app/BackpackApp.tsx` | changed to the new words |
+  | 5, `app/TodoSection.tsx` | changed to the new words |
+  | 14, `app/FamilySection.tsx` | changed to the new words |
+  | 22, `lib/family.ts` | `BLOCKED`, old words kept |
+
+- **The truth check.** I read the code and ran my read-only script (check 1) before any file was changed. This text was written into the notes after the three edits, not before; the order of the work was: check, then edit. The line numbers are those of the files as they are now. "Script line" means a line of check 1. "Look line" means a line of check 6.
+
+  **Message 3.** Shows when `saveFailed` is true (`app/BackpackApp.tsx` line 159). It is set in one place only, `loadSamples` (line 109), and nothing else clears it.
+  - "The samples could not be saved on this device." True when it appears: `saveData` gave false (`lib/storage.ts` lines 99 to 117; script lines M and N; look line 1). In the stale case (a later checkbox click or family change saves everything, `app/BackpackApp.tsx` lines 96 and 103; script line O) the sentence is still true about the loading itself, but the samples are saved by then. This is the case the owner was told about after try 1.
+  - "You can still look at them now, ..." True. The new data is put on screen before it is saved (lines 81 and 82), and the sample week is shown even if it cannot be saved (lines 88 and 112). Seen on screen with every save refused: 6 to-dos and the week were there (look line 1). Nothing takes the items off the screen afterwards: a family change and a checkbox click keep them (lines 96 and 103).
+  - "... but they may be gone when you reload the page." True in every case I found. No later save: they are gone after a reload (look lines 6 and 7). A later save that works: they are not gone, and "may" does not say they will be (script line O). Samples saved once before and a second load refused: a reload brings the earlier saved samples back (`lib/storage.ts` lines 122 to 152), and "may" covers that too.
+  - "This can happen when the browser's storage is full or turned off." True as far as the code goes: no storage gives false (`lib/storage.ts` line 100 and lines 57 to 64; script line M) and a refused write gives false (lines 111 to 116; script line N). That a real browser refuses a write when its storage is full, and gives no storage when it is turned off, is assumed, the same as in try 1.
+  - Result: built.
+
+  **Message 5.** Shows when the last click on a checkbox could not be saved (`app/TodoSection.tsx` lines 69 and 129). Each click sets or clears it.
+  - "The checkmark could not be saved on this device." Settled by the owner, also for an uncheck. For the record: on an uncheck, what could not be saved is the removal of the checkmark (script line P). Not blocked.
+  - "Your last change may be lost when you reload the page." True in every case I found. A check that is not saved: after a reload the box is unchecked again (script line Q). An uncheck that is not saved: after a reload the checkmark is back, so the change is lost (script line P). The stale case: a later family change saves the checkmarks too (`app/BackpackApp.tsx` line 96) and does not clear this message; then nothing is lost, and "may" does not say it will be. One more way to the stale case, new in this try: the to-do section is not started fresh when the samples are loaded (`app/BackpackApp.tsx` lines 175 to 180 have no `key`), so after a refused click and then a sample load that is saved, the message stays on screen. The samples empty the checkmarks (`lib/appData.ts` line 88), so the change is gone by then; "may be lost" is still not wrong. In the stale case "your last change" is the last change to a checkbox, not the later change to the family.
+  - "This can happen when the browser's storage is full or turned off." True, the same as for message 3.
+  - Result: built.
+
+  **Message 14.** Shows when the last add, change or removal of a child could not be saved (`app/FamilySection.tsx` lines 108 to 111, called from lines 124, 155 and 173; shown at line 183). It is cleared by the next family change that is saved, and by loading the samples, which starts the section fresh (`app/BackpackApp.tsx` line 185).
+  - "Your change to the family could not be saved on this device." True when it appears (look line 4). One case to know, the same as in try 1: "Save changes" with nothing edited also saves; if that save is refused the message shows though nothing was changed. I read the click on "Save changes" as the change that could not be saved and did not block on it. The team lead may want to tell the owner.
+  - "It may be lost when you reload the page." True in every case I found. After a reload the family is what was saved before (`lib/storage.ts` lines 122 to 152), for an add, a change and a removal (look line 6: after a reload with nothing saved, no child is listed). The stale case: a later checkbox click saves the family too (`app/BackpackApp.tsx` line 103; script line O); then it is not lost, and "may" does not say it will be.
+  - "This can happen when the browser's storage is full or turned off." True, the same as for message 3.
+  - Result: built.
+
+  **Message 22.** Shows when the chosen color belongs to another child and none of the six listed colors is free (`lib/family.ts` lines 140 to 146), while a child is added (`app/FamilySection.tsx` line 115) or changed (lines 145 and 146).
+  - "All six colors are in use, ..." True. The list has six colors (`lib/family.ts` lines 41 to 48; script line A) and the message shows only when each of them belongs to another child (lines 143 to 146).
+  - "... and each child needs their own." True as the rule of the form: a color another child has is refused on every add and every change (lines 140 to 152).
+  - "A color becomes free when the child who has it is removed." True with six children who hold the six colors (script lines B and C). True in both Red or Orange cases of try 1: with a seventh child saved earlier with a color outside the six, changing that child to Teal is refused (script line D) and works after the child who has Teal is removed (script line E); adding an eighth child works after the child who has Purple is removed (script line G). Removing the old-color child itself frees only that old color, which the pick list does not offer for a new child (script line H); the sentence does not say otherwise. **Not true in one case I had not checked in try 1:** two children saved earlier with the same color as each other. This state is named in the Task 10, try 2 entries (this file, "Two children saved before this change with the same color as each other ... Not run"; the same line is in `work/test-report.md`). The app loads such a family (`lib/storage.ts` lines 79 to 85 check only that each field is text; script line L). With seven children, two of them with Teal, the message shows (script line I). After one of the two is removed, Teal is not free and the message shows again (script line J). Teal is free only after both are removed (script line K).
+  - `BLOCKED: message 22, "A color becomes free when the child who has it is removed.", because the message also shows when two children saved earlier have the same color, and then removing one of them does not free that color (lib/family.ts lines 140 to 146, lib/storage.ts lines 79 to 85; script lines I, J and K).` The old words, "Every color is already taken by another child.", stay in place; they are true in that case too.
+  - How a family gets into that state: as far as I can see from the code, not through today's form, which refuses a shared color on every add and every change. The Task 10, try 1 form allowed it; that form was never committed (`git log` shows one commit for `lib/family.ts`, Task 10 after try 2). So it needs data saved on this computer by that earlier form, or put into the browser storage by hand. It is the same kind of state as the child saved earlier with Red or Orange. The owner ruled on Red and Orange (December 28, 2026); I found no ruling on two children with one color, so I did not decide it myself.
+
+  No new words mention a private window. I wrote no replacement words for the blocked message.
+
+- **Files created or changed:**
+  - `app/BackpackApp.tsx`: message 3. The text inside the alert is now "The samples could not be saved on this device. You can still look at them now, but they may be gone when you reload the page. This can happen when the browser's storage is full or turned off." It takes three lines where it took two.
+  - `app/TodoSection.tsx`: message 5. The text is now "The checkmark could not be saved on this device. Your last change may be lost when you reload the page. This can happen when the browser's storage is full or turned off."
+  - `app/FamilySection.tsx`: message 14. The text is now "Your change to the family could not be saved on this device. It may be lost when you reload the page. This can happen when the browser's storage is full or turned off." It takes two lines where it took one.
+  - In the three files the apostrophe in "browser's" is written `&apos;`, the way `app/FamilySection.tsx` already writes one, because the lint tool refuses a bare one in page text. On screen it reads "browser's" (look lines 1, 2 and 4).
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: not changed. The Status line of Task 23 already says "ready for testing", and a blocked message keeps the status it had.
+  - Not changed: `lib/family.ts` (message 22 is blocked), messages 4, 8, 11 and 12, `tests/`, `data/`, `samples/`. When each message shows is unchanged: only the text between the tags changed.
+  - Outside the project, in the session's scratch folder: `truth23b.mjs` and `look23b.py` (my two check scripts) and the saved output of the checks.
+
+- **How to try it:**
+  1. In a terminal, go to the `backpack-brief` folder and run `npm run dev`. Open `http://localhost:3000`.
+  2. The three messages show only when the browser refuses a save. The app's buttons cannot cause that. My script did it by making the browser's save function fail for one test page; the Tester can do the same in `tests/browser_check.py`.
+  3. With saves refused: click "Load sample newsletters" for message 3, click a checkbox in the to-do list for message 5, and remove or add a child for message 14.
+  4. Stop the app with Ctrl and C.
+
+- **Output of the checks:**
+
+  Check 1, my read-only script over the plain code, run before any file was changed (`node truth23b.mjs <the project folder>`, with Node's own warnings about module type left out). Made-up children only; "old-color" is a made-up red outside the six.
+
+  ```
+  A. number of color choices: 6
+  B. six children hold the six colors, add a 7th: "Every color is already taken by another child."
+  C. after removing the child who has Blue, add with Blue: null
+  D. seven children, CHANGE the old-color child to Teal: "Every color is already taken by another child."
+  E. then remove the child who has Teal, CHANGE the old-color child to Teal: null
+  F. seven children, add an 8th: "Every color is already taken by another child."
+  G. then remove the child who has Purple, add with Purple: null
+  H. then remove the old-color child instead, add with Purple: "Every color is already taken by another child."
+  I. seven children, two of them have Teal, add an 8th: "Every color is already taken by another child."
+  J. then remove ONE of the two who have Teal, add with Teal: "Every color is already taken by another child."
+  K. then remove BOTH who have Teal, add with Teal: null
+  L. loadData accepts a saved family in which two children have the same color: 7 children
+  M. saveData with no storage: false
+  N. saveData when the storage refuses the write: false ; read back: 0 children
+  O. a later save that is accepted: true ; read back: 1 children, 1 checkmark
+  P. uncheck on screen: [] ; save: false ; after a reload: ["a"]
+  Q. check on screen: ["a","b"] ; save: false ; after a reload: ["a"]
+  ```
+
+  In lines P and Q "after a reload" means what `loadData` reads back from the stand-in storage, which held one saved checkmark, "a".
+
+  Check 2, a search of `app/` and `lib/` after the change for "will be gone", "They will", "The family could not be saved" and "It will be": no line found. A search for "Every color is already" finds `lib/family.ts` line 146, the old words of blocked message 22, as it should. A note for the Tester on the third Done means: the first sentence of message 5 is the same in the old and the new words, by the owner's ruling, so a search for it still finds `app/TodoSection.tsx` line 131; the same holds for the first sentence of message 3, line 161 of `app/BackpackApp.tsx`.
+
+  Check 3, `npm test`: exit 0. It ended with
+
+  ```
+  ℹ tests 1356
+  ℹ suites 0
+  ℹ pass 1356
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ```
+
+  Tests that fail because they name old words: none. A search of `tests/` for the old words of messages 3, 5 and 14 found no line. `tests/family.test.mjs` line 611 names the old words of message 22; it still passes, because message 22 was not changed. If the owner later has message 22 changed, that test will fail and is the Tester's to bring up to date.
+
+  Check 4, `npm run lint`: it printed `> eslint` and nothing else, exit 0.
+
+  Check 5, `npm run build`: exit 0. It ended with
+
+  ```
+  ✓ Generating static pages using 5 workers (4/4) in 68ms
+    Finalizing page optimization ...
+
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+
+  ○  (Static)  prerendered as static content
+  ```
+
+  Check 6, my own look at the page at 375 pixels wide, with the browser made to refuse every save (`look23b.py`, the app started with `npm run dev` and an empty `ANTHROPIC_API_KEY`, the sample button only, no passcode typed). Each list is the text of every alert on the page; the empty text at the end of each list is an alert element with no words in it that is on the page before anything is clicked (line 0):
+
+  ```
+  0. alerts before anything: ['']
+  1. after loading the samples with every save refused: ["The samples could not be saved on this device. You can still look at them now, but they may be gone when you reload the page. This can happen when the browser's storage is full or turned off.", '']
+  1. to-dos on screen: 6
+  2. after checking one box: ["The samples could not be saved on this device. You can still look at them now, but they may be gone when you reload the page. This can happen when the browser's storage is full or turned off.", "The checkmark could not be saved on this device. Your last change may be lost when you reload the page. This can happen when the browser's storage is full or turned off.", '']
+  3. after unchecking it again: ["The samples could not be saved on this device. You can still look at them now, but they may be gone when you reload the page. This can happen when the browser's storage is full or turned off.", "The checkmark could not be saved on this device. Your last change may be lost when you reload the page. This can happen when the browser's storage is full or turned off.", '']
+  4. after removing one sample child: ["The samples could not be saved on this device. You can still look at them now, but they may be gone when you reload the page. This can happen when the browser's storage is full or turned off.", "The checkmark could not be saved on this device. Your last change may be lost when you reload the page. This can happen when the browser's storage is full or turned off.", "Your change to the family could not be saved on this device. It may be lost when you reload the page. This can happen when the browser's storage is full or turned off.", '']
+  5. sideways scroll at 375 wide: False
+  6. after a reload: to-do lists on screen: 0 ; children listed: 0 ; alerts: ['']
+  7. what the storage holds: []
+  browser errors: []
+  requests to another address: []
+  ```
+
+  One line of the script's output is left out here: a count of list entries in the week section, taken with a selector I did not check, so it proves nothing.
+
+  The app I started was stopped by its process number. Port 3000 was free before I started it, and nothing was listening on it at the end.
+
+  Not run in this try: the Tester's `tests/browser_check.py`.
+
+- **Repairs made in this job:** None. No check failed.
+
+- **Seen:**
+  - `app/BackpackApp.tsx`: the new words of message 3 on screen, word for word, after a sample load with every save refused, with the samples still on screen; gone with the samples after a reload (check 6).
+  - `app/TodoSection.tsx`: the new words of message 5 on screen after a refused check and after a refused uncheck (check 6).
+  - `app/FamilySection.tsx`: the new words of message 14 on screen after a refused removal (check 6). Not looked at after a refused add or a refused change; they go through the same `keep` (lines 108 to 111).
+  - No sideways scroll at 375 wide with all three messages showing, no browser error, no request to another address (check 6).
+  - The plain-code cases behind every "true" and "not true" above that names a script line (check 1).
+  - `npm test`, lint and the build end with no failure (checks 3 to 5).
+  - `git status` shows `app/BackpackApp.tsx`, `app/FamilySection.tsx`, `app/TodoSection.tsx` and `work/build-notes.md` changed by this try. `app/WeekView.tsx` and `work/tasks.md` are from try 1. `TEAM.md`, `work/status.md`, `.claude/agents/judge.md` and the two judge reports are not mine.
+- **Assumed:**
+  - That a browser refuses a write when its storage is full and gives no storage when it is turned off. Read in the comments of `lib/storage.ts`. My look made every save fail by hand; it did not fill a real storage or turn one off.
+  - That a real browser can accept a save after refusing one (the stale case). Shown only with a stand-in storage in the plain code (script lines N and O).
+  - That no family on any device is in the two-children-one-color state today. Not known. The live site never had the form that allowed it, as far as the commit history shows.
+  - The built app (`npm run start`) behaves like `npm run dev`. Only the build was run.
+- **Open:** (for the owner, through the team lead)
+  1. Message 22 is blocked. Its last sentence is not true when two children saved earlier share one color: removing one of them frees nothing (script lines I to K). The state needs data saved by the Task 10, try 1 form on this computer, or storage changed by hand. The owner ruled on the like case of Red and Orange but not on this one. Choices I can see: build the new words knowing this case; keep the old words; or other words from the owner.
+  2. Message 14 also shows when "Save changes" is pressed with nothing edited and the save is refused. I built it, reading the click as the change. Fine?
+  3. Messages 3, 5 and 14 stay on screen in the stale case, as before; the new "may" words are true there. Message 5 also stays after a later sample load that is saved (new finding, same kind). Making the messages go away after a later save would be a change to when they show, so a new task.
+- **Left unfinished:** The new words of message 22 are not built, on purpose (blocked above). The last Done means (a new Judge run) is the team lead's step.
+- **Hook refusals:** None in this job.
+
+- **Handoff:** READY FOR TESTING for messages 3, 5 and 14 (and, from try 1, messages 4, 8, 11 and 12). BLOCKED: message 22, because "A color becomes free when the child who has it is removed." is not true when two children saved earlier have the same color (script lines I, J and K). Its old words are still in place. The owner decides.
+
+## Task 23, try 3
+
+- **Why a try 3:** Try 2 ended with `BLOCKED` for message 22. There is still no Tester entry for Task 23 in `work/test-report.md`. The owner answered, and I read both lines in `work/status.md` under "Approved by the owner", dated December 29, 2026: "Task 23, message 22: build it as approved (choice A)" and "The owner's rule on true sentences, made clearer" (a sentence counts as true when it is true for every state the app itself can save; a case that needs storage changed by hand, or data from a version that was never committed, does not block a sentence; the Builder notes such a case and carries on). This try is message 22 only. Messages 3, 4, 5, 8, 11, 12 and 14 were not touched.
+
+- **Success was meant to look like:** Message 22 in `lib/family.ts` shows exactly "All six colors are in use, and each child needs their own. A color becomes free when the child who has it is removed.", and only those words changed: the message shows in the same cases as before. Before the edit, I look for a state the app itself can save in which a sentence of the message is not true; if there is one, I write `BLOCKED` and change nothing. The proof is the check below, a search that finds no old words in `app/` or `lib/`, and `npm test`, lint and the build run to the end, with the one test that names the old words listed for the Tester.
+
+- **Noted, does not block (the owner's rule of December 29, 2026):**
+  1. **Two children saved earlier with the same color.** Then "A color becomes free when the child who has it is removed." is not true: removing one of the two does not free that color (try 2, script lines I, J and K). Where: `lib/family.ts` lines 140 to 146 (the message shows when no listed color is free among the other children), and `lib/storage.ts` lines 79 to 85 (a saved family is accepted when each field is text, so a shared color is loaded). Why it does not block: today's form refuses a shared color on every add and every change (`lib/family.ts` lines 140 to 152, called from `app/FamilySection.tsx` lines 115 and 146), so the app cannot save this state. It needs data from the Task 10, try 1 form, which was never committed, or storage changed by hand. The owner accepted this case by name (choice A).
+  2. **A child saved earlier with Red or Orange (a color outside the six), being changed to a listed color.** With six other children holding the six colors, the message shows on "Save changes" (`app/FamilySection.tsx` lines 145 and 146, `lib/family.ts` lines 140 to 146; try 2, script line D). The sentences are true there (try 2, script line E: after the child who has Teal is removed, the change to Teal works). The state is seven children, which today's form cannot save.
+  3. **A child saved earlier with Red or Orange, and a new child being added.** Removing the old-color child itself frees only that old color, which the pick list does not offer for a new child (`app/FamilySection.tsx` lines 388 to 393; try 2, script line H). The sentence does not say otherwise, and removing a child who has a listed color frees it (try 2, script line G). The state needs a color outside the six, which today's form never gives a new child (`lib/family.ts` lines 96 to 106: a new form starts on a listed color, and the pick list adds only the six).
+
+- **The search for a blocking case: none found.** What the app itself can save:
+  - The app saves in three places only (`app/BackpackApp.tsx` line 96, a family change; line 103, a checkbox; line 108, the samples). It reads the storage once, when the page opens (line 62), and each save writes the whole of what is on screen, so two open tabs cannot mix two families into one.
+  - The samples hold two children with two different listed colors (`samples/sample-results.json` lines 8 and 14).
+  - An add or a change is kept only when `checkForm` gives no message (`app/FamilySection.tsx` lines 115 to 124 and 145 to 155), and `checkForm` refuses a color another child has (`lib/family.ts` lines 140 to 152). A removal only takes a child out (line 173).
+  - So in every family the app can save, each child has a different color, each color is one of the six, and there are six children at most (script lines A and C).
+  - In such a family message 22 can show in one case only: six children hold the six colors and a seventh is being added (script lines B, D and G). It cannot show on a change, because the other children are then five at most and one listed color is free (script line F: 36 changes tried, shown 0 times).
+  - In that one case: "All six colors are in use," true (script line D, `lib/family.ts` lines 41 to 48). "and each child needs their own." true (lines 140 to 152). "A color becomes free when the child who has it is removed." true for each of the six children (script line E: 6 of 6).
+  - One thing to know, not a blocker: after a child is removed, the add form keeps the color it was on, so the parent has to pick the freed color in the list. The sentence says the color is free, and it is.
+
+- **Files created or changed:**
+  - `lib/family.ts`, line 146: the text between the quote marks. "Every color is already taken by another child." became "All six colors are in use, and each child needs their own. A color becomes free when the child who has it is removed." Nothing else on the line or in the file changed. The line is now long; I left it as one line so that only words changed.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: not changed. The Status line of Task 23 already says "ready for testing".
+  - Not changed: `app/`, `tests/`, `data/`, `samples/`, messages 3, 4, 5, 8, 11, 12 and 14.
+  - Outside the project, in the session's scratch folder: `truth23c.mjs` (my check script) and the saved output of the checks.
+
+- **How to try it:**
+  1. In a terminal, go to the `backpack-brief` folder and run `npm run dev`. Open `http://localhost:3000`.
+  2. In the Family section, add six made-up children. Each one starts on a free color.
+  3. Fill in a seventh child and click "Add child". Under the form it says: "All six colors are in use, and each child needs their own. A color becomes free when the child who has it is removed."
+  4. Click "Remove" on one child, then "Yes, remove". In the add form, pick that child's color and click "Add child". The seventh child is added.
+  5. Stop the app with Ctrl and C.
+
+- **Output of the checks:**
+
+  Check 1, my read-only script over the plain code (`node truth23c.mjs <the project folder>`, Node's own warnings about module type left out). Made-up children only, built through `addChild`, the function the form uses. Lines A to G were run before the edit and gave the same result after it; line H is shown from both runs.
+
+  ```
+  A. children after 8 tries to add through the form's own code: 6
+  B. tries on which message 22 showed: [7,8]
+  C. colors held, all different and all in the list: true
+  D. six children, add a 7th with each of the six colors gives message 22 every time: true
+  E. of the six children, removing the child frees that child's color for a new child: 6 of 6
+  F. changes tried in a family of six: 36 ; message 22 shown: 0
+  G. families of 0 to 5 children, message 22 shown on any add or change: 0
+  H. the words message 22 has now: "Every color is already taken by another child."      (before the edit)
+  H. the words message 22 has now: "All six colors are in use, and each child needs their own. A color becomes free when the child who has it is removed."      (after the edit)
+  ```
+
+  Check 2, `git diff lib/family.ts` after the edit:
+
+  ```
+  -    if (!oneIsFree) return "Every color is already taken by another child.";
+  +    if (!oneIsFree) return "All six colors are in use, and each child needs their own. A color becomes free when the child who has it is removed.";
+  ```
+
+  Check 3, a search of `app/` and `lib/` for "Every color is already": no line found. A search for "All six colors" finds `lib/family.ts` line 146.
+
+  Check 4, `npm test`: exit 1. It ended with
+
+  ```
+  ℹ tests 1356
+  ℹ suites 0
+  ℹ pass 1355
+  ℹ fail 1
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+
+  ✖ failing tests:
+
+  test at tests/family.test.mjs:601:1
+  ✖ as built: when six children hold all six colors, a seventh is refused with a plain message
+    AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    + actual - expected
+
+    + 'All six colors are in use, and each child needs their own. A color becomes free when the child who has it is removed.'
+    - 'Every color is already taken by another child.'
+
+        at TestContext.<anonymous> (.../tests/family.test.mjs:611:12)
+  ```
+
+  Every failing test, with its reason:
+  - `tests/family.test.mjs`, the test that starts at line 601, "as built: when six children hold all six colors, a seventh is refused with a plain message". Line 611 expects the old words of message 22. The app now gives the new words the owner approved, so I believe the check is out of date. I did not edit it; `tests/` is the Tester's. This is the only failing test. A search of `tests/` (the `.mjs` and `.py` files) for the old words found this one line only.
+
+  Check 5, `npm run lint`: it printed `> eslint` and nothing else, exit 0.
+
+  Check 6, `npm run build`: exit 0. It ended with
+
+  ```
+  ✓ Generating static pages using 5 workers (4/4) in 65ms
+    Finalizing page optimization ...
+
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+
+  ○  (Static)  prerendered as static content
+  ```
+
+  Check 7, the app still starts: `npm run dev` with an empty `ANTHROPIC_API_KEY`, then one request to `http://localhost:3000`: "http status: 200", and the page holds the words "Backpack Brief". Port 3000 was free before I started the app. I stopped it, and nothing was listening on the port at the end.
+
+  Not run in this try: the Tester's `tests/browser_check.py`. Not run: a look at message 22 on screen in a browser.
+
+- **Repairs made in this job:** None in the app. One step back in my own edit: I first wrote the new text inside curly brackets on three lines, then put it back on one line so that only the words differ from before. Checks 2 to 7 were all run on the one-line form. The one failing test is in the Tester's file, which I may not edit; by the owner's ruling of December 29, 2026 that is listed here and left to the Tester.
+
+- **Seen:**
+  - `lib/family.ts`: the new words come out of `checkForm` word for word when six children hold the six colors and a seventh is added (check 1, line H; the failing test's "actual" line in check 4).
+  - Message 22 shows in the same cases as before: lines A to G of check 1 are the same before and after the edit, and the diff shows only the text changed (check 2).
+  - No old words of message 22 in `app/` or `lib/` (check 3).
+  - `npm test`: 1355 pass, 1 fail, the one named above (check 4). Lint and the build end with no error (checks 5 and 6). The app starts (check 7).
+  - `git status`: `lib/family.ts` is new in the list of changed files in this try. The other changed files are from tries 1 and 2 or are not mine (`TEAM.md`, `work/status.md`, `.claude/agents/judge.md`, the two judge reports).
+- **Assumed:**
+  - Message 22 on screen under the add form. Not looked at in a browser in this try; the form shows whatever `checkForm` returns (`app/FamilySection.tsx` lines 115 to 122 and 281 to 285).
+  - That no family on any device is in the two-children-one-color state or holds a color outside the six. Not known.
+  - That the two-tabs case cannot make a shared color. Read in the code (`app/BackpackApp.tsx` lines 62, 80 to 82), not run in two tabs.
+- **Open:** Nothing for the owner. For the Tester: line 611 of `tests/family.test.mjs` names the old words.
+- **Left unfinished:** Nothing in the Builder's part. The browser check and the new Judge run (the last two Done means) are the Tester's and the team lead's steps.
+- **Hook refusals:** None in this job.
+
+- **Handoff:** READY FOR TESTING. All eight messages now have the new words (4, 8, 11 and 12 from try 1; 3, 5 and 14 from try 2; 22 from this try). `npm test` ends with 1 failure, in a test that names the old words of message 22 (`tests/family.test.mjs` line 611), for the Tester to bring up to date.

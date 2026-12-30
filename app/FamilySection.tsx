@@ -115,7 +115,10 @@ function FamilyEditor({ family, onFamilyChange }: FamilyProps) {
     const message = checkForm(newForm, children);
     const nextChildren = addChild(children, newForm);
     if (message !== null || nextChildren === null) {
-      setNewMessage(message ?? "This child could not be added.");
+      setNewMessage(
+        message ??
+          "This child could not be added. Check the name, grade, school and color, then try again.",
+      );
       return;
     }
     keep(nextChildren);
@@ -143,7 +146,10 @@ function FamilyEditor({ family, onFamilyChange }: FamilyProps) {
     const message = checkForm(changeForm, others);
     const nextChildren = changeChild(children, changingIndex, changeForm);
     if (message !== null || nextChildren === null) {
-      setChangeMessage(message ?? "This child could not be changed.");
+      setChangeMessage(
+        message ??
+          "This child could not be changed. Check the name, grade, school and color, then try again.",
+      );
       return;
     }
     keep(nextChildren);
@@ -176,7 +182,8 @@ function FamilyEditor({ family, onFamilyChange }: FamilyProps) {
 
       {saveFailed && (
         <p role="alert" className="mt-3 rounded border border-red-700 p-3 text-sm">
-          The family could not be saved on this device. It will be gone when you reload the page.
+          Your change to the family could not be saved on this device. It may be lost when you
+          reload the page. This can happen when the browser&apos;s storage is full or turned off.
         </p>
       )}
 

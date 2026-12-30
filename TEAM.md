@@ -11,6 +11,7 @@ This file describes the team as a graph: who does what, which file carries each 
 | Planner | Turns the spec into small tasks | `SPEC.md`, `CLAUDE.md`, `data/README.md` | `work/tasks.md` |
 | Builder | Builds one task | One task, `SPEC.md`, `data/` (read only), the latest test report on a retry | App code, `work/build-notes.md` |
 | Tester | Checks one finished task | The task, the build notes, the code, `SPEC.md`, `data/` | `tests/`, `work/test-report.md` |
+| Judge | Scores the app's messages, only when the owner asks | `app/`, `lib/`, `SPEC.md`, `CLAUDE.md`, `TEAM.md` | `work/judge-report.md` |
 
 ## Rules every agent follows
 
@@ -103,6 +104,13 @@ This file describes the team as a graph: who does what, which file carries each 
 - **When a task fails or is escalated:** Tell the owner in plain words what went wrong, where, and one suggested fix.
 - **Never:** Build or test the task itself. Skip the Tester. Overrule a revise or an escalate. Commit without a pass. Write down a yes the owner did not give. Make the repository public.
 
+### Judge
+
+- **Purpose:** Score how clear, friendly, helpful and honest the app's messages are, from 1 to 5 each, and suggest one better version wherever a score is below 5.
+- **Input:** The code in `app/` and `lib/`, plus `SPEC.md`, `CLAUDE.md`, and this file.
+- **Output:** `work/judge-report.md`: each message copied exactly with its file and line, its four scores, a reason and one better version for every score below 5, and one verdict. Pass if every score is 4 or 5. Revise if any score is 3 or lower.
+- **Never:** Edit app code, tests, samples, data, rule files or hooks. Write anywhere except `work/judge-report.md`. Invent a message, or change one while copying it. Judge headings, button labels, or anything that comes from the sample newsletters. Make a paid AI call. Install anything. Commit.
+
 ## Artifacts
 
 | File | Written by | Read by | What it holds |
@@ -111,6 +119,7 @@ This file describes the team as a graph: who does what, which file carries each 
 | `work/build-notes.md` | Builder | Tester, owner | One entry per task and try: what changed and how to run it |
 | `work/test-report.md` | Tester | Team lead, Builder, owner | One entry per task and try: findings, then pass, revise, or escalate |
 | `work/status.md` | Team lead | Everyone | Current task, tries used (out of 3), last verdict, next owner, waiting for my approval, approved by the owner, owner checks on the live site, open questions, history |
+| `work/judge-report.md` | Judge | Owner, team lead | Each message with its file and line, four scores from 1 to 5, a reason and a better version for every score below 5, then pass or revise. Replaced on each run; the team lead keeps the one before as `work/judge-report-previous.md` |
 
 Entries are added, never rewritten. Each one is headed with the task number and the try number, so the history of a task can be read from top to bottom.
 
@@ -145,6 +154,7 @@ The team lead runs the loop. It is steps 4 to 8 of the Workflow, written as rule
 10. **The rules do not change while the loop runs.** No agent changes `TEAM.md`, `SPEC.md`, `CLAUDE.md`, or the files in `.claude/agents/`. If a rule looks wrong, stop and tell the owner.
 11. **A run is short.** It covers the number of tasks the owner named, three at most. It stops at every gate and waits for the owner's answer before it continues. At the end of each run, tell the owner the commits are ready. The owner uploads them.
 12. **The owner can stop the loop at any time.** Nothing is committed without a yes, so stopping is always safe. `work/status.md` says where the loop was.
+13. **The Judge runs only when the owner asks for it.** Before each Judge run, the team lead copies the last `work/judge-report.md` to `work/judge-report-previous.md`, so two reports can be compared. The Judge is not a step of the loop. The owner decides which of its suggestions are accepted.
 
 ## Fixed rules
 

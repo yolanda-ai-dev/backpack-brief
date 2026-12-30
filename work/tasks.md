@@ -369,6 +369,34 @@ Added by the team lead on December 29, 2026, by the owner's ruling: version 1.0 
 
 The look-alike merge task also belongs here. It has no task text yet: it waits for a Plan v2 from the Planner. The owner's ruling for it is in `work/status.md` under "Approved by the owner" (December 28, 2026, "The look-alike merge").
 
+### Task 23: Better words for eight messages
+
+Added by the team lead on December 29, 2026, by the owner's order, after the first Judge run (`work/judge-report-previous.md`, verdict revise). It is placed first under "Next version". It has the number 23 so that Tasks 17 to 22 keep their numbers.
+
+- **Goal:** Replace the words of the eight messages the Judge scored 3 or lower (messages 3, 4, 5, 8, 11, 12, 14 and 22 of the first Judge report) with the new words below. Only the words change. When each message shows does not change.
+- **Spec feature:** None of its own. It serves the messages of Family setup, the "Load sample newsletters" button, the Weekly view and the To-do list.
+- **The new words** (the Judge's better versions, with the owner's two changes):
+  - Message 3, `app/BackpackApp.tsx`: "The samples could not be saved on this device. You can still look at them now, but they may be gone when you reload the page. This can happen when the browser's storage is full or turned off." (Changed by the owner after try 1: "may be gone" in place of "will be gone".)
+  - Message 4, `app/TodoSection.tsx`: "No to-dos with a date yet. Things with no date are under Reminders."
+  - Message 5, `app/TodoSection.tsx`: "The checkmark could not be saved on this device. Your last change may be lost when you reload the page. This can happen when the browser's storage is full or turned off." (Changed by the owner after try 1: the second sentence. The owner keeps the first sentence as it is, also for an uncheck.)
+  - Message 8, `app/WeekView.tsx`: "None of your items has a date, so there is no week to show. You can find them under Reminders."
+  - Message 11, `app/FamilySection.tsx`: "This child could not be added. Check the name, grade, school and color, then try again."
+  - Message 12, `app/FamilySection.tsx`: "This child could not be changed. Check the name, grade, school and color, then try again."
+  - Message 14, `app/FamilySection.tsx`: "Your change to the family could not be saved on this device. It may be lost when you reload the page. This can happen when the browser's storage is full or turned off." (Changed by the owner after try 1: "may be lost" in place of "will be lost".)
+  - Message 22, `lib/family.ts`: "All six colors are in use, and each child needs their own. A color becomes free when the child who has it is removed." (Changed by the owner after try 1: the last sentence.)
+- **Before building:** The Builder checks every sentence of the new words against the code, and writes for each one "true" or "not true" with the file and line that shows it. A sentence that is not true in every case where its message can show is not built: the Builder writes `BLOCKED` for that message, leaves its old words in place, and the team lead tells the owner. No message mentions a private window.
+- **Done means:**
+  - The Builder's entry in `work/build-notes.md` holds the true or not true check for every sentence of the eight messages. Yes or no.
+  - Each of the eight messages shows exactly the new words above, or is listed as `BLOCKED` with its reason and still shows its old words. Yes or no.
+  - The old words of every message that was changed are nowhere in `app/` or `lib/`. Yes or no.
+  - No other message, heading or button label changed, and each message shows in the same cases as before. Yes or no.
+  - The free tests, lint, the build and the browser check all pass, with the tests that name the old words brought up to date by the Tester. Yes or no.
+  - In a new Judge run over all messages, each fixed message has 4 or 5 on all four measures. Yes or no. (The team lead runs the Judge after the Tester's pass and writes the result in `work/status.md`.)
+- **Trap affected:** None.
+- **Depends on:** Tasks 10, 11, 15 and 16.
+- **Needs the owner's yes first:** No. The owner ordered it on December 29, 2026.
+- **Status:** done
+
 ### Task 17: "Clear the app" button
 
 - **Goal:** Add a "Clear the app" button that removes what is saved, after asking "Are you sure?".

@@ -45,7 +45,7 @@ export default function TodoSection({
       </h2>
 
       {todos.length === 0 ? (
-        <p className="mt-2">Nothing to do.</p>
+        <p className="mt-2">No to-dos with a date yet. Things with no date are under Reminders.</p>
       ) : (
         <>
           <p className="mt-1 text-sm">Things to do from every week, soonest first.</p>
@@ -128,8 +128,8 @@ export default function TodoSection({
 
       {saveFailed && (
         <p role="alert" className="mt-3 rounded border border-gray-700 p-3 text-sm">
-          The checkmark could not be saved on this device. It will be gone when you reload the
-          page.
+          The checkmark could not be saved on this device. Your last change may be lost when you
+          reload the page. This can happen when the browser&apos;s storage is full or turned off.
         </p>
       )}
     </section>

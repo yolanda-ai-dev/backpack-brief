@@ -10,6 +10,15 @@ What it does, in order:
   4. Saves one screenshot in tmp/browser_check.png.
   5. Stops the app, even if something went wrong on the way.
 
+Task 23, try 3: an eighth block of checks, for the new words of eight
+messages. It starts from an empty browser storage and uses "Load sample
+newsletters", the checkboxes and the family section. For message 8 it
+puts two made-up items with no date into the browser storage. For
+messages 3, 5 and 14 it makes the save function of this one test page
+refuse every save, as a stand-in for a full storage; a reload takes
+that away again. Messages 11 and 12 are not read on screen, because no
+click on the page makes them show. No earlier check changed.
+
 Task 16, try 1: a seventh block of checks, for the to-do list with
 checkboxes. It starts from an empty browser storage and uses "Load
 sample newsletters", the two arrows, the checkboxes and the family
@@ -5755,6 +5764,545 @@ def todo_checks(page, requests_seen):
     return results
 
 
+# ---------------------------------------------------------------------
+# Task 23: better words for eight messages.
+# It clicks "Load sample newsletters", the checkboxes and the family
+# section only. It types no passcode and sends no paste.
+#   - Message 4 is read with an empty app.
+#   - Message 22 is read after six made-up children are added in the
+#     family section and a seventh is tried.
+#   - Message 8 needs items that all have no date and no saved week. The
+#     app's buttons cannot make that, so two made-up items are put into
+#     the browser storage, the way the checks of Tasks 13 to 16 do.
+#   - Messages 3, 5 and 14 show only when the browser refuses a save.
+#     For those steps the save function of this one test page is made
+#     to refuse every save (a stand-in for a full storage). A reload
+#     takes the stand-in away again. No real storage is filled.
+#   - Messages 11 and 12 are not read on screen: they are backup
+#     messages and no click on the page makes them show.
+# ---------------------------------------------------------------------
+
+STORAGE_SENTENCE = "This can happen when the browser's storage is full or turned off."
+MESSAGE_3 = ("The samples could not be saved on this device. You can still look at "
+             "them now, but they may be gone when you reload the page. " + STORAGE_SENTENCE)
+MESSAGE_4 = "No to-dos with a date yet. Things with no date are under Reminders."
+MESSAGE_5 = ("The checkmark could not be saved on this device. Your last change may "
+             "be lost when you reload the page. " + STORAGE_SENTENCE)
+MESSAGE_8 = ("None of your items has a date, so there is no week to show. You can "
+             "find them under Reminders.")
+MESSAGE_11 = ("This child could not be added. Check the name, grade, school and "
+              "color, then try again.")
+MESSAGE_12 = ("This child could not be changed. Check the name, grade, school and "
+              "color, then try again.")
+MESSAGE_14 = ("Your change to the family could not be saved on this device. It may "
+              "be lost when you reload the page. " + STORAGE_SENTENCE)
+MESSAGE_22 = ("All six colors are in use, and each child needs their own. A color "
+              "becomes free when the child who has it is removed.")
+EIGHT_MESSAGES = {3: MESSAGE_3, 4: MESSAGE_4, 5: MESSAGE_5, 8: MESSAGE_8,
+                  11: MESSAGE_11, 12: MESSAGE_12, 14: MESSAGE_14, 22: MESSAGE_22}
+# Parts of the old words that are in no new message.
+OLD_WORDS = ["Nothing to do.", "They will be gone", "It will be gone",
+             "None of the items", "The family could not be saved",
+             "Every color is already taken"]
+NO_ITEMS_WORDS = "No items yet. Use the button above to load the samples."
+
+# Makes every save of this page fail, the way a full storage does.
+REFUSE_SAVES = """() => {
+    Storage.prototype.setItem = function () {
+        throw new DOMException("made-up for this check: the storage is full",
+                               "QuotaExceededError");
+    };
+}"""
+
+
+def message_words_checks(page, requests_seen):
+    """The on-screen checks for Task 23. Returns a list of (name, passed, detail)."""
+    results = []
+    kept = {"requests_at_start": len(requests_seen)}
+
+    def step(name, check):
+        """Run one check. A crash in a check is a FAIL, not the end of the run."""
+        try:
+            passed, detail = check()
+        except Exception as error:
+            first_line = str(error).strip().splitlines()[0] if str(error).strip() else repr(error)
+            passed, detail = False, f"could not finish: {first_line}"
+        results.append((f"Task 23: {name}", bool(passed), detail))
+
+    def one_line(text):
+        return " ".join(text.split())
+
+    def saved_text():
+        return page.evaluate("key => window.localStorage.getItem(key)", STORAGE_KEY)
+
+    def reload():
+        page.reload(wait_until="load")
+        page.wait_for_load_state("networkidle")
+        page.get_by_role("form", name="Add a child").wait_for()
+
+    def empty_start():
+        page.evaluate("() => window.localStorage.clear()")
+        reload()
+
+    def sample_section():
+        return page.locator('section[aria-label="Sample newsletters"]')
+
+    def week_section():
+        return page.locator('section[aria-labelledby="week-heading"]')
+
+    def todo_section():
+        return page.locator('section[aria-labelledby="todo-heading"]')
+
+    def family_section():
+        return page.locator('section[aria-labelledby="family-heading"]')
+
+    def add_form():
+        return page.get_by_role("form", name="Add a child")
+
+    def lines(section):
+        return [one_line(part) for part in section.inner_text().splitlines() if part.strip()]
+
+    def alerts(part=None):
+        """The words of every alert that holds words, on the page or in one part."""
+        found = (part or page).get_by_role("alert").all_inner_texts()
+        return [one_line(text) for text in found if text.strip()]
+
+    def children_rows():
+        items = page.get_by_role("list", name="Children").get_by_role("listitem")
+        return [
+            " / ".join(part.strip() for part in text.splitlines() if part.strip())
+            for text in items.all_inner_texts()
+        ]
+
+    def body():
+        return one_line(page.inner_text("body"))
+
+    def shown_of_eight():
+        """The numbers of the eight messages whose words are on the page now."""
+        text = body()
+        return [number for number, words in EIGHT_MESSAGES.items() if words in text]
+
+    def old_on_page():
+        text = body()
+        return [words for words in OLD_WORDS if words in text]
+
+    def widths():
+        return page.evaluate(
+            """() => ({
+                page: Math.max(
+                    document.documentElement.scrollWidth,
+                    document.body.scrollWidth
+                ),
+                screen: document.documentElement.clientWidth,
+            })"""
+        )
+
+    def boxes():
+        return todo_section().locator('input[type="checkbox"]')
+
+    def load_samples():
+        page.get_by_role("button", name=BUTTON_WORDS, exact=True).click()
+        page.get_by_role("list", name="Days of the week").wait_for()
+
+    # ----- Message 4: an empty app -----
+
+    def message_4_empty_app():
+        empty_start()
+        todo = lines(todo_section())
+        week = lines(week_section())
+        said = alerts()
+        fits = widths()
+        ok = (
+            todo == [TODO_HEADING, MESSAGE_4]
+            and week == ["Week", NO_ITEMS_WORDS]
+            and shown_of_eight() == [4]
+            and not said and not old_on_page()
+            and fits["page"] <= fits["screen"]
+        )
+        return ok, (
+            f"with nothing saved, the to-do section reads: {todo}; the week section "
+            f"reads: {week}; of the eight messages on the page: {shown_of_eight()}; "
+            f"alerts with words: {said or 'none'}; old words on the page: "
+            f"{old_on_page() or 'none'}; page {fits['page']}, screen {fits['screen']}"
+        )
+
+    step("message 4: an empty app says exactly the new words in the to-do section, "
+         "and the week section still says its own unchanged line", message_4_empty_app)
+
+    def none_with_samples_saved():
+        load_samples()
+        todo = lines(todo_section())
+        said = alerts()
+        ok = (
+            shown_of_eight() == [] and not said and not old_on_page()
+            and boxes().count() == 6
+            and MESSAGE_4 not in todo
+            and saved_text() is not None
+        )
+        return ok, (
+            f"after \"Load sample newsletters\" with the save working: of the eight "
+            f"messages on the page: {shown_of_eight() or 'none'}; alerts with words: "
+            f"{said or 'none'}; to-dos with a checkbox: {boxes().count()}; the samples "
+            f"are saved: {'yes' if saved_text() is not None else 'no'}; old words on "
+            f"the page: {old_on_page() or 'none'}"
+        )
+
+    step("with the samples loaded and saved, none of the eight messages shows, as "
+         "before", none_with_samples_saved)
+
+    # ----- Message 22: six made-up children, then a seventh -----
+
+    KIDS = ["Kid A", "Kid B", "Kid C", "Kid D", "Kid E", "Kid F"]
+
+    def fill_add_form(name, color=None):
+        form = add_form()
+        form.get_by_label("Name").fill(name)
+        form.get_by_label("Grade").select_option(label="2nd grade")
+        form.get_by_label("School").fill("Hollow Oak School")
+        if color is not None:
+            form.get_by_label("Color").select_option(label=color)
+        return form
+
+    def color_in_form():
+        return add_form().get_by_label("Color").locator("option:checked").inner_text().strip()
+
+    def row_of(name):
+        return page.get_by_role("list", name="Children").get_by_role("listitem") \
+            .filter(has_text=name)
+
+    def five_children_name_the_color():
+        empty_start()
+        colors = {}
+        for name in KIDS[:5]:
+            form = fill_add_form(name)
+            colors[name] = color_in_form()
+            form.get_by_role("button", name="Add child").click()
+            row_of(name).wait_for()
+        kept["colors"] = colors
+        # A sixth child with the color Kid A has: one color is still free,
+        # so the message names the color. It is not message 22.
+        form = fill_add_form(KIDS[5], colors["Kid A"])
+        form.get_by_role("button", name="Add child").click()
+        said = alerts(add_form())
+        wanted = f"Kid A already has {colors['Kid A']}. Choose a different color."
+        ok = (
+            len(children_rows()) == 5
+            and len(set(colors.values())) == 5
+            and said == [wanted]
+            and 22 not in shown_of_eight()
+        )
+        return ok, (
+            f"five made-up children added, with the colors {colors}; a sixth with "
+            f"Kid A's color is refused with: {said}; message 22 on the page: "
+            f"{'yes' if 22 in shown_of_eight() else 'no'}"
+        )
+
+    step("message 22 does not show while a color is free: with five children the "
+         "taken color is named, as before", five_children_name_the_color)
+
+    def message_22_seventh_child():
+        colors = kept["colors"]
+        free = [c for c in SIX_COLORS if c not in colors.values()]
+        form = fill_add_form(KIDS[5], free[0])
+        form.get_by_role("button", name="Add child").click()
+        row_of(KIDS[5]).wait_for()
+        colors[KIDS[5]] = free[0]
+        tried = {}
+        for color in SIX_COLORS:
+            form = fill_add_form("Wren", color)
+            form.get_by_role("button", name="Add child").click()
+            tried[color] = alerts(add_form())
+        rows = children_rows()
+        children = json.loads(saved_text())["children"]
+        fits = widths()
+        ok = (
+            len(free) == 1
+            and sorted(colors.values()) == sorted(SIX_COLORS)
+            and all(said == [MESSAGE_22] for said in tried.values())
+            and len(rows) == 6 and len(children) == 6
+            and not any("Wren" in text for text in rows)
+            and not old_on_page()
+            and fits["page"] <= fits["screen"]
+        )
+        different = {color: said for color, said in tried.items() if said != [MESSAGE_22]}
+        return ok, (
+            f"six made-up children hold {sorted(colors.values())}; a seventh, Wren, "
+            f"tried with each of the six colors: the add form said exactly "
+            f"\"{MESSAGE_22}\" {sum(1 for s in tried.values() if s == [MESSAGE_22])} "
+            f"times out of 6; other answers: {different or 'none'}; children on "
+            f"screen: {len(rows)}; saved: {len(children)}; old words on the page: "
+            f"{old_on_page() or 'none'}; page {fits['page']}, screen {fits['screen']}"
+        )
+
+    step("message 22: with six children holding the six colors, a seventh gets "
+         "exactly the new words under the add form, and is not added",
+         message_22_seventh_child)
+
+    def message_22_color_becomes_free():
+        colors = kept["colors"]
+        gone = "Kid C"
+        page.get_by_role("button", name=f"Remove {gone}", exact=True).click()
+        row_of(gone).get_by_role("group", name=f"Remove {gone}?") \
+            .get_by_role("button", name="Yes, remove").click()
+        row_of(gone).wait_for(state="detached")
+        form = fill_add_form("Wren", colors[gone])
+        form.get_by_role("button", name="Add child").click()
+        row_of("Wren").wait_for()
+        rows = children_rows()
+        wren = [text for text in rows if "Wren" in text]
+        said = alerts(add_form())
+        ok = (
+            len(rows) == 6
+            and len(wren) == 1 and f"Color: {colors[gone]}" in wren[0]
+            and not said and 22 not in shown_of_eight()
+        )
+        return ok, (
+            f"after {gone}, who had {colors[gone]}, was removed with \"Remove\" and "
+            f"\"Yes, remove\", Wren was added with {colors[gone]}: {wren}; children on "
+            f"screen: {len(rows)}; alerts in the add form: {said or 'none'}"
+        )
+
+    step("message 22, last sentence: after the child who has a color is removed, "
+         "that color is free and the new child is added", message_22_color_becomes_free)
+
+    # ----- Message 8: made-up items that all have no date, and no saved week -----
+
+    UNDATED_ONE, UNDATED_TWO, DATED = ("Made-up thing to bring", "Made-up note to keep",
+                                       "Made-up day out")
+
+    def made_up(item_id, title, date, action):
+        return {
+            "id": item_id, "title": title, "date": date, "endDate": None,
+            "startTime": None, "endTime": None, "kind": "reminder",
+            "actionNeeded": action, "source": "Hollow Oak School", "forWhom": "all",
+            "onlyIf": False, "onlyIfCondition": None,
+            "originalSentence": f"{title} is made up, written for this check only.",
+            "childNames": [], "notApplicable": False, "conflictsWith": [],
+        }
+
+    def put_made_up(items):
+        data = {
+            "children": [{"name": "Wren", "grade": "2", "school": "Hollow Oak School",
+                          "color": "#15803D"}],
+            "districtSources": [],
+            "items": items,
+            "checkedIds": [],
+        }
+        page.evaluate("() => window.localStorage.clear()")
+        page.evaluate("([key, text]) => window.localStorage.setItem(key, text)",
+                      [STORAGE_KEY, json.dumps(data)])
+        reload()
+
+    def message_8_no_dated_item():
+        put_made_up([made_up("m-1", UNDATED_ONE, None, True),
+                     made_up("m-2", UNDATED_TWO, None, False)])
+        week = lines(week_section())
+        todo = lines(todo_section())
+        reminders = [i["title"] for i in items_in_list(page, REMINDERS_WORD)]
+        buttons = week_section().get_by_role("button").count()
+        fits = widths()
+        ok = (
+            week == ["Week", MESSAGE_8]
+            and todo == [TODO_HEADING, MESSAGE_4]
+            and reminders == [UNDATED_ONE, UNDATED_TWO]
+            and buttons == 0
+            and not alerts() and not old_on_page()
+            and fits["page"] <= fits["screen"]
+        )
+        return ok, (
+            f"with two made-up items that have no date and no saved week, the week "
+            f"section reads: {week}; the to-do section reads: {todo}; in Reminders: "
+            f"{reminders}; buttons in the week section: {buttons}; old words on the "
+            f"page: {old_on_page() or 'none'}; page {fits['page']}, screen "
+            f"{fits['screen']}"
+        )
+
+    step("message 8: with items that all have no date, the week section says "
+         "exactly the new words, and the items are under Reminders as it says",
+         message_8_no_dated_item)
+
+    def message_8_gone_with_a_dated_item():
+        put_made_up([made_up("m-1", UNDATED_ONE, None, True),
+                     made_up("m-3", DATED, "2031-05-08", False)])
+        page.get_by_role("list", name="Days of the week").wait_for()
+        week = lines(week_section())
+        ok = 8 not in shown_of_eight() and week[1] == "Monday, May 5 to Sunday, May 11, 2031"
+        return ok, (
+            f"with one made-up item dated May 8, 2031 beside an undated one, the week "
+            f"section starts: {week[:2]}; message 8 on the page: "
+            f"{'yes' if 8 in shown_of_eight() else 'no'}"
+        )
+
+    step("message 8 does not show when one item has a date: the week shows, as "
+         "before", message_8_gone_with_a_dated_item)
+
+    # ----- Messages 3, 5 and 14: the browser refuses every save -----
+
+    def message_3_samples_not_saved():
+        empty_start()
+        page.evaluate(REFUSE_SAVES)
+        load_samples()
+        said = alerts(sample_section())
+        everywhere = alerts()
+        fits = widths()
+        ok = (
+            said == [MESSAGE_3] and everywhere == [MESSAGE_3]
+            and boxes().count() == 6
+            and len(children_rows()) == 2
+            and saved_text() is None
+            and fits["page"] <= fits["screen"]
+        )
+        return ok, (
+            f"with every save refused, after \"Load sample newsletters\" the alert "
+            f"under the button reads: {said}; all alerts with words on the page: "
+            f"{len(everywhere)}; the samples are still on screen: {boxes().count()} "
+            f"to-dos, {len(children_rows())} children; saved on the device: "
+            f"{'nothing' if saved_text() is None else 'something'}; page "
+            f"{fits['page']}, screen {fits['screen']}"
+        )
+
+    step("message 3: when the samples cannot be saved, the alert under the button "
+         "says exactly the new words, and the samples can still be looked at",
+         message_3_samples_not_saved)
+
+    def message_5_checkmark_not_saved():
+        first = boxes().first
+        first.click()
+        after_check = alerts(todo_section())
+        checked = first.is_checked()
+        first.click()
+        after_uncheck = alerts(todo_section())
+        unchecked = not first.is_checked()
+        ok = (
+            after_check == [MESSAGE_5] and after_uncheck == [MESSAGE_5]
+            and checked and unchecked
+            and saved_text() is None
+        )
+        return ok, (
+            f"with every save refused, after checking the first to-do the alert in "
+            f"the to-do section reads: {after_check}; the box was checked on screen: "
+            f"{'yes' if checked else 'no'}; after unchecking it again the alert reads "
+            f"the same: {'yes' if after_uncheck == after_check else 'no, ' + str(after_uncheck)}"
+        )
+
+    step("message 5: when a checkmark cannot be saved, the alert in the to-do "
+         "section says exactly the new words, for a check and for an uncheck",
+         message_5_checkmark_not_saved)
+
+    def message_14_family_not_saved():
+        page.get_by_role("button", name="Remove Lily", exact=True).click()
+        row_of("Lily").get_by_role("group", name="Remove Lily?") \
+            .get_by_role("button", name="Yes, remove").click()
+        row_of("Lily").wait_for(state="detached")
+        after_remove = alerts(family_section())
+        form = fill_add_form("Wren")
+        form.get_by_role("button", name="Add child").click()
+        row_of("Wren").wait_for()
+        after_add = alerts(family_section())
+        everywhere = alerts()
+        text = body().lower()
+        fits = widths()
+        ok = (
+            after_remove == [MESSAGE_14] and after_add == [MESSAGE_14]
+            and everywhere == [MESSAGE_3, MESSAGE_5, MESSAGE_14]
+            and "private window" not in text
+            and not old_on_page()
+            and saved_text() is None
+            and fits["page"] <= fits["screen"]
+        )
+        return ok, (
+            f"with every save refused, after one sample child was removed the alert "
+            f"in the family section reads: {after_remove}; after a made-up child was "
+            f"added it reads the same: {'yes' if after_add == after_remove else 'no, ' + str(after_add)}; "
+            f"all alerts with words on the page are messages 3, 5 and 14, in that "
+            f"order: {'yes' if everywhere == [MESSAGE_3, MESSAGE_5, MESSAGE_14] else 'no, ' + str(everywhere)}; "
+            f"the words \"private window\" on the page: "
+            f"{'yes' if 'private window' in text else 'no'}; old words on the page: "
+            f"{old_on_page() or 'none'}; with all three showing: page {fits['page']}, "
+            f"screen {fits['screen']}"
+        )
+
+    step("message 14: when a family change cannot be saved, the alert in the "
+         "family section says exactly the new words, for a removal and for an add; "
+         "no message says \"private window\"", message_14_family_not_saved)
+
+    def gone_after_reload():
+        reload()  # The stand-in that refused the saves is gone with the old page.
+        todo = lines(todo_section())
+        week = lines(week_section())
+        said = alerts()
+        ok = (
+            not said
+            and todo == [TODO_HEADING, MESSAGE_4]
+            and week == ["Week", NO_ITEMS_WORDS]
+            and page.get_by_role("list", name="Children").count() == 0
+            and saved_text() is None
+        )
+        return ok, (
+            f"after a reload: alerts with words: {said or 'none'}; the to-do section "
+            f"reads: {todo}; the week section reads: {week}; children listed: "
+            f"{page.get_by_role('list', name='Children').count()}; saved on the "
+            f"device: {'nothing' if saved_text() is None else 'something'}"
+        )
+
+    step("after a reload the unsaved samples, checkmark and family change are gone, "
+         "as messages 3, 5 and 14 warn, and the three alerts are gone too",
+         gone_after_reload)
+
+    def none_when_saves_work():
+        load_samples()
+        first = boxes().first
+        first.click()
+        page.get_by_role("button", name="Remove Lily", exact=True).click()
+        row_of("Lily").get_by_role("group", name="Remove Lily?") \
+            .get_by_role("button", name="Yes, remove").click()
+        row_of("Lily").wait_for(state="detached")
+        said = alerts()
+        now = json.loads(saved_text())
+        ok = (
+            not said and shown_of_eight() == []
+            and len(now["checkedIds"]) == 1
+            and [child["name"] for child in now["children"]] == ["Ava"]
+        )
+        return ok, (
+            f"with the saves working again: after loading the samples, checking one "
+            f"to-do and removing one sample child: alerts with words: {said or 'none'}; "
+            f"of the eight messages on the page: {shown_of_eight() or 'none'}; saved "
+            f"checkmarks: {len(now['checkedIds'])}; saved children: "
+            f"{[child['name'] for child in now['children']]}"
+        )
+
+    step("messages 3, 5 and 14 do not show when the saves work, as before",
+         none_when_saves_work)
+
+    def nothing_sent():
+        sent = requests_seen[kept["requests_at_start"]:]
+        api = [f"{method} {url}" for method, url in sent
+               if urlsplit(url).path.startswith("/api")]
+        not_get = [
+            f"{method} {url}" for method, url in sent
+            if method != "GET"
+            and not (method == "WEBSOCKET" and urlsplit(url).path.startswith("/_next/"))
+        ]
+        other = [url for _, url in sent if is_other_address(url)]
+        ok = not api and not not_get and not other
+        return ok, (
+            f"requests since the first Task 23 step: {len(sent)}; to an /api address: "
+            f"{api or 'none'}; not a plain GET: {not_get or 'none'}; to another "
+            f"address: {other or 'none'}"
+        )
+
+    step("reading the messages sends nothing to a server", nothing_sent)
+
+    # Leave the browser storage empty, the way this block found it.
+    try:
+        page.evaluate("() => window.localStorage.clear()")
+    except Exception:
+        pass
+
+    return results
+
+
 def run_checks():
     """Open the app in Chrome and return a list of (name, passed, detail)."""
     errors = []           # Errors the browser showed.
@@ -5842,6 +6390,8 @@ def run_checks():
             task_results += reminders_and_labels_checks(page, requests_seen)
             # Task 16 comes after Task 15, and also starts by emptying the storage.
             task_results += todo_checks(page, requests_seen)
+            # Task 23 comes after Task 16, and also starts by emptying the storage.
+            task_results += message_words_checks(page, requests_seen)
         finally:
             browser.close()
 

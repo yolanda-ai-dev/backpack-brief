@@ -608,7 +608,14 @@ test('as built: when six children hold all six colors, a seventh is refused with
   for (const choice of COLOR_CHOICES) {
     const form = { ...miloForm(), color: choice.value };
     assert.equal(addChild(list, form), null, choice.name);
-    assert.equal(checkForm(form, list), 'Every color is already taken by another child.');
+    // Brought up to date in Task 23: the owner approved new words for this
+    // message on December 29, 2026. Before, this line expected
+    // "Every color is already taken by another child." Nothing else in
+    // this test changed.
+    assert.equal(
+      checkForm(form, list),
+      'All six colors are in use, and each child needs their own. A color becomes free when the child who has it is removed.',
+    );
   }
   // One of the six can still be changed and keep their own color.
   assert.notEqual(changeChild(list, 3, { ...formFromChild(list[3]), grade: '2' }), null);

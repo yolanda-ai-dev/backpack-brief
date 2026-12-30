@@ -143,7 +143,7 @@ export function checkForm(form: ChildForm, others: Child[]): string | null {
     const oneIsFree = COLOR_CHOICES.some(
       (choice) => !others.some((child) => sameColor(child.color, choice.value)),
     );
-    if (!oneIsFree) return "Every color is already taken by another child.";
+    if (!oneIsFree) return "All six colors are in use, and each child needs their own. A color becomes free when the child who has it is removed.";
 
     // Name the color in words when it is one of the choices.
     const isAChoice = COLOR_CHOICES.some((choice) => sameColor(choice.value, form.color));

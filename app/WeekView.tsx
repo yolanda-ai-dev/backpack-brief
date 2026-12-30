@@ -55,7 +55,7 @@ export default function WeekView({
         <p className="mt-2">
           {items.length === 0
             ? "No items yet. Use the button above to load the samples."
-            : "None of the items has a date."}
+            : "None of your items has a date, so there is no week to show. You can find them under Reminders."}
         </p>
       ) : (
         <>

@@ -158,8 +158,9 @@ function LoadedApp() {
 
         {saveFailed && (
           <p role="alert" className="mt-3 rounded border border-red-700 p-3 text-sm">
-            The samples could not be saved on this device. They will be gone when you reload the
-            page.
+            The samples could not be saved on this device. You can still look at them now, but they
+            may be gone when you reload the page. This can happen when the browser&apos;s storage
+            is full or turned off.
           </p>
         )}
       </section>
