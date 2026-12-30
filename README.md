@@ -1,0 +1,146 @@
+# Backpack Brief
+
+Backpack Brief turns school and district newsletters into one weekly view with deadlines and a to-do list, for any parent of a school-age child.
+
+## Screenshots
+
+![The week of January 11 with the conflict flag](docs/images/week-conflict.png)
+
+*The week of January 11, 2027. Family Math Night and the Winter Band Concert are flagged as a conflict on Thursday evening.*
+
+![The to-do list](docs/images/todo-list.png)
+
+*The to-do list. Action items from every week, soonest first, each with a checkbox.*
+
+![The family list](docs/images/family-list.png)
+
+*The family list. Lily and Ava, each with a grade, a school, and a color.*
+
+## What version 1.0 does
+
+- **Load sample newsletters.** One button loads the saved results for three made-up newsletters.
+- **Weekly view.** One week at a time for all children, with arrows for the previous and next week.
+- **Child tags.** Each item shows the child's name in that child's color.
+- **Original sentence.** Each item shows the sentence it came from.
+- **Conflict flags.** Two events at different schools that overlap in time are flagged.
+- **To-do list.** Action items with checkboxes. A checked item stays checked after you close the page.
+- **Reminders.** Items with no date sit in their own section.
+- **"Only if" and "Not applicable" labels.** A conditional date is marked "Only if". An item for a grade or school no child is in is greyed out.
+- **Family setup.** Add, change, and remove children, each with a name, grade, school, and color.
+- **Saved on the device.** Everything is kept in the browser. There is no database and no account.
+
+## What version 1.0 is
+
+Version 1.0 shows saved results. The results come from real AI runs on three made-up newsletters: Maple Grove Elementary, Ridgeview Middle School, and the Cedar Valley School District. The app runs on your own computer. It is not published online. Pasting your own newsletter, the "Clear the app" button, and going online are planned for the next version.
+
+## How to run it
+
+You need Node.js on your computer. The project was built with Node.js 24. No key and no passcode are needed.
+
+1. Download or clone this repository.
+2. Open a terminal in the `backpack-brief` folder.
+3. Install the packages:
+
+   ```bash
+   npm install
+   ```
+
+4. Start the app:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Open `http://localhost:3000` in a browser.
+6. Click "Load sample newsletters". The page opens on the week of January 11, 2027.
+7. Look at Thursday, January 14 for the conflict flag. Scroll down for the to-do list, the reminders, and the family list.
+8. To stop the app, press Ctrl and C in the terminal.
+
+To run the free tests:
+
+```bash
+npm test
+```
+
+## How it was built
+
+This project was built by an AI agent team in Claude Code. A human owner approved the plan, answered every open question, approved every commit, and made every upload. No agent uploaded anything.
+
+### The agent graph
+
+```mermaid
+flowchart TD
+    Owner([Owner])
+    Lead[Team lead]
+    Planner[Planner]
+    Builder[Builder]
+    Tester[Tester]
+
+    Spec[/"SPEC.md"/]
+    Tasks[/"work/tasks.md"/]
+    Notes[/"work/build-notes.md"/]
+    Report[/"work/test-report.md"/]
+    Status[/"work/status.md"/]
+
+    GatePlan{{Human gate: approve the plan}}
+    GateCommit{{Human gate: approve the commit}}
+    GateStop{{Human gate: the owner decides}}
+    Upload([Owner uploads])
+
+    Owner -->|sets the goal| Spec
+    Spec --> Planner
+    Planner --> Tasks
+    Tasks --> GatePlan
+    GatePlan -->|yes| Lead
+    Lead -->|one task, tries used plus 1| Builder
+    Builder -->|code| Notes
+    Notes --> Tester
+    Tester --> Report
+    Report --> Lead
+    Lead -->|pass| GateCommit
+    GateCommit -->|yes| Commit[Team lead commits]
+    Commit --> Upload
+    Commit -->|next task| Lead
+    Lead -->|revise, tries used below 3| Builder
+    Lead -->|escalate, or third failed try| GateStop
+    Lead -.->|after every step| Status
+```
+
+Other human gates: installing a package, any AI call that costs money, deleting files, changing the rule files, putting the app online, and making anything public.
+
+### The team
+
+| Agent | Job | May never |
+|---|---|---|
+| Team lead | Hands out one task at a time, keeps the status, commits after a pass and the owner's yes | Build or test a task, skip the Tester, overrule the Tester, commit without a pass, upload |
+| Planner | Turns the spec into small numbered tasks | Write app code or tests, add anything the spec leaves out, change the spec |
+| Builder | Builds exactly one task and writes the build notes | Edit the tests or the sample data, install a package or make a paid AI call without a yes, build ahead, commit |
+| Tester | Checks one finished task and answers pass, revise, or escalate | Edit app code, weaken or skip a test, pass with a check not run, commit |
+
+### Skills and hooks
+
+Skills:
+
+- **item-rules.** The owner's rules for items: how an item is read, merged, tagged by child, flagged as a conflict, and where it is shown.
+- **webapp-testing.** A toolkit for testing a local web app in a real browser with Playwright.
+
+Hooks:
+
+- **block-dangerous.** Stops risky terminal commands before they run, such as `rm -rf`, a `git push` by an agent, or a command that would make the repository public.
+- **protect-files.** Stops file changes to env files, the settings files, the hooks, and the sample data.
+- **log-commands.** Writes every terminal command to a log that stays on the computer.
+
+### Build numbers
+
+| What | Number |
+|---|---|
+| Tasks built in version 1.0 | 16 |
+| Tasks the Tester passed on the first try | 14 |
+| Tasks that needed a second try | 3 |
+| Tasks that were escalated to the owner | 1 |
+| Tasks that needed a third try | 0 |
+| Free tests | 1356, all passing |
+| Lines checked in a real browser | 147, all passing |
+| Paid AI calls | 12, all made by the owner |
+
+The three second tries: one after a "revise" from the Tester, one after an escalation, and one that the Tester passed but the owner sent back for three changes.
