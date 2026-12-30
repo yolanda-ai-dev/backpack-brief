@@ -2941,3 +2941,170 @@ Written by the Builder on December 28, 2026. This is still try 1. The entry abov
 - **Hook refusals:** None in this job.
 
 - **Handoff:** READY FOR TESTING
+
+## Task 15, try 1
+
+- **Success was meant to look like:** After "Load sample newsletters", the page has a section headed "Reminders" that shows the items with no date ("Wear sneakers on PE days" and the sports physical), with no date beside them, and those items are under no day in any week. In the week of February 8, the snow make-up day stays under Friday, February 12 and shows the label "Only if" with its saved condition, inside a box with a dashed edge, so it differs from a firm item by more than color. High School Information Night (January 26) and kindergarten registration (February 1) stay on their dates, greyed out, with the written label "Not applicable" and no child tag. Nothing is typed in: "no date" is worked out by plain code in `lib/week.ts`, and the "not applicable" mark and the only-if fields are the ones already on each item (`lib/childTags.ts` and the saved item), worked out again whenever the family changes. Files to change: `lib/week.ts`, `app/WeekView.tsx`, `app/BackpackApp.tsx`, and one new file `app/RemindersSection.tsx`. The proof: my own run of the plain code, and a look in Chrome at 375 pixels wide.
+
+- **Gates checked:** The task says "Needs the owner's yes first: No". Tasks 12 and 13 are done. Question 1 is answered, and the two Task 15 answers of December 29, 2026 are under "Approved by the owner" (the "only if" item sits under its day; the saved words of the condition count as a yes). No install and no paid call were needed. The settings file was not opened.
+
+- **Files created or changed:**
+  - `lib/week.ts`, changed. One new function, `itemsWithNoDate(items)`: the items that are on no day (no date, or a date that cannot be read), in the order given. It uses the same helper as `itemsOnDay`, so every item is either under a day or in Reminders, never both.
+  - `app/RemindersSection.tsx`, new. The section headed "Reminders". It shows the items from `itemsWithNoDate`, each drawn the same way as in the week. With no such item it says "No reminders."
+  - `app/WeekView.tsx`, changed. The part that draws one item moved, unchanged in what it shows, into a small component `ItemCard` in the same file, so the week and the Reminders section draw an item the same way. Added to it: the "Only if" line (the words "Only if" in bold white on dark grey, then the condition, in a box with a dashed grey edge, right under the title, with the mark `data-only-if-label`); and for an item marked not applicable, the whole item at 70 percent strength (greyed out), no child tag, and the written label "Not applicable" in a thin box where the tags would be (mark `data-not-applicable-label`). The comment at the top was brought up to date. The marks `data-child-tag` and `data-conflict-flag` are unchanged. No red and no orange is used for the new labels.
+  - `app/BackpackApp.tsx`, changed. It shows `RemindersSection` under the weekly view and above the family section. One import, one line, and the top comment.
+  - `work/build-notes.md`, this entry.
+  - `work/tasks.md`, the Status line of Task 15 only.
+  - Not changed: `lib/itemDisplay.ts`, `lib/childTags.ts`, `lib/conflicts.ts`, `lib/appData.ts`, `samples/sample-results.json`, and everything in `data/`, `tests/` and `.claude/`.
+  - Outside the project folder, in the session's scratch folder: two throwaway scripts of my own (`check15.mjs`, `look15.py`), my screenshots, and a copy of the browser check's output. Nothing of them is in the project. The Tester's browser check saved its screenshot over `tmp/browser_check.png`, as it does on every run.
+
+- **How to try it:**
+  1. In a terminal, in the `backpack-brief` folder, type `npm run dev` and wait for the line that says it is ready.
+  2. Open `http://localhost:3000` in a browser.
+  3. Click "Load sample newsletters". If it asks, click "Yes, replace".
+  4. Scroll down past Sunday. Under the heading "Reminders" there are two items: "Wear sneakers on PE days" (Lily) and the sports physical (Ava). Neither shows a date.
+  5. Click "Next week" two times, to the week of January 25. Under Tuesday, January 26, "High School Information Night" is grey, has no child tag, and shows a small box that says "Not applicable".
+  6. Click "Next week" once more. Under Monday, February 1, kindergarten registration looks the same way.
+  7. Click "Next week" once more, to the week of February 8. Under Friday, February 12, the snow make-up day shows a box with a dashed edge: "Only if a snow day is used in January".
+  8. In the family section, click "Remove" next to Lily, then "Yes, remove". In Reminders, the sneakers item turns grey and shows "Not applicable". Click "Load sample newsletters" and "Yes, replace" to get Lily back.
+  9. Stop the app with Ctrl and C in the terminal.
+
+- **Output of the checks:**
+
+  Check 1, my own run of the plain code, the way the page uses it (`dataFromSamples`, then `itemsWithNoDate` and `itemsOnDay`), with `node check15.mjs`:
+
+  ```
+  items loaded: 27
+  A. items with no date (Reminders):
+     "Wear sneakers on PE days" date=null tags=["Lily"] notApplicable=false
+     "Current sports physical on file before basketball tryouts" date=null tags=["Ava"] notApplicable=false
+  B. times a Reminders item is under a day, August 2026 to July 2027: 0
+     items under at least one day: 25 ; under a day or in Reminders: 27
+  C. "only if" items:
+     Friday, February 12: "Snow make-up day: regular school day" -> Only if a snow day is used in January
+  D. "not applicable" items:
+     Tuesday, January 26: "High School Information Night" tags=[]
+     Monday, February 1: "Kindergarten registration for next fall opens" tags=[]
+  E. with the first child removed, "not applicable": 11 of 27 ; in Reminders: Wear sneakers on PE days (notApplicable=true) | Current sports physical on file before basketball tryouts (notApplicable=false)
+  F. made-up items: in Reminders: shoes, bad-date, grade-9 (not applicable) ; not applicable: other-school, grade-9 ; only if: storm: a made-up storm closes the school
+  ```
+
+  Part F is a made-up family (one child, Juno, at a made-up school, in 2031) with six made-up items, so an answer typed into the code would show. "bad-date" has the date February 31, which does not exist; it lands in Reminders. "other-school" is from a school no child attends and "grade-9" is for a grade no child is in; both come out not applicable.
+
+  Check 2, my own look in Chrome at 375 pixels wide (`.venv/bin/python -B look15.py`; it starts `npm run dev` with `ANTHROPIC_API_KEY` set to empty, clicks "Load sample newsletters", the two arrows and "Remove" for Lily only, and stops the app):
+
+  ```
+  0. Before any click. Reminders heading: Reminders ; section says: ['Reminders', 'No reminders.']
+  1. After the click. Week line: Monday, January 11 to Sunday, January 17, 2027
+     Reminders heading: Reminders
+     reminder: Wear sneakers on PE days / Maple Grove Elementary / Lily / From the newsletter: Please remember sneakers on PE days. | tags ['Lily'] | opacity 1
+     reminder: Current sports physical on file before basketball tryouts / Ridgeview Middle School / Ava / From the newsletter: A current sports physical must be on file before a student can try out. | tags ['Ava'] | opacity 1
+     page width 375 screen 375
+  2. Each week, Dec 28 to Feb 22:
+      Monday, December 28, 2026 to Sunday, January 3, 2027 -> 0 items, only-if 0, not-applicable 0, with no tag [], reminders 2, width 375
+      Monday, January 4 to Sunday, January 10, 2027 -> 1 items, only-if 0, not-applicable 0, with no tag [], reminders 2, width 375
+      Monday, January 11 to Sunday, January 17, 2027 -> 14 items, only-if 0, not-applicable 0, with no tag [], reminders 2, width 375
+      Monday, January 18 to Sunday, January 24, 2027 -> 7 items, only-if 0, not-applicable 0, with no tag [], reminders 2, width 375
+      Monday, January 25 to Sunday, January 31, 2027 -> 3 items, only-if 0, not-applicable 1, with no tag ['High School Information Night'], reminders 2, width 375
+         Tuesday, January 26: High School Information Night / 6:00 PM / Ridgeview Middle School / Not applicable / From the newsletter: 8th grade: High School Information Night is Tuesday, January 26 at 6:00 PM.
+            only-if [] | not-applicable ['Not applicable'] | tags [] | opacity 0.7
+      Monday, February 1 to Sunday, February 7, 2027 -> 1 items, only-if 0, not-applicable 1, with no tag ['Kindergarten registration for next fall opens'], reminders 2, width 375
+         Monday, February 1: Kindergarten registration for next fall opens / Cedar Valley School District / Not applicable / From the newsletter: Kindergarten registration for next fall opens February 1.
+            only-if [] | not-applicable ['Not applicable'] | tags [] | opacity 0.7
+      Monday, February 8 to Sunday, February 14, 2027 -> 1 items, only-if 1, not-applicable 0, with no tag [], reminders 2, width 375
+         Friday, February 12: Snow make-up day: regular school day / Only if a snow day is used in January / Cedar Valley School District / Lily / Ava / From the newsletter: Snow make-up day: If a snow day is used this month, Friday, February 12 becomes a regular school day.
+            only-if [{'text': 'Only if a snow day is used in January', 'border': 'dashed lab(47.7841 -0.393182 -10.0268)', 'left': 37, 'right': 338}] | not-applicable [] | tags ['Lily', 'Ava'] | opacity 1
+      Monday, February 15 to Sunday, February 21, 2027 -> 0 items, only-if 0, not-applicable 0, with no tag [], reminders 2, width 375
+      Monday, February 22 to Sunday, February 28, 2027 -> 0 items, only-if 0, not-applicable 0, with no tag [], reminders 2, width 375
+     times a no-date item is under a day in the nine weeks: 0
+  3. Nothing of later tasks: checkboxes 0 text boxes 0 'Clear the app' on page: False
+  4. After a reload: week Monday, February 22 to Sunday, February 28, 2027 ; reminders ['Wear sneakers on PE days', 'Current sports physical on file before basketball tryouts']
+  5. After Lily is removed, no reload. Reminders:
+      Wear sneakers on PE days / Maple Grove Elementary / Not applicable / From the newsletter: Please remember sneakers on PE days. | tags [] | label ['Not applicable'] | opacity 0.7
+      Current sports physical on file before basketball tryouts / Ridgeview Middle School / Ava / From the newsletter: A current sports physical must be on file before a student can try out. | tags ['Ava'] | label [] | opacity 1
+  6. Browser errors: none
+  The app was stopped.
+  ```
+
+  The six Done means, from checks 1 and 2:
+  - A section headed "Reminders" shows "Sneakers on PE days" with no date beside it: yes, with one note. The saved title is "Wear sneakers on PE days" (small s), and the item shows no date. See Open, point 1.
+  - "Sneakers on PE days" appears under no day in any week: yes for the nine weeks on screen (0 times) and for every day from August 2026 to July 2027 in the plain code.
+  - In the week of February 8, the February 12 item shows "Only if" and its condition: yes, "Only if a snow day is used in January", under Friday, February 12. These are the saved words, which the owner ruled a yes.
+  - The February 12 item looks different from a firm item by more than color: yes. The words "Only if" are written, and the line sits in a box with a dashed edge that no firm item has.
+  - High School Information Night (January 26) shows "Not applicable" and no child tag: yes.
+  - Kindergarten registration (February 1) shows "Not applicable" and no child tag: yes.
+
+  I also opened two of my screenshots (the weeks of January 25 and February 8). The not applicable item is in grey with a small outlined "Not applicable" box where the tags would be. The only-if item shows the dashed box under its title, then the source, the two tags and the sentence. The Reminders section sits between the week and the family section.
+
+  Check 3, `npm test`: it ended with
+
+  ```
+  ℹ tests 1241
+  ℹ pass 1240
+  ℹ fail 1
+  ```
+
+  The one failing test:
+
+  ```
+  ✖ nothing is built ahead of Task 14: the week view shows no label, no Reminders and no checkbox yet
+    AssertionError [ERR_ASSERTION]: notApplicable
+  ```
+
+  Why I believe it is out of date: seen in the file (`tests/week-arrows.test.mjs`, lines 609 to 615), it forbids the texts `notApplicable`, `onlyIf`, `Not applicable`, `Only if` and `Reminders` in `app/WeekView.tsx`, `app/BackpackApp.tsx` and `lib/itemDisplay.ts`. Task 15 is those labels and the Reminders section. The Task 14 test report names this test under "Notes for later tasks". The other three texts it forbids (`type="checkbox"`, `textarea`, `Clear the app`) are still not in those files; that the test would pass with the five taken out is assumed, not seen. I made no repair for it.
+
+  Check 4, `npm run lint`: it printed `> eslint` and nothing else, exit 0.
+
+  Check 5, `npm run build`: it ended with
+
+  ```
+  ✓ Generating static pages using 5 workers (4/4) in 67ms
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+  ○  (Static)  prerendered as static content
+  ```
+
+  Check 6, `git diff --quiet HEAD -- samples data tests`: ended with 0, which means no difference from the last commit in those three folders.
+
+  Check 7, the Tester's `tests/browser_check.py`, not edited, run once with `.venv/bin/python -B tests/browser_check.py`: exit 1, 98 lines starting with PASS, 9 starting with FAIL, and it ended with "The app was stopped." Port 3000 was free afterwards. No repair was made for it. The 9 FAIL lines, each for the Tester, with why I believe the check is out of date. The Task 14 test report already says that `item_line` keeps any line of an item it does not know, so a new label line fails the older checks until `items_under` reads it apart. The new lines are "Not applicable" and "Only if <condition>".
+  1. "Task 11: removing a child deletes no item: the item stays on screen, and its tag and the conflict go". The output says 27 items before and after and 14 item lines, but "still on screen under Thursday: no". After Ava is removed the Winter Band Concert is not applicable (the output says "not applicable 13"), so it now shows the extra line "Not applicable". That the check looks for the exact line "title | source" is taken from the Builder's Task 14 entry (lines 1070 to 1071 then); I did not read those lines again in this job, so the cause is assumed.
+  2. "Task 11: after a reload with one child removed, all the items and the same week are still there". Same week line, 14 item lines, 27 items in the output. Assumed to be the same cause as number 1: Ava's items now show "Not applicable".
+  3. "Task 12: nine weeks in a row ... exactly the saved items of those days". The output names the wrong weeks: "2027-01-25", "2027-02-01" and "2027-02-08", each "the items differ from what is saved". These are exactly the three weeks with a new label line (two "Not applicable", one "Only if"). The other six weeks agree.
+  4. "Task 12: an item with no date is under no day (item rules; Reminders come in Task 15)". The output says "on the page now: ['Wear sneakers on PE days', 'Current sports physical on file before basketball tryouts']". The check wants those two titles nowhere on the page. They are now in the Reminders section, which is what Task 15 builds. My check 2 shows them under no day in nine weeks.
+  5. "Task 13: in every week from December 28 to February 22, every item shows its original sentence with no click and the tags saved for it". The output says "days that differ: ['Tuesday, January 26', 'Monday, February 1', 'Friday, February 12']; faults: none". Those are the three days with a new label line.
+  6. "Task 13: item rules: after Ava is removed, no item is gone, every item still shows its sentence, and only her tags are gone". The output says item lines before 7, after 7, none still tagged Ava, but "the same titles, sources and sentences: no", and names three items that now show no tag. Those three are Ava's only, so they are now not applicable and show the label line. Assumed from the output; I did not read this check's comparing code.
+  7. "Task 13: with a made-up family and made-up items in the browser storage ...". Seen in the file (lines 2868 to 2925): the made-up item "Made-up drum day" is saved with `notApplicable` true, and the check expects it to show its source and nothing else. It now also shows "Not applicable". The output says "faults: none" and the tags, times and sentences as expected.
+  8. "Task 14: nothing is built ahead on screen: no label of Task 15, no Reminders, no checkbox, no paste box". The output says checkboxes 0, paste boxes 0, and "words of later tasks on the page: {'Not applicable': 0, 'Only if': 0, 'Reminders': 1}". The heading "Reminders" is now on the page, as Task 15 asks.
+  9. "Task 14: when Ava is removed both flags go at once and no item is lost". The output says flags 2 before and 0 after, item lines 14 and 14, the concert still under Thursday, 27 items saved, but "the same titles and sources: no". Assumed to be the same cause as number 1: Ava's items now show "Not applicable".
+
+- **Repairs made in this job:** None. No check of my own failed. The failing test in check 3 and the 9 FAIL lines in check 7 are in the Tester's files, which I may not edit; by the owner's ruling of December 29, 2026 they are listed above for the Tester to decide.
+
+- **Seen:**
+  - `lib/week.ts`: `itemsWithNoDate` gives the two sample items with no date and no other; they are under no day from August 2026 to July 2027; 25 items under a day plus 2 in Reminders make 27. With made-up items, an item with no date and one with a date that does not exist both come back (check 1).
+  - `app/RemindersSection.tsx`: the heading "Reminders" and the two items on screen at 375 pixels wide, each with its source, its child tag and its sentence, and no date. "No reminders." before anything is loaded. Still there after a reload (check 2).
+  - `app/WeekView.tsx`: "Only if a snow day is used in January" under Friday, February 12, in a dashed box from 37 to 338 pixels across, with both children's tags. "Not applicable" on the two sample items, each greyed (0.7) and with no tag. No other item in the nine weeks shows either label. When Lily is removed, the sneakers item turns grey and shows "Not applicable" at once, with no reload. The page does not scroll sideways in any of the nine weeks (375 and 375). No browser error (check 2).
+  - `app/BackpackApp.tsx`: the Reminders section is on the page between the week and the family section (my screenshots).
+  - The week of January 11 still shows 14 items, and the Tester's Task 14 flag checks still pass except the two listed above.
+  - Nothing built ahead on screen: 0 checkboxes, 0 text boxes, and no "Clear the app".
+  - `git status` shows only `app/BackpackApp.tsx`, `app/WeekView.tsx`, `lib/week.ts`, the new `app/RemindersSection.tsx` and `work/` files changed.
+  - The app was stopped after each run; nothing was listening on port 3000 at the end.
+- **Assumed:**
+  - The built app (`npm run start`) behaves like `npm run dev`. Only the build was run.
+  - A real phone, a wide window, dark mode and a screen reader were not tried. The grey is done by showing the item at 70 percent strength, so it should also read on a dark page; not looked at.
+  - The contrast of the greyed words was not measured.
+  - An item that is both "only if" and not applicable shows both labels. Not tried on screen.
+  - A made-up item with a date that cannot be read shows in Reminders on screen. Seen in the plain code only.
+  - The causes of FAIL lines 1, 2, 6 and 9 in check 7, as marked there.
+- **Open:** (questions for the owner, through the team lead)
+  1. The task quotes "Sneakers on PE days". The page shows the saved title, "Wear sneakers on PE days", and its sentence "Please remember sneakers on PE days." Does the saved title count as a yes, the same way as the saved condition?
+  2. The Reminders section sits under the week and above the family section, and is always on the page. With nothing in it, it says "No reminders." Right place and right words? Under the heading there is one small line: "Things to keep in mind. The newsletter gives no date for them." Keep it?
+  3. The "Only if" line sits right under the title, above the time and the source. It reads "Only if a snow day is used in January", with "Only if" in white on dark grey inside a dashed grey box. Right place and look?
+  4. "Not applicable" is a small outlined box where the child tags would be, and the whole item is grey. Right look?
+  5. An item whose saved date cannot be read (for example February 31) is shown in Reminders, so it is not lost. No rule covers this case, and the app itself never saves such a date. Fine, or should it be shown nowhere?
+  6. A reminder can also be "Not applicable" (the sneakers item, after Lily is removed). It stays in Reminders, grey, with the label. Right?
+  7. The Tester's files end with 1 failing test in `npm test` and 9 FAIL lines in `tests/browser_check.py`, all in checks written for the screen before Task 15 (listed above). I may not edit them. Should the Tester bring them up to date?
+- **Left unfinished:** Nothing in this task. Not built, on purpose: the to-do list and checkboxes (Task 16), "Clear the app" (Task 17), the paste form.
+- **Hook refusals:** None in this job.
+
+- **Handoff:** READY FOR TESTING

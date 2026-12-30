@@ -123,6 +123,14 @@ export function itemsOnDay<T extends Item>(items: T[], day: string): T[] {
   });
 }
 
+// The items that are on no day, in the order they were given: an item
+// with no date, or with a date that cannot be read. These are the items
+// of the Reminders section. Every item is either here or under at
+// least one day, never both.
+export function itemsWithNoDate<T extends Item>(items: T[]): T[] {
+  return items.filter((item) => daysOfItem(item) === null);
+}
+
 // The week the page opens on: the Monday of the week that holds the
 // most items. When two weeks hold the same number, the earlier one
 // wins. null when no item has a date.

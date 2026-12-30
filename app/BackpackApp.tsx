@@ -4,8 +4,8 @@
 //
 // It holds the saved data (the family, the district list, the items and
 // the checkmarks) in one place, and gives it to the sections of the
-// page: the "Load sample newsletters" button, the weekly view, and the
-// family section. It also remembers which week is on screen. When one of them changes something, the change is
+// page: the "Load sample newsletters" button, the weekly view, the
+// Reminders section, and the family section. It also remembers which week is on screen. When one of them changes something, the change is
 // kept here and saved on the device, so every section shows the same
 // thing without a reload.
 //
@@ -22,6 +22,7 @@ import { mondayOf, weekToShow } from "../lib/week";
 // The results saved ahead of time. Loading them never calls the AI.
 import sampleResults from "../samples/sample-results.json";
 import FamilySection from "./FamilySection";
+import RemindersSection from "./RemindersSection";
 import WeekView from "./WeekView";
 
 // The look of the buttons. They are tall enough to tap on a phone.
@@ -151,6 +152,9 @@ function LoadedApp() {
         monday={weekToShow(savedWeek, data.items)}
         onWeekChange={showWeek}
       />
+
+      {/* The items with no date. They are under no day of any week. */}
+      <RemindersSection items={data.items} family={data.children} />
 
       <FamilySection key={timesLoaded} family={data.children} onFamilyChange={handleFamilyChange} />
     </>

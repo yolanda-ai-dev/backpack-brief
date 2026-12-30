@@ -10,6 +10,28 @@ What it does, in order:
   4. Saves one screenshot in tmp/browser_check.png.
   5. Stops the app, even if something went wrong on the way.
 
+Task 15, try 1: a sixth block of checks, for the Reminders section and
+the labels "Only if" and "Not applicable". It starts from an empty
+browser storage and uses "Load sample newsletters", the two arrows and
+the family section. Its last checks put a made-up family and made-up
+items with no tag and no mark into the browser storage and then change
+one child's color in the family section, so the page works the marks
+out itself; a label typed into the page would show. The screenshot is
+now taken once more, with that made-up week and its Reminders on screen.
+Earlier checks brought up to date in Task 15, each with a note beside
+it that says what it was before:
+  - items_under (Tasks 11 to 14) now reads through items_in_list, which
+    also reads the Reminders list, and reads the two marked labels apart
+    from the other lines of an item, the way it reads a tag and a flag;
+  - expected_under and shown (Task 13) now also compare the labels an
+    item shows with what is saved for it, and the made-up drum day of
+    Task 13 is expected to show "Not applicable";
+  - no_date_items_under_no_day (Task 12) wants the two undated items
+    nowhere in the week section; before, nowhere on the page;
+  - nothing_built_ahead (Task 14) no longer counts the words "Not
+    applicable", "Only if" and "Reminders"; it still counts checkboxes,
+    paste boxes and passcode boxes, and now the words "Clear the app".
+
 Task 14, try 1: a fifth block of checks, for the conflict flag. It
 starts from an empty browser storage and uses "Load sample newsletters",
 the two arrows and the family section. Its last checks put a made-up
@@ -903,10 +925,66 @@ READ_ITEMS = """(boxes) => boxes.map((box) => {
             ...seen(el),
         };
     });
+    // Added in Task 15, try 1: the two labels of an item, each found by
+    // its mark. "Only if <condition>" carries data-only-if-label, and
+    // "Not applicable" carries data-not-applicable-label.
+    const label = (el, words) => {
+        const s = getComputedStyle(el);
+        // The smallest part of the label whose text is exactly the words.
+        const parts = [el, ...Array.from(el.querySelectorAll("*"))].filter(
+            (part) => part.innerText && part.innerText.trim() === words
+        );
+        const word = parts.length ? parts[parts.length - 1] : null;
+        const ws = word ? getComputedStyle(word) : null;
+        return {
+            text: el.innerText.replace(/\\s+/g, " ").trim(),
+            words_color: paint(s.color).rgb,
+            back: behind(el),
+            border: `${s.borderTopWidth} ${s.borderTopStyle} ${paint(s.borderTopColor).rgb}`,
+            border_style: s.borderTopStyle,
+            border_width: parseFloat(s.borderTopWidth),
+            word: word ? word.innerText.trim() : "",
+            word_color: ws ? paint(ws.color).rgb : null,
+            word_back: word ? behind(word) : null,
+            word_weight: ws ? ws.fontWeight : null,
+            word_seen: word ? seen(word).shown : false,
+            inside_clickable: el.closest("button, a, summary, details, [role=button]") !== null,
+            hidden_from_readers: el.closest("[aria-hidden=true]") !== null,
+            ...seen(el),
+        };
+    };
+    const only_if = Array.from(box.querySelectorAll("[data-only-if-label]")).map((el) => ({
+        mark: el.getAttribute("data-only-if-label"),
+        ...label(el, "Only if"),
+    }));
+    const not_applicable = Array.from(box.querySelectorAll("[data-not-applicable-label]")).map(
+        (el) => label(el, "Not applicable")
+    );
+    // How strongly the item is drawn: 1 is full strength, less is greyed
+    // out. Every part around the item counts.
+    let strength = 1;
+    for (let at = box; at; at = at.parentElement) {
+        strength *= Number(getComputedStyle(at).opacity);
+    }
+    // The parts of the item with an edge that is not one plain line
+    // (dashed, dotted or double), and the words inside each.
+    const broken_edges = [box, ...Array.from(box.querySelectorAll("*"))].filter((el) => {
+        const s = getComputedStyle(el);
+        return ["Top", "Right", "Bottom", "Left"].some(
+            (side) => parseFloat(s[`border${side}Width`]) > 0
+                && ["dashed", "dotted", "double"].includes(s[`border${side}Style`])
+        );
+    }).map((el) => el.innerText.replace(/\\s+/g, " ").trim());
     return {
         text: box.innerText,
         tags,
         flags,
+        only_if,
+        not_applicable,
+        strength,
+        broken_edges,
+        words_color: paint(getComputedStyle(box).color).rgb,
+        back: behind(box),
         sentence_box: holder ? seen(holder) : null,
         clickable: box.querySelectorAll(
             "button, a, summary, details, input, [role=button], [onclick]"
@@ -924,7 +1002,18 @@ def items_under(page, day):
     rest: every other line. When the page is right, rest is exactly one
     line, the name of the school or district.
     """
-    boxes = page.get_by_role("list", name=f"Items on {day}", exact=True)
+    return items_in_list(page, f"Items on {day}", day)
+
+
+# Changed in Task 15, try 1. Before, the body below was the body of
+# items_under and read only a list named "Items on <day>". The Reminders
+# section is a list of the same kind of item with the name "Reminders",
+# so the reading moved here and takes the name of the list. items_under
+# gives the same result as before for the items under a day, with the
+# one change noted further down (the two marked labels are read apart).
+def items_in_list(page, list_name, day=None):
+    """The items of one list on the page, each as its parts (see items_under)."""
+    boxes = page.get_by_role("list", name=list_name, exact=True)
     if boxes.count() == 0:
         return []
     found = []
@@ -957,6 +1046,20 @@ def items_under(page, day):
                 rest.remove(flag["text"])
             else:
                 flag_lines_missing.append(flag["text"])
+        # Added in Task 15, try 1. The two labels are each one line of
+        # the item ("Only if <condition>" and "Not applicable"), found by
+        # their marks data-only-if-label and data-not-applicable-label.
+        # Take each one out once, the same way as a tag and a flag. A
+        # line with those words that is not a marked label stays in rest,
+        # and so still fails the Task 11 to 13 checks. Whether a label is
+        # on the right item is checked against what is saved by the Task
+        # 13 checks (expected_under) and by the Task 15 checks.
+        label_lines_missing = []
+        for one in raw["only_if"] + raw["not_applicable"]:
+            if one["text"] in rest:
+                rest.remove(one["text"])
+            else:
+                label_lines_missing.append(one["text"])
         found.append({
             "day": day,
             "title": title,
@@ -965,6 +1068,13 @@ def items_under(page, day):
             "tag_lines_missing": tag_lines_missing,
             "flags": raw["flags"],
             "flag_lines_missing": flag_lines_missing,
+            "only_if": raw["only_if"],
+            "not_applicable": raw["not_applicable"],
+            "label_lines_missing": label_lines_missing,
+            "strength": raw["strength"],
+            "broken_edges": raw["broken_edges"],
+            "words_color": raw["words_color"],
+            "back": raw["back"],
             "sentences": sentences,
             "sentence_box": raw["sentence_box"],
             "clickable": raw["clickable"],
@@ -979,9 +1089,11 @@ def item_line(item):
 
     The time, the child tags and the sentence are left out; the Task 13
     checks look at those. Since Task 14, try 1, a marked conflict flag is
-    left out too; the Task 14 checks look at it. Any other line the item
-    shows stays in, so an item with no source name, or with a line nobody
-    expects, still makes the Task 11 and Task 12 checks fail.
+    left out too; the Task 14 checks look at it. Since Task 15, try 1, the
+    two marked labels ("Only if <condition>" and "Not applicable") are
+    left out too; the Task 13 and Task 15 checks look at them. Any other
+    line the item shows stays in, so an item with no source name, or with
+    a line nobody expects, still makes the Task 11 and Task 12 checks fail.
     """
     return " | ".join([item["title"]] + item["rest"])
 
@@ -2065,19 +2177,26 @@ def week_arrow_checks(page, requests_seen):
         every_week_says_its_dates,
     )
 
+    # Changed in Task 15, try 1. Before, this check was named "an item
+    # with no date is under no day (item rules; Reminders come in Task
+    # 15)" and wanted the titles of the two undated sample items nowhere
+    # on the whole page. Task 15 builds the Reminders section, which is
+    # where the item rules put them, so they are on the page now. The
+    # check still wants them nowhere in the week section. Where they are
+    # shown instead is checked by the Task 15 checks.
     def no_date_items_under_no_day():
         # Read from the walk above: no item without a date was under a day,
         # because every day matched what is saved for that day. Here: the
-        # words of the two undated sample items are not on the page.
-        body = page.inner_text("body").lower()
+        # words of the two undated sample items are not in the week section.
+        week = week_section().inner_text().lower()
         undated = [i["title"] for i in json.loads(saved_text())["items"] if not i.get("date")]
-        found = [title for title in undated if title.lower() in body]
+        found = [title for title in undated if title.lower() in week]
         return len(undated) == 2 and not found, (
-            f"saved items with no date: {undated}; on the page now: {found or 'none'}"
+            f"saved items with no date: {undated}; in the week section now: {found or 'none'}"
         )
 
-    step("an item with no date is under no day (item rules; Reminders come in Task 15)",
-         no_date_items_under_no_day)
+    step("an item with no date is under no day: its words are nowhere in the week "
+         "section (item rules)", no_date_items_under_no_day)
 
     # ----- The keyboard -----
 
@@ -2391,8 +2510,25 @@ def tag_and_sentence_checks(page, requests_seen):
                     "tags": [(c["name"], hex_to_rgb(c["color"]))
                              for c in data["children"] if c["name"] in names],
                     "sentences": [item["originalSentence"]],
+                    # Added in Task 15, try 1: the labels the item should
+                    # show, from what is saved for it.
+                    "labels": expected_labels(item),
                 })
         return expected
+
+    # Added in Task 15, try 1. Since the two labels are read apart from
+    # the source name (see items_in_list), this comparison also says which
+    # labels an item must show: "Only if <condition>" when the item is
+    # saved as only-if, "Not applicable" when it is saved as not
+    # applicable, and nothing else. So a label on the wrong item, or a
+    # missing one, makes the Task 13 checks fail.
+    def expected_labels(item):
+        labels = []
+        if item.get("onlyIf") is True:
+            labels.append(f"Only if {item.get('onlyIfCondition') or ''}".strip())
+        if item.get("notApplicable") is True:
+            labels.append("Not applicable")
+        return labels
 
     def shown(item):
         return {
@@ -2401,6 +2537,7 @@ def tag_and_sentence_checks(page, requests_seen):
             "times": item["times"],
             "tags": tag_pairs(item),
             "sentences": item["sentences"],
+            "labels": [one["text"] for one in item["only_if"] + item["not_applicable"]],
         }
 
     def faults(item, screen_width):
@@ -2910,14 +3047,20 @@ def tag_and_sentence_checks(page, requests_seen):
         thursday = items_under(page, "Thursday, May 8")
         seen = [shown(i) for i in thursday]
         sentence = "{} is a made-up event, written for this check only."
+        # Changed in Task 15, try 1. Before, the three expected items had
+        # no "labels" part, and the drum day (saved as not applicable) was
+        # expected to show its source and nothing more. It now has to show
+        # the label "Not applicable"; the other two, saved as applicable,
+        # have to show no label. Everything else expected here is unchanged.
         expected = [
             {"title": "Made-up kite day", "source": ["Area Q Schools"],
              "times": ["9:05 AM to 10:20 AM"], "tags": [("Juno", PINK), ("Milo", BLUE)],
-             "sentences": [sentence.format("Made-up kite day")]},
+             "sentences": [sentence.format("Made-up kite day")], "labels": []},
             {"title": "Made-up drum day", "source": ["Area Q Schools"], "times": [],
-             "tags": [], "sentences": [sentence.format("Made-up drum day")]},
+             "tags": [], "sentences": [sentence.format("Made-up drum day")],
+             "labels": ["Not applicable"]},
             {"title": "Made-up pond day", "source": ["Area Q Schools"], "times": ["12:30 AM"],
-             "tags": [], "sentences": [sentence.format("Made-up pond day")]},
+             "tags": [], "sentences": [sentence.format("Made-up pond day")], "labels": []},
         ]
         screen = widths()["screen"]
         bad = [w for i in thursday for w in faults(i, screen)]
@@ -3370,9 +3513,18 @@ def conflict_flag_checks(page, requests_seen):
     step("the two flags are there again when the arrows come back to the week of "
          "January 11", back_to_the_week)
 
+    # Changed in Task 15, try 1. Before, this check was named "nothing is
+    # built ahead on screen: no label of Task 15, no Reminders, no
+    # checkbox, no paste box" and counted three texts of later tasks on
+    # the page, each expected 0 times: "Not applicable", "Only if" and
+    # "Reminders". Task 15 builds those three, so they are no longer
+    # counted here; the Task 15 checks say where each may be. What is
+    # still not built is still expected 0 times: checkboxes, paste boxes,
+    # passcode boxes, and (new here) the words "Clear the app". The week
+    # section still has to hold two buttons, the arrows.
     def nothing_built_ahead():
         body = page.inner_text("body")
-        later = {words: body.count(words) for words in ("Not applicable", "Only if", "Reminders")}
+        later = {words: body.count(words) for words in ("Clear the app",)}
         boxes = page.locator('input[type="checkbox"]').count()
         paste = page.locator("textarea").count()
         passcode = page.locator('input[type="password"]').count()
@@ -3387,8 +3539,8 @@ def conflict_flag_checks(page, requests_seen):
             f"of later tasks on the page: {later}"
         )
 
-    step("nothing is built ahead on screen: no label of Task 15, no Reminders, no "
-         "checkbox, no paste box", nothing_built_ahead)
+    step("nothing is built ahead on screen: no checkbox, no paste box, no passcode "
+         "box, no \"Clear the app\"", nothing_built_ahead)
 
     # ----- The owner's ruling, choice (a): the family changes -----
 
@@ -3644,6 +3796,861 @@ def conflict_flag_checks(page, requests_seen):
     return results
 
 
+# ---------------------------------------------------------------------
+# Task 15: the Reminders section, "Only if", and "Not applicable".
+# It clicks "Load sample newsletters", the two arrows and the family
+# section only. It types no passcode and sends no paste. Its last checks
+# put a made-up family and made-up items, saved with no tag and no mark,
+# into the browser storage, the way the Task 10, 13 and 14 checks do.
+# ---------------------------------------------------------------------
+
+REMINDERS_WORD = "Reminders"
+ONLY_IF_WORDS = "Only if"
+NOT_APPLICABLE_WORDS = "Not applicable"
+# The condition as it is saved. The owner ruled on December 29, 2026 that
+# the saved words count as a yes where the task quotes "this month".
+SAVED_CONDITION = "a snow day is used in January"
+# Words that would be a date beside an item: a weekday, a month with a
+# day, a year, or a date written with numbers.
+DATE_WORDS = re.compile(
+    r"\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b"
+    r"|\b(january|february|march|april|may|june|july|august|september|october"
+    r"|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\.? \d"
+    r"|\b\d{4}\b|\b\d{1,2}/\d{1,2}\b|\b\d{4}-\d{2}-\d{2}\b",
+    re.IGNORECASE,
+)
+
+
+def reminders_and_labels_checks(page, requests_seen):
+    """The on-screen checks for Task 15. Returns a list of (name, passed, detail)."""
+    import datetime
+
+    results = []
+    kept = {}
+
+    def step(name, check):
+        """Run one check. A crash in a check is a FAIL, not the end of the run."""
+        try:
+            passed, detail = check()
+        except Exception as error:
+            first_line = str(error).strip().splitlines()[0] if str(error).strip() else repr(error)
+            passed, detail = False, f"could not finish: {first_line}"
+        results.append((f"Task 15: {name}", bool(passed), detail))
+
+    def saved_text():
+        return page.evaluate("key => window.localStorage.getItem(key)", STORAGE_KEY)
+
+    def saved():
+        return json.loads(saved_text())
+
+    def set_week(monday):
+        page.evaluate("([key, text]) => window.localStorage.setItem(key, text)",
+                      [WEEK_KEY, monday])
+
+    def reload():
+        page.reload(wait_until="load")
+        page.wait_for_load_state("networkidle")
+        page.get_by_role("form", name="Add a child").wait_for()
+
+    def sample_button():
+        return page.get_by_role("button", name=BUTTON_WORDS, exact=True)
+
+    def next_arrow():
+        return page.get_by_role("button", name=NEXT_WORDS, exact=True)
+
+    def week_section():
+        return page.locator('section[aria-labelledby="week-heading"]')
+
+    def reminders_section():
+        return page.locator('section[aria-labelledby="reminders-heading"]')
+
+    def week_line():
+        return week_section().locator("p").first.inner_text().strip()
+
+    def wait_for_week(line):
+        week_section().locator("p").first.filter(has_text=line).wait_for()
+
+    def day_headings():
+        return [
+            text.strip()
+            for text in page.get_by_role("list", name="Days of the week")
+            .get_by_role("heading").all_inner_texts()
+        ]
+
+    def week_items():
+        return [item for day in day_headings() for item in items_under(page, day)]
+
+    def reminder_items():
+        return items_in_list(page, REMINDERS_WORD)
+
+    def with_title(items, title):
+        return [item for item in items if item["title"] == title]
+
+    def family_row(name):
+        return page.get_by_role("list", name="Children").get_by_role("listitem") \
+            .filter(has_text=name)
+
+    def widths():
+        return page.evaluate(
+            """() => ({
+                page: Math.max(
+                    document.documentElement.scrollWidth,
+                    document.body.scrollWidth
+                ),
+                screen: document.documentElement.clientWidth,
+            })"""
+        )
+
+    def day_words(day):
+        return f"{day.strftime('%A')}, {day.strftime('%B')} {day.day}"
+
+    def week_words(monday):
+        sunday = monday + datetime.timedelta(days=6)
+        if monday.year != sunday.year:
+            return f"{day_words(monday)}, {monday.year} to {day_words(sunday)}, {sunday.year}"
+        return f"{day_words(monday)} to {day_words(sunday)}, {sunday.year}"
+
+    def week_days(monday):
+        return [monday + datetime.timedelta(days=n) for n in range(7)]
+
+    def lines_of(item):
+        return " / ".join(p.strip() for p in item["text"].splitlines() if p.strip())
+
+    def tag_names(item):
+        return [tag["name"] for tag in item["tags"]]
+
+    def labels_of(item):
+        """The words of the labels one item shows on screen."""
+        return [one["text"] for one in item["only_if"] + item["not_applicable"]]
+
+    def expected_labels(item):
+        """The labels one saved item should show."""
+        labels = []
+        if item.get("onlyIf") is True:
+            labels.append(f"{ONLY_IF_WORDS} {item.get('onlyIfCondition') or ''}".strip())
+        if item.get("notApplicable") is True:
+            labels.append(NOT_APPLICABLE_WORDS)
+        return labels
+
+    def expected_on(day):
+        """(title, labels) for each saved item of one day, worked out here."""
+        text = day.isoformat()
+        found = []
+        for item in saved()["items"]:
+            first = item.get("date")
+            if first is None:
+                continue
+            last = item.get("endDate") or first
+            if first <= text <= last:
+                found.append((item["title"], expected_labels(item)))
+        return found
+
+    def blend(color, back, strength):
+        """A color drawn at less than full strength over what is behind it."""
+        front = [int(n) for n in re.findall(r"\d+", color)[:3]]
+        behind = [int(n) for n in re.findall(r"\d+", back)[:3]]
+        mixed = [round(f * strength + b * (1 - strength)) for f, b in zip(front, behind)]
+        return "rgb({}, {}, {})".format(*mixed)
+
+    def label_faults(item, screen_width):
+        """What is wrong with how one item shows its labels."""
+        wrong = []
+        strength = item["strength"]
+        for one in item["only_if"] + item["not_applicable"]:
+            name = one["text"]
+            if not one["shown"]:
+                wrong.append(f"the label \"{name}\" cannot be seen")
+            if one["left"] < 0 or one["right"] > screen_width + 0.5:
+                wrong.append(f"the label \"{name}\" runs off the screen")
+            if one["inside_clickable"]:
+                wrong.append(f"the label \"{name}\" is inside something to click")
+            if one["hidden_from_readers"]:
+                wrong.append(f"the label \"{name}\" is hidden from a screen reader")
+            if not one["word"] or not one["word_seen"]:
+                wrong.append(f"the words of the label \"{name}\" are not written, or cannot be seen")
+            # A greyed item is drawn as a whole at less than full strength
+            # over what is behind it, so both the words and what they sit
+            # on are mixed with the color behind the item.
+            elif contrast(blend(one["word_color"], item["back"], strength),
+                          blend(one["word_back"], item["back"], strength)) < 4.5:
+                wrong.append(f"the words of the label \"{name}\" are hard to read")
+            if contrast(blend(one["words_color"], item["back"], strength),
+                        blend(one["back"], item["back"], strength)) < 4.5:
+                wrong.append(f"the label \"{name}\" is hard to read")
+        for one in item["only_if"]:
+            if one["text"] != f"{ONLY_IF_WORDS} {one['mark']}".strip() or not one["mark"]:
+                wrong.append(f"an \"Only if\" label marked \"{one['mark']}\" reads \"{one['text']}\"")
+        for one in item["not_applicable"]:
+            if one["text"] != NOT_APPLICABLE_WORDS:
+                wrong.append(f"a \"Not applicable\" label reads \"{one['text']}\"")
+        if item["not_applicable"] and item["tags"]:
+            wrong.append("a \"Not applicable\" item shows a child tag")
+        if item["not_applicable"] and item["flags"]:
+            wrong.append("a \"Not applicable\" item shows a conflict flag")
+        if item["only_if"] and item["flags"]:
+            wrong.append("an \"Only if\" item shows a conflict flag")
+        if len(item["only_if"]) > 1 or len(item["not_applicable"]) > 1:
+            wrong.append("a label is shown twice")
+        if item["label_lines_missing"]:
+            wrong.append(f"label words not in the item's text: {item['label_lines_missing']}")
+        # The words of the item itself, greyed or not, must stay readable.
+        if contrast(blend(item["words_color"], item["back"], strength), item["back"]) < 4.5:
+            wrong.append("the words of the item are hard to read")
+        return [f"{item['title']}: {w}" for w in wrong]
+
+    # ----- Before any item -----
+
+    def empty_start():
+        page.evaluate("() => window.localStorage.clear()")
+        reload()
+        kept["requests_at_start"] = len(requests_seen)
+        headings = page.get_by_role("heading", name=REMINDERS_WORD, exact=True).count()
+        words = " / ".join(
+            p.strip() for p in reminders_section().inner_text().splitlines() if p.strip()
+        ) if reminders_section().count() else "(no section)"
+        ok = headings == 1 and len(reminder_items()) == 0
+        return ok, (
+            f"with nothing saved: headings that read \"Reminders\": {headings}; the "
+            f"section says: {words}; items in it: {len(reminder_items())}"
+        )
+
+    step("before any item is loaded the Reminders section holds no item", empty_start)
+
+    # ----- The samples: Reminders (Done means 1 and 2) -----
+
+    def find_sneakers(items):
+        return [i for i in items if "sneakers on pe days" in i["title"].lower()]
+
+    def reminders_show_sneakers():
+        sample_button().click()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        kept["first_body"] = page.inner_text("body")
+        heading = page.get_by_role("heading", name=REMINDERS_WORD, exact=True)
+        items = reminder_items()
+        kept["reminders"] = items
+        sneakers = find_sneakers(items)
+        in_section = reminders_section().get_by_role("list", name=REMINDERS_WORD, exact=True).count()
+        undated = [i["title"] for i in saved()["items"] if not i.get("date")]
+        ok = (
+            week_line() == WEEK_LINE
+            and heading.count() == 1
+            and heading.first.is_visible()
+            and in_section == 1
+            and len(sneakers) == 1
+            and [i["title"] for i in items] == undated and len(undated) == 2
+        )
+        return ok, (
+            f"read straight after the one click on \"{BUTTON_WORDS}\": a heading that "
+            f"reads \"Reminders\": {heading.count()}, level "
+            f"{heading.first.evaluate('el => el.tagName') if heading.count() else '?'}; "
+            f"items under it: {[i['title'] for i in items]}; saved items with no date: "
+            f"{undated}; the lines of the sneakers item on screen: "
+            f"{lines_of(sneakers[0]) if sneakers else 'not found'}"
+        )
+
+    step("a section headed \"Reminders\" shows the sneakers on PE days item (Done means "
+         "1, trap 8)", reminders_show_sneakers)
+
+    def no_date_beside():
+        items = kept["reminders"]
+        sneakers = find_sneakers(items)
+        section_words = reminders_section().inner_text()
+        dates = [m.group(0) for m in DATE_WORDS.finditer(section_words)]
+        saved_item = [i for i in saved()["items"] if "sneakers on pe days" in i["title"].lower()]
+        screen = widths()["screen"]
+        bad = [w for i in items for w in label_faults(i, screen)]
+        ok = (
+            len(sneakers) == 1 and len(saved_item) == 1
+            and saved_item[0]["date"] is None
+            and sneakers[0]["times"] == []
+            and sneakers[0]["rest"] == [saved_item[0]["source"]]
+            and tag_names(sneakers[0]) == ["Lily"]
+            and sneakers[0]["sentences"] == [saved_item[0]["originalSentence"]]
+            and labels_of(sneakers[0]) == []
+            and not dates
+            and all(i["times"] == [] and len(i["rest"]) == 1 for i in items)
+            and not bad
+        )
+        return ok, (
+            f"the sneakers item shows its title, then {sneakers[0]['rest'] if sneakers else '?'}, "
+            f"the tag {tag_names(sneakers[0]) if sneakers else '?'} and its sentence, "
+            f"and no other line; time lines: {sneakers[0]['times'] if sneakers else '?'}; "
+            f"words that are a weekday, a month with a day, a year or a date in numbers, "
+            f"anywhere in the Reminders section: {dates or 'none'}; saved date of the "
+            f"item: {saved_item[0]['date'] if saved_item else '?'}; faults: {bad or 'none'}"
+        )
+
+    step("the sneakers item has no date beside it, and no date is written anywhere in "
+         "the Reminders section (Done means 1)", no_date_beside)
+
+    def reminders_apart_from_week():
+        boxes = page.evaluate(
+            """() => {
+                const week = document.querySelector('section[aria-labelledby="week-heading"]');
+                const rem = document.querySelector('section[aria-labelledby="reminders-heading"]');
+                const top = (el) => el ? Math.round(el.getBoundingClientRect().top + window.scrollY) : null;
+                const bottom = (el) => el ? Math.round(el.getBoundingClientRect().bottom + window.scrollY) : null;
+                return {
+                    inside_week: !!(week && rem && week.contains(rem)),
+                    week_inside: !!(week && rem && rem.contains(week)),
+                    week_bottom: bottom(week), rem_top: top(rem), rem_bottom: bottom(rem),
+                    day_lists_in_reminders: rem ? rem.querySelectorAll('[aria-label^="Items on"]').length : -1,
+                };
+            }"""
+        )
+        clickable = sum(i["clickable"] for i in kept["reminders"])
+        buttons = reminders_section().get_by_role("button").count()
+        ok = (
+            not boxes["inside_week"] and not boxes["week_inside"]
+            and boxes["rem_top"] >= boxes["week_bottom"]
+            and boxes["day_lists_in_reminders"] == 0
+            and clickable == 0 and buttons == 0
+        )
+        return ok, (
+            f"the Reminders section is its own section, not inside the week: "
+            f"{'yes' if not boxes['inside_week'] else 'no'}; the week ends "
+            f"{boxes['week_bottom']} pixels down and Reminders runs from {boxes['rem_top']} "
+            f"to {boxes['rem_bottom']}; lists of a day inside Reminders: "
+            f"{boxes['day_lists_in_reminders']}; things to click in Reminders: "
+            f"{clickable + buttons}"
+        )
+
+    step("the Reminders section is apart from the week, under it, and holds no day and "
+         "nothing to click", reminders_apart_from_week)
+
+    # ----- Nine weeks, which hold every sample item with a date -----
+
+    def nine_weeks():
+        set_week("2026-12-28")
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        monday = datetime.date(2026, 12, 28)
+        wait_for_week(week_words(monday))
+        undated = [i["title"] for i in saved()["items"] if not i.get("date")]
+        screen = widths()
+        under_a_day, differ, bad, seen, wide, reminders_differ = [], [], [], [], [], []
+        everything = []
+        while True:
+            line = week_line()
+            items = week_items()
+            everything += [dict(i, week=line) for i in items]
+            section_words = week_section().inner_text().lower()
+            under_a_day += [f"{line}: {t}" for t in undated if t.lower() in section_words]
+            for day in week_days(monday):
+                on_screen = [(i["title"], labels_of(i)) for i in items if i["day"] == day_words(day)]
+                if on_screen != expected_on(day):
+                    differ.append(day_words(day))
+            bad += [w for i in items for w in label_faults(i, screen["screen"])]
+            now = widths()
+            if now["page"] > now["screen"]:
+                wide.append(line)
+            if [i["title"] for i in reminder_items()] != undated:
+                reminders_differ.append(line)
+            seen.append(f"{line} ({len(items)} items)")
+            if monday >= datetime.date(2027, 2, 22):
+                break
+            monday += datetime.timedelta(days=7)
+            next_arrow().click()
+            wait_for_week(week_words(monday))
+        kept["everything"] = everything
+        kept["walk_faults"] = bad
+        kept["walk_differ"] = differ
+        dated = [i for i in saved()["items"] if i.get("date")]
+        ok = (
+            len(seen) == 9 and len(everything) == 27 and len(dated) == 25
+            and len(undated) == 2
+            and not under_a_day and not differ and not wide and not reminders_differ
+        )
+        return ok, (
+            f"9 weeks, one click each: {'; '.join(seen)}; {len(everything)} item lines in "
+            f"all; saved items with a date: {len(dated)}, with no date: {undated}; times "
+            f"the words of an item with no date are in the week section: "
+            f"{under_a_day or 'none'}; days whose items or labels differ from what is "
+            f"saved: {differ or 'none'}; weeks where the Reminders section does not show "
+            f"exactly the items with no date: {reminders_differ or 'none'}; weeks that "
+            f"scroll sideways at {PHONE_WIDTH} wide: {wide or 'none'}"
+        )
+
+    step("in every week from December 28 to February 22, which hold every sample item "
+         "with a date, the sneakers item and the other item with no date are under no "
+         "day, and stay in Reminders (Done means 2, trap 8)", nine_weeks)
+
+    # ----- "Only if" (Done means 3 and 4) -----
+
+    def only_if_items():
+        return [i for i in kept["everything"] if i["only_if"]]
+
+    def only_if_on_february_12():
+        found = only_if_items()
+        saved_only_if = [i for i in saved()["items"] if i.get("onlyIf") is True]
+        item = found[0] if found else None
+        label = item["only_if"][0] if item else None
+        in_reminders = [i["title"] for i in kept["reminders"] if i["only_if"]]
+        ok = (
+            len(found) == 1 and len(saved_only_if) == 1
+            and item["week"] == "Monday, February 8 to Sunday, February 14, 2027"
+            and item["day"] == "Friday, February 12"
+            and item["title"] == saved_only_if[0]["title"]
+            and "snow make-up day" in item["title"].lower()
+            and saved_only_if[0]["onlyIfCondition"] == SAVED_CONDITION
+            and label["text"] == f"{ONLY_IF_WORDS} {SAVED_CONDITION}"
+            and label["mark"] == SAVED_CONDITION
+            and label["word"] == ONLY_IF_WORDS and label["word_seen"] and label["shown"]
+            and not in_reminders
+            and tag_names(item) == ["Lily", "Ava"]
+        )
+        return ok, (
+            f"items that show an \"Only if\" label in the nine weeks: "
+            f"{[(i['week'], i['day'], i['title']) for i in found]}; the label reads: "
+            f"\"{label['text'] if label else '?'}\"; the condition as saved: "
+            f"\"{saved_only_if[0]['onlyIfCondition'] if saved_only_if else '?'}\"; in the "
+            f"Reminders section with that label: {in_reminders or 'none'}; the lines of "
+            f"the item on screen: {lines_of(item) if item else 'not found'}"
+        )
+
+    step("in the week of February 8, the snow make-up day under Friday, February 12 "
+         "shows the label \"Only if\" and its condition as saved; it is not in Reminders "
+         "(Done means 3, trap 7, owner rulings of December 29, 2026)",
+         only_if_on_february_12)
+
+    def only_if_more_than_color():
+        found = only_if_items()
+        item = found[0] if found else None
+        label = item["only_if"][0] if item else None
+        others = [i for i in kept["everything"] + kept["reminders"] if not i["only_if"]]
+        others_with_edge = [i["title"] for i in others if i["broken_edges"]]
+        others_with_words = [i["title"] for i in others if ONLY_IF_WORDS.lower() in i["text"].lower()]
+        bad = [w for w in kept["walk_faults"] if item and w.startswith(item["title"])]
+        ok = (
+            item is not None
+            # A written word, as text.
+            and label["word"] == ONLY_IF_WORDS and label["word_seen"]
+            and f"{ONLY_IF_WORDS} {SAVED_CONDITION}" in item["text"]
+            # An edge that is a broken line, which no firm item has.
+            and label["border_style"] == "dashed" and label["border_width"] >= 1
+            and item["broken_edges"] == [label["text"]]
+            and not others_with_edge and not others_with_words
+            and len(others) == 28
+            and not bad
+        )
+        return ok, (
+            f"the label is written text: \"{label['text'] if label else '?'}\", with the "
+            f"words \"{label['word'] if label else '?'}\" in "
+            f"{label['word_color'] if label else '?'} on {label['word_back'] if label else '?'}, "
+            f"weight {label['word_weight'] if label else '?'}, contrast "
+            f"{round(contrast(label['word_color'], label['word_back']), 1) if label else '?'} "
+            f"to 1; the condition in {label['words_color'] if label else '?'} on "
+            f"{label['back'] if label else '?'}; its edge: {label['border'] if label else '?'}; "
+            f"it runs from {round(label['left']) if label else '?'} to "
+            f"{round(label['right']) if label else '?'} pixels across; of the other "
+            f"{len(others)} items on screen (26 under a day, 2 in Reminders), with a "
+            f"dashed, dotted or double edge: {others_with_edge or 'none'}; with the words "
+            f"\"Only if\": {others_with_words or 'none'}; faults: {bad or 'none'}"
+        )
+
+    step("the February 12 item differs from a firm item by more than color: the words "
+         "\"Only if\" are written out and the label has a dashed edge that no other item "
+         "has (Done means 4)", only_if_more_than_color)
+
+    # ----- "Not applicable" (Done means 5 and 6) -----
+
+    def not_applicable_items():
+        return [i for i in kept["everything"] if i["not_applicable"]]
+
+    def one_not_applicable(week, day, is_the_one):
+        found = [i for i in not_applicable_items() if i["week"] == week and i["day"] == day]
+        item = found[0] if found else None
+        label = item["not_applicable"][0] if item else None
+        same_week = [i for i in kept["everything"] if i["week"] == week and not i["not_applicable"]]
+        screen = widths()["screen"]
+        bad = [w for w in kept["walk_faults"] if item and w.startswith(item["title"])]
+        ok = (
+            len(found) == 1
+            and is_the_one(item["title"])
+            and label["text"] == NOT_APPLICABLE_WORDS
+            and label["word"] == NOT_APPLICABLE_WORDS and label["word_seen"] and label["shown"]
+            and NOT_APPLICABLE_WORDS in item["text"]
+            and item["tags"] == [] and item["tag_lines_missing"] == []
+            and item["flags"] == []
+            # Greyed out, by the owner's ruling, and still there to read.
+            and item["strength"] < 1
+            and all(i["strength"] == 1 for i in same_week)
+            and len(item["sentences"]) == 1
+            and label["left"] >= 0 and label["right"] <= screen + 0.5
+            and not bad
+        )
+        grey = blend(item["words_color"], item["back"], item["strength"]) if item else "?"
+        return ok, (
+            f"in the week \"{week}\", under {day}: "
+            f"{[i['title'] for i in found] or 'no item with the label'}; the label reads "
+            f"\"{label['text'] if label else '?'}\", edge {label['border'] if label else '?'}; "
+            f"child tags on the item: {tag_names(item) if item else '?'}; conflict flags: "
+            f"{len(item['flags']) if item else '?'}; drawn at strength "
+            f"{item['strength'] if item else '?'}, so its words show as {grey} on "
+            f"{item['back'] if item else '?'}, contrast "
+            f"{round(contrast(grey, item['back']), 1) if item else '?'} to 1; the other "
+            f"{len(same_week)} item(s) of that week are at strength "
+            f"{sorted({i['strength'] for i in same_week}) or 'none'}; faults: "
+            f"{bad or 'none'}; the lines of the item on screen: "
+            f"{lines_of(item) if item else 'not found'}"
+        )
+
+    step("High School Information Night under Tuesday, January 26 shows the label \"Not "
+         "applicable\" and no child tag, and is greyed out (Done means 5, trap 6)",
+         lambda: one_not_applicable(
+             "Monday, January 25 to Sunday, January 31, 2027", "Tuesday, January 26",
+             lambda title: title == INFO_NIGHT))
+    step("kindergarten registration under Monday, February 1 shows the label \"Not "
+         "applicable\" and no child tag, and is greyed out (Done means 6, trap 6)",
+         lambda: one_not_applicable(
+             "Monday, February 1 to Sunday, February 7, 2027", "Monday, February 1",
+             lambda title: "kindergarten registration" in title.lower()))
+
+    def labels_only_where_saved():
+        marked = [(i["day"], i["title"]) for i in not_applicable_items()]
+        only_if = [(i["day"], i["title"]) for i in only_if_items()]
+        no_tag = [i["title"] for i in kept["everything"] + kept["reminders"] if not i["tags"]]
+        saved_marked = sorted(i["title"] for i in saved()["items"] if i.get("notApplicable"))
+        stray = [
+            i["title"] for i in kept["everything"] + kept["reminders"]
+            if not i["only_if"] and not i["not_applicable"]
+            and (NOT_APPLICABLE_WORDS.lower() in i["text"].lower()
+                 or ONLY_IF_WORDS.lower() in i["text"].lower())
+        ]
+        ok = (
+            len(marked) == 2 and len(only_if) == 1
+            and sorted(t for _, t in marked) == saved_marked
+            and sorted(no_tag) == saved_marked
+            and not stray
+            and not kept["walk_faults"] and not kept["walk_differ"]
+        )
+        return ok, (
+            f"in the nine weeks and Reminders, 29 items in all: \"Not applicable\" on "
+            f"{marked}; \"Only if\" on {only_if}; items that show no child tag: {no_tag}; "
+            f"saved as not applicable: {saved_marked}; the words of a label on an item "
+            f"without the marked label: {stray or 'none'}; days that differ from what is "
+            f"saved: {kept['walk_differ'] or 'none'}; faults (a label that cannot be "
+            f"seen, runs off the screen, is hard to read, is hidden, is inside something "
+            f"to click, or sits next to a tag or a flag): {kept['walk_faults'] or 'none'}"
+        )
+
+    step("no other sample item in any week or in Reminders shows either label, and "
+         "only the two \"Not applicable\" items show no child tag (traps 6 and 7, item "
+         "rules)", labels_only_where_saved)
+
+    def after_reload():
+        set_week("2027-02-08")
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        friday = items_under(page, "Friday, February 12")
+        reminders = [i["title"] for i in reminder_items()]
+        ok = (
+            week_line() == "Monday, February 8 to Sunday, February 14, 2027"
+            and [labels_of(i) for i in friday] == [[f"{ONLY_IF_WORDS} {SAVED_CONDITION}"]]
+            and reminders == [i["title"] for i in kept["reminders"]]
+        )
+        return ok, (
+            f"after a reload, with nothing clicked: week line: {week_line()}; under "
+            f"Friday, February 12: {[(i['title'], labels_of(i)) for i in friday]}; "
+            f"Reminders: {reminders}"
+        )
+
+    step("after a reload the \"Only if\" label and the Reminders are still there",
+         after_reload)
+
+    # ----- The owner's ruling, choice (a): the family changes -----
+
+    def change_grade(name, grade):
+        page.get_by_role("button", name=f"Change {name}", exact=True).click()
+        form = page.get_by_role("form", name=f"Change {name}")
+        form.get_by_label("Grade").select_option(label=grade)
+        form.get_by_role("button", name="Save changes").click()
+        form.wait_for(state="detached")
+
+    def grade_change_moves_the_label():
+        set_week("2027-01-25")
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        before = {i["title"]: (labels_of(i), tag_names(i), i["strength"]) for i in week_items()}
+        change_grade("Ava", "8th grade")
+        eighth = {i["title"]: (labels_of(i), tag_names(i), i["strength"]) for i in week_items()}
+        change_grade("Ava", "7th grade")
+        back = {i["title"]: (labels_of(i), tag_names(i), i["strength"]) for i in week_items()}
+        records = "Updated immunization records due to the nurse"
+        ok = (
+            before[INFO_NIGHT] == ([NOT_APPLICABLE_WORDS], [], before[INFO_NIGHT][2])
+            and before[INFO_NIGHT][2] < 1
+            and before[records] == ([], ["Ava"], 1)
+            and eighth[INFO_NIGHT] == ([], ["Ava"], 1)
+            and eighth[records][0] == [NOT_APPLICABLE_WORDS] and eighth[records][1] == []
+            and eighth[records][2] < 1
+            and back == before
+            and len(before) == 3 and len(saved()["items"]) == 27
+        )
+        return ok, (
+            f"in the week of January 25, as (labels, tags, strength). With Ava in 7th "
+            f"grade: High School Information Night {before.get(INFO_NIGHT)}, the 7th "
+            f"grade immunization records {before.get(records)}; with Ava changed to 8th "
+            f"grade in the family list, no reload: {eighth.get(INFO_NIGHT)} and "
+            f"{eighth.get(records)}; changed back: the same as at first: "
+            f"{'yes' if back == before else 'no'}; items saved: {len(saved()['items'])}"
+        )
+
+    step("the label follows the family: with Ava in 8th grade, High School Information "
+         "Night loses \"Not applicable\" and gets her tag, and the 7th grade item gets "
+         "the label; changed back, it is as before (owner ruling, choice (a))",
+         grade_change_moves_the_label)
+
+    def school_nobody_attends():
+        set_week("2027-01-11")
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        before = week_items()
+        page.get_by_role("button", name="Remove Lily", exact=True).click()
+        page.get_by_role("group", name="Remove Lily?").get_by_role("button", name="Yes, remove").click()
+        family_row("Lily").wait_for(state="detached")
+        after = week_items()
+        reminders = reminder_items()
+        sneakers = find_sneakers(reminders)
+        maple = [i for i in after if i["rest"] == ["Maple Grove Elementary"]]
+        others = [i for i in after if i["rest"] != ["Maple Grove Elementary"]]
+        screen = widths()["screen"]
+        bad = [w for i in after + reminders for w in label_faults(i, screen)]
+        ok = (
+            [item_line(i) for i in after] == [item_line(i) for i in before]
+            and len(after) == 14 and len(maple) >= 4
+            and all(labels_of(i) == [NOT_APPLICABLE_WORDS] and not i["tags"]
+                    and not i["flags"] and i["strength"] < 1 for i in maple)
+            and all(labels_of(i) == [] and tag_names(i) == ["Ava"] and i["strength"] == 1
+                    for i in others)
+            and len(reminders) == 2 and len(sneakers) == 1
+            and labels_of(sneakers[0]) == [NOT_APPLICABLE_WORDS]
+            and sneakers[0]["tags"] == [] and sneakers[0]["strength"] < 1
+            and len(saved()["items"]) == 27
+            and not bad
+        )
+        return ok, (
+            f"after Lily is removed, with no reload, in the week of January 11: item "
+            f"lines before {len(before)}, after {len(after)}, the same titles and "
+            f"sources: {'yes' if [item_line(i) for i in after] == [item_line(i) for i in before] else 'no'}; "
+            f"the {len(maple)} items from Maple Grove Elementary, which no child attends "
+            f"now, as (labels, tags, flags): "
+            f"{sorted({(tuple(labels_of(i)), tuple(tag_names(i)), len(i['flags'])) for i in maple})}; "
+            f"the other {len(others)} items: "
+            f"{sorted({(tuple(labels_of(i)), tuple(tag_names(i))) for i in others})}; in "
+            f"Reminders: {[(i['title'], labels_of(i), tag_names(i)) for i in reminders]}; "
+            f"items saved: {len(saved()['items'])}; faults: {bad or 'none'}"
+        )
+
+    step("an item from a school no child attends is \"Not applicable\": with Lily "
+         "removed, every Maple Grove item stays on its day, greyed, with the label and "
+         "no tag, and the sneakers item stays in Reminders the same way (owner ruling "
+         "of December 28, 2026; item rules)", school_nobody_attends)
+
+    def lily_back():
+        form = page.get_by_role("form", name="Add a child")
+        form.get_by_label("Name").fill("Lily")
+        form.get_by_label("Grade").select_option(label="3rd grade")
+        form.get_by_label("School").fill("Maple Grove Elementary")
+        form.get_by_label("Color").select_option(label="Teal")
+        form.get_by_role("button", name="Add child").click()
+        family_row("Lily").wait_for()
+        items = week_items()
+        reminders = reminder_items()
+        labelled = [i["title"] for i in items + reminders if labels_of(i)]
+        sneakers = find_sneakers(reminders)
+        ok = (
+            not labelled and len(items) == 14
+            and len(sneakers) == 1 and tag_names(sneakers[0]) == ["Lily"]
+            and sneakers[0]["strength"] == 1
+            and len([f for i in items for f in i["flags"]]) == 2
+        )
+        return ok, (
+            f"after Lily is added again, with no reload: items with a label in the week "
+            f"of January 11 and in Reminders: {labelled or 'none'}; the sneakers item "
+            f"shows the tag {tag_names(sneakers[0]) if sneakers else '?'} at strength "
+            f"{sneakers[0]['strength'] if sneakers else '?'}; conflict flags in the "
+            f"week: {len([f for i in items for f in i['flags']])}"
+        )
+
+    step("when Lily is added back the labels go at once and her tags return (owner "
+         "ruling, choice (a))", lily_back)
+
+    # ----- A made-up family and made-up items, so a typed-in label would show -----
+
+    def made_up_item(item_id, title, source, date, **more):
+        item = {
+            "id": item_id,
+            "title": title,
+            "date": date,
+            "endDate": None,
+            "startTime": None,
+            "endTime": None,
+            "kind": "event",
+            "actionNeeded": False,
+            "source": source,
+            "forWhom": "all",
+            "onlyIf": False,
+            "onlyIfCondition": None,
+            "originalSentence": f"{title} is a made-up event, written for this check only.",
+            # No tag and no mark is saved. The page has to work them out.
+            "childNames": [],
+            "notApplicable": False,
+            "conflictsWith": [],
+        }
+        item.update(more)
+        return item
+
+    SHOES, WALK, FAR = "Made-up indoor shoes", "Made-up walk", "Made-up evening at another school"
+    NINE, STORM, BUS = "Made-up 9th grade evening", "Made-up make-up lesson", "Made-up trip for nobody"
+    NOTE, NO_SUCH_DAY = "Made-up 9th grade note", "Made-up day that does not exist"
+    STORM_WORDS, BUS_WORDS = "a made-up storm closes the school", "the made-up bus runs"
+
+    def made_up_labels():
+        birch, stone, district = "Birch Lane School", "Stone Bridge School", "Area Q Schools"
+        data = {
+            "children": [
+                {"name": "Juno", "grade": "2", "school": birch, "color": "#BE185D"},
+                {"name": "Milo", "grade": "5", "school": stone, "color": "#1D4ED8"},
+            ],
+            "districtSources": [district],
+            "items": [
+                # No date: Reminders.
+                made_up_item("r-shoes", SHOES, birch, None, kind="reminder"),
+                # A firm item.
+                made_up_item("r-walk", WALK, birch, "2031-05-06"),
+                # From a school no child attends.
+                made_up_item("r-far", FAR, "Far Hill School", "2031-05-06"),
+                # For a grade no child is in.
+                made_up_item("r-nine", NINE, stone, "2031-05-07", forWhom=["9"]),
+                # Only if, for Milo.
+                made_up_item("r-storm", STORM, stone, "2031-05-08",
+                             onlyIf=True, onlyIfCondition=STORM_WORDS),
+                # Only if, and from a school no child attends: both labels.
+                made_up_item("r-bus", BUS, "Far Hill School", "2031-05-08",
+                             onlyIf=True, onlyIfCondition=BUS_WORDS),
+                # No date and for a grade no child is in.
+                made_up_item("r-note", NOTE, stone, None, kind="reminder", forWhom=["9"]),
+                # A date that does not exist.
+                made_up_item("r-none", NO_SUCH_DAY, birch, "2031-02-31"),
+            ],
+            "checkedIds": [],
+        }
+        page.evaluate("([key, text]) => window.localStorage.setItem(key, text)",
+                      [STORAGE_KEY, json.dumps(data)])
+        set_week("2031-05-05")
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        as_saved = sorted(l for i in week_items() + reminder_items() for l in labels_of(i))
+        # One change in the family section: Juno's color. The page then
+        # works the tags and the marks out again by its plain code.
+        page.get_by_role("button", name="Change Juno", exact=True).click()
+        form = page.get_by_role("form", name="Change Juno")
+        form.get_by_label("Color").select_option(label="Green")
+        form.get_by_role("button", name="Save changes").click()
+        form.wait_for(state="detached")
+        week = week_items()
+        reminders = reminder_items()
+        kept["made_up_week"], kept["made_up_reminders"] = week, reminders
+        on_screen = [(i["day"], i["title"], labels_of(i), tag_names(i), i["strength"] < 1) for i in week]
+        in_reminders = [(i["title"], labels_of(i), tag_names(i), i["strength"] < 1) for i in reminders]
+        screen = widths()
+        bad = [w for i in week + reminders for w in label_faults(i, screen["screen"])]
+        edges = [i["title"] for i in week + reminders if i["broken_edges"]]
+        dates = [m.group(0) for m in DATE_WORDS.finditer(reminders_section().inner_text())]
+        ok = (
+            week_line() == "Monday, May 5 to Sunday, May 11, 2031"
+            and on_screen == [
+                ("Tuesday, May 6", WALK, [], ["Juno"], False),
+                ("Tuesday, May 6", FAR, [NOT_APPLICABLE_WORDS], [], True),
+                ("Wednesday, May 7", NINE, [NOT_APPLICABLE_WORDS], [], True),
+                ("Thursday, May 8", STORM, [f"{ONLY_IF_WORDS} {STORM_WORDS}"], ["Milo"], False),
+                ("Thursday, May 8", BUS, [f"{ONLY_IF_WORDS} {BUS_WORDS}", NOT_APPLICABLE_WORDS], [], True),
+            ]
+            and in_reminders[:2] == [
+                (SHOES, [], ["Juno"], False),
+                (NOTE, [NOT_APPLICABLE_WORDS], [], True),
+            ]
+            and sorted(edges) == sorted([STORM, BUS])
+            and as_saved == sorted([f"{ONLY_IF_WORDS} {STORM_WORDS}", f"{ONLY_IF_WORDS} {BUS_WORDS}"])
+            and not dates
+            and not bad
+            and screen["page"] <= screen["screen"]
+        )
+        kept["no_such_day_in_reminders"] = [t for t, *_ in in_reminders if t == NO_SUCH_DAY]
+        return ok, (
+            f"week line: {week_line()}; labels on screen as first saved (no tag and no "
+            f"mark saved): {as_saved}; after one change in the family section (Juno's "
+            f"color), with no reload, as (day, title, labels, tags, greyed): {on_screen}; "
+            f"in Reminders, as (title, labels, tags, greyed): {in_reminders}; items with "
+            f"a dashed edge: {edges}; date words in the Reminders section: "
+            f"{dates or 'none'}; faults: {bad or 'none'}; page {screen['page']}, screen "
+            f"{screen['screen']}"
+        )
+
+    step("with a made-up family and made-up items saved with no mark: after one change "
+         "in the family section the page labels them itself: an item from a school no "
+         "child attends and one for a grade no child is in show \"Not applicable\" and "
+         "no tag; an \"only if\" item shows its own made-up condition; an item with no "
+         "date is in Reminders (owner rulings, item rules)", made_up_labels)
+
+    def made_up_screenshot_and_notes():
+        SCREENSHOT.parent.mkdir(exist_ok=True)
+        page.screenshot(path=str(SCREENSHOT), full_page=True)
+        return True, (
+            f"screenshot taken with the made-up week and its Reminders on screen. As "
+            f"built, and for the owner to rule on (the Builder's question 5): the made-up "
+            f"item dated February 31, a day that does not exist, is shown "
+            f"{'in Reminders' if kept.get('no_such_day_in_reminders') else 'nowhere in Reminders'}"
+        )
+
+    step("for the owner to read, not a check of the task: where an item with a date "
+         "that does not exist is shown", made_up_screenshot_and_notes)
+
+    # ----- Nothing of a later task, and nothing sent anywhere -----
+
+    def nothing_built_ahead():
+        body = page.inner_text("body") + kept.get("first_body", "")
+        boxes = page.locator('input[type="checkbox"]').count()
+        paste = page.locator("textarea").count()
+        passcode = page.locator('input[type="password"]').count()
+        buttons = week_section().get_by_role("button").count()
+        clear = body.count("Clear the app")
+        ok = boxes == 0 and paste == 0 and passcode == 0 and buttons == 2 and clear == 0
+        return ok, (
+            f"checkboxes on the page: {boxes}; paste boxes: {paste}; passcode boxes: "
+            f"{passcode}; buttons in the week section: {buttons} (the two arrows); the "
+            f"words \"Clear the app\" on the page: {clear}"
+        )
+
+    step("nothing is built ahead on screen: no checkbox, no paste box, no passcode "
+         "box, no \"Clear the app\"", nothing_built_ahead)
+
+    def nothing_sent():
+        sent = requests_seen[kept["requests_at_start"]:]
+        api = [f"{method} {url}" for method, url in sent
+               if urlsplit(url).path.startswith("/api")]
+        not_get = [
+            f"{method} {url}" for method, url in sent
+            if method != "GET"
+            and not (method == "WEBSOCKET" and urlsplit(url).path.startswith("/_next/"))
+        ]
+        other = [url for _, url in sent if is_other_address(url)]
+        first_parts = sorted({urlsplit(url).path.split("/")[1] for _, url in sent})
+        ok = not api and not not_get and not other
+        return ok, (
+            f"requests since the first Task 15 click: {len(sent)}, all of them page "
+            f"reloads of this computer's own app (first part of each path: {first_parts}); "
+            f"to an /api address: {api or 'none'}; not a plain GET: {not_get or 'none'}; "
+            f"to another address: {other or 'none'}"
+        )
+
+    step("showing Reminders and the labels, and changing the family, sends nothing to "
+         "a server", nothing_sent)
+
+    return results
+
+
 def run_checks():
     """Open the app in Chrome and return a list of (name, passed, detail)."""
     errors = []           # Errors the browser showed.
@@ -3719,6 +4726,8 @@ def run_checks():
             task_results += tag_and_sentence_checks(page, requests_seen)
             # Task 14 comes after Task 13, and also starts by emptying the storage.
             task_results += conflict_flag_checks(page, requests_seen)
+            # Task 15 comes after Task 14, and also starts by emptying the storage.
+            task_results += reminders_and_labels_checks(page, requests_seen)
         finally:
             browser.close()
 

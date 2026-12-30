@@ -606,10 +606,24 @@ test('the week code that is saved never names a passcode or a key', () => {
 // labels and Reminders; Task 16: checkboxes; Task 17: Clear the app;
 // Task 19: the paste box) and are still forbidden in the same three
 // files. What Task 14 added is checked in tests/conflict-flag.test.mjs.
-test('nothing is built ahead of Task 14: the week view shows no label, no Reminders and no checkbox yet', () => {
-  const code = ['app/WeekView.tsx', 'app/BackpackApp.tsx', 'lib/itemDisplay.ts'].map(codeOnly).join('\n');
-  for (const word of ['notApplicable', 'onlyIf',
-    'Not applicable', 'Only if', 'Reminders', 'type="checkbox"', 'textarea', 'Clear the app']) {
+//
+// Changed again by the Tester in Task 15, try 1.
+// Before, this test was named "nothing is built ahead of Task 14: the
+// week view shows no label, no Reminders and no checkbox yet" and
+// forbade eight texts in three files (app/WeekView.tsx,
+// app/BackpackApp.tsx, lib/itemDisplay.ts): notApplicable, onlyIf,
+// Not applicable, Only if, Reminders, type="checkbox", textarea,
+// Clear the app.
+// Task 15 is the two labels and the Reminders section, so the first
+// five are no longer forbidden. The other three are still not built
+// (Task 16: checkboxes; Task 17: Clear the app; Task 19: the paste box)
+// and are still forbidden, in the same three files and now also in the
+// new file app/RemindersSection.tsx. What Task 15 added is checked in
+// tests/reminders-labels.test.mjs.
+test('nothing is built ahead of Task 15: the page shows no checkbox, no paste box and no "Clear the app" yet', () => {
+  const code = ['app/WeekView.tsx', 'app/BackpackApp.tsx', 'lib/itemDisplay.ts', 'app/RemindersSection.tsx']
+    .map(codeOnly).join('\n');
+  for (const word of ['type="checkbox"', 'textarea', 'Clear the app']) {
     assert.equal(code.includes(word), false, word);
   }
 });

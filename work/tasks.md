@@ -345,7 +345,7 @@ These are gaps the spec does not fill. None is big enough to be one of the three
 - **Trap affected:** 6 Not for these children, 7 Conditional, 8 No date.
 - **Depends on:** Tasks 12 and 13, and the owner's answer to Question 1.
 - **Needs the owner's yes first:** No.
-- **Status:** todo
+- **Status:** done
 
 ### Task 16: To-do list with checkboxes
 
