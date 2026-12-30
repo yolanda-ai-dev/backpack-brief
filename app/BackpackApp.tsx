@@ -5,7 +5,8 @@
 // It holds the saved data (the family, the district list, the items and
 // the checkmarks) in one place, and gives it to the sections of the
 // page: the "Load sample newsletters" button, the weekly view, the
-// Reminders section, and the family section. It also remembers which week is on screen. When one of them changes something, the change is
+// to-do list, the Reminders section, and the family section. It also
+// remembers which week is on screen. When one of them changes something, the change is
 // kept here and saved on the device, so every section shows the same
 // thing without a reload.
 //
@@ -18,11 +19,13 @@ import type { SampleFile } from "../lib/appData";
 import { SAMPLE_OPENING_DAY } from "../lib/sampleSettings";
 import { loadData, loadWeek, saveData, saveWeek } from "../lib/storage";
 import type { SavedData } from "../lib/storage";
+import { toggleChecked } from "../lib/todo";
 import { mondayOf, weekToShow } from "../lib/week";
 // The results saved ahead of time. Loading them never calls the AI.
 import sampleResults from "../samples/sample-results.json";
 import FamilySection from "./FamilySection";
 import RemindersSection from "./RemindersSection";
+import TodoSection from "./TodoSection";
 import WeekView from "./WeekView";
 
 // The look of the buttons. They are tall enough to tap on a phone.
@@ -88,6 +91,13 @@ function LoadedApp() {
     return keep(withFamily(data, children));
   }
 
+  // The to-do list calls this when a checkbox is clicked. The item is
+  // checked off, or unchecked again, and the checkmarks are saved on
+  // the device. Returns true when they were saved.
+  function handleToggle(id: string): boolean {
+    return keep({ ...data, checkedIds: toggleChecked(data.checkedIds, id) });
+  }
+
   // Replace the family and the items with the samples.
   function loadSamples() {
     const saved = keep(dataFromSamples(sampleResults as unknown as SampleFile));
@@ -151,6 +161,14 @@ function LoadedApp() {
         family={data.children}
         monday={weekToShow(savedWeek, data.items)}
         onWeekChange={showWeek}
+      />
+
+      {/* The action items of every week, each with a checkbox. */}
+      <TodoSection
+        items={data.items}
+        family={data.children}
+        checkedIds={data.checkedIds}
+        onToggle={handleToggle}
       />
 
       {/* The items with no date. They are under no day of any week. */}

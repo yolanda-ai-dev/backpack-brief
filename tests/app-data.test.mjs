@@ -600,8 +600,18 @@ test('the question before replacing is on the page, with no browser pop-up', () 
 // one test became two: the first still forbids the three things that
 // are not built yet, in the same files; the second says where the two
 // arrow words may be, and that they are nowhere else.
+//
+// Renamed by the Tester in Task 16, try 1. Before, the first test was
+// named "nothing is built ahead: no paste box, no clear button, no
+// checkbox". Task 16 builds the checkbox, in the new file
+// app/TodoSection.tsx, so "no checkbox is built" is no longer true of
+// the page. What the test checks is unchanged: the same three texts are
+// still forbidden in the same five files. Only its name now says what
+// that means: the files behind the sample button and the week hold no
+// checkbox. Where the checkbox is meant to be is checked in
+// tests/todo-list.test.mjs.
 
-test('nothing is built ahead: no paste box, no clear button, no checkbox', () => {
+test('nothing is built ahead: no paste box and no clear button; and the sample button and the week hold no checkbox', () => {
   const code = CLICK_PATH.map(codeOnly).join('\n');
   for (const word of ['textarea', 'Clear the app', 'type="checkbox"']) {
     assert.equal(code.includes(word), false, word);

@@ -3108,3 +3108,179 @@ Written by the Builder on December 28, 2026. This is still try 1. The entry abov
 - **Hook refusals:** None in this job.
 
 - **Handoff:** READY FOR TESTING
+
+## Task 16, try 1
+
+- **Success was meant to look like:** After "Load sample newsletters", the page has a section headed "To-do list" that shows the action items of every week, soonest first, each with a checkbox, the day it is due, the school or district it came from, and its child tags. It holds "3rd grade field trip permission slips and $8 due" with Friday, January 15 and Lily's tag, and "Updated immunization records due to the nurse" with Friday, January 29 and Ava's tag. The field trip itself stays in the week under January 22 and the permission slip is its own line. A click on a checkbox shows the to-do as done (the word "Done" and a crossed-out title); a second click undoes it. The checkmarks are saved in the browser by the code Task 9 built, so a checked to-do is still checked after the tab is closed and the page is opened again. An action item with no date is not in the list (it stays in Reminders), and neither is a "Not applicable" item; the list follows a family change at once. Nothing is typed in: which items are in the list is plain code in a new file `lib/todo.ts`. Files to change: new `lib/todo.ts`, new `app/TodoSection.tsx`, and `app/BackpackApp.tsx`. The proof: my own run of the plain code, and a look in Chrome at 375 pixels wide.
+
+- **Gates checked:** The task says "Needs the owner's yes first: No". Tasks 9 and 13 are done. The rulings I built to are under "Approved by the owner": the to-do list shows every week, soonest first (December 29, 2026); an action item with no date stays in Reminders only (December 28, 2026); a "Not applicable" item is never in the to-do list (Question 1, and the ruling on a school no child attends); Task 11 choice (a) on a family change; loading the samples empties the checkmarks; the saved titles count as a yes and `samples/sample-results.json` does not change (December 29, 2026). I read the item-rules card and found no disagreement with that record. No install and no paid call were needed. The settings file was not opened.
+
+- **Files created or changed:**
+  - `lib/todo.ts`, new. Plain code. `todoItems(items)`: the items where action is needed, that are not marked not applicable, and that are not in Reminders (it asks `itemsWithNoDate` in `lib/week.ts`, so "no date" is decided in one place), sorted by date, soonest first; two items on the same day keep the order they were given. `dueWords(item)`: the day in words with the year, for example "Friday, January 15, 2027". `isChecked` and `toggleChecked`: read and change the list of checked ids; the list given is never changed.
+  - `app/TodoSection.tsx`, new. The section headed "To-do list". For each to-do: a checkbox (24 by 24 pixels) whose label is the title, the line "Due <day>", the source, and the child tags (same look and the same mark `data-child-tag` as in the week). A checked to-do has its title crossed out and the written word "Done" in a thin box (mark `data-done-label`); each line also carries `data-todo-done` with "yes" or "no". A to-do that is "only if" shows the same dashed "Only if" line as in the week (mark `data-only-if-label`). With no to-do it says "Nothing to do." If a checkmark cannot be saved, a message says so. No red and no orange is used.
+  - `app/BackpackApp.tsx`, changed. Two imports, one small function `handleToggle` (it changes the checkmarks with `toggleChecked` and saves through the `keep` function that was already there, which calls `saveData` from `lib/storage.ts`), the `TodoSection` placed under the week and above Reminders, and the top comment.
+  - `work/build-notes.md`, this entry.
+  - `work/tasks.md`, the Status line of Task 16 only.
+  - Not changed: `lib/storage.ts`, `lib/week.ts`, `lib/appData.ts`, `lib/itemDisplay.ts`, `app/WeekView.tsx`, `app/RemindersSection.tsx`, `app/FamilySection.tsx`, `samples/sample-results.json`, and everything in `data/`, `tests/` and `.claude/`.
+  - Outside the project folder, in the session's scratch folder: two throwaway scripts of my own (`check16.mjs`, `look16.py`), my screenshots, and copies of the output. Nothing of them is in the project. The Tester's browser check saved its screenshot over `tmp/browser_check.png`, as it does on every run.
+
+- **How to try it:**
+  1. In a terminal, in the `backpack-brief` folder, type `npm run dev` and wait for the line that says it is ready.
+  2. Open `http://localhost:3000` in a browser.
+  3. Click "Load sample newsletters". If it asks, click "Yes, replace".
+  4. Scroll down past Sunday. Under the heading "To-do list" there are six to-dos, soonest first. The third is "3rd grade field trip permission slips and $8 due", with "Due Friday, January 15, 2027" and the tag Lily. The last is "Updated immunization records due to the nurse", with "Due Friday, January 29, 2027" and the tag Ava.
+  5. Click the checkbox of the permission slip. Its title is crossed out and the word "Done" shows next to it.
+  6. Close the browser tab. Open `http://localhost:3000` again. The permission slip is still checked.
+  7. Click the checkbox again. The line and the word "Done" go away.
+  8. Click "Next week". The to-do list stays the same. In the week, under Friday, January 22, the field trip is shown.
+  9. The Reminders section under the to-do list still shows the sneakers item and the sports physical. Neither is in the to-do list.
+  10. Stop the app with Ctrl and C in the terminal.
+
+- **Output of the checks:**
+
+  Check 1, my own run of the plain code, the way the page uses it (`dataFromSamples`, then `todoItems`), with `node check16.mjs`. Part E uses a stand-in for the browser storage. Part G is a made-up family (one child, Juno, at a made-up school) with eleven made-up action items in 2031 and 2032, given out of order, so an answer typed into the code would show. A warning from Node about the module type of the package was printed after it and is left out.
+
+  ```
+  items loaded: 27 ; action items: 9
+  A. the to-do list, in order:
+     Tuesday, January 12, 2027 | "Picture retake order forms due in the morning" | tags=["Lily"] | kind=deadline
+     Thursday, January 14, 2027 | "Band students arrive by 5:45 PM in black bottoms and a white shirt" | tags=["Ava"] | kind=reminder
+     Friday, January 15, 2027 | "3rd grade field trip permission slips and $8 due" | tags=["Lily"] | kind=deadline
+     Tuesday, January 19, 2027 | "Science Fair project boards due" | tags=["Ava"] | kind=deadline
+     Friday, January 22, 2027 | "Annual family survey closes" | tags=["Lily","Ava"] | kind=deadline
+     Friday, January 29, 2027 | "Updated immunization records due to the nurse" | tags=["Ava"] | kind=deadline
+  B. action items left out:
+     "Wear sneakers on PE days" date=null notApplicable=false
+     "Current sports physical on file before basketball tryouts" date=null notApplicable=false
+     "Kindergarten registration for next fall opens" date=2027-02-01 notApplicable=true
+  C. in the list: not applicable 0 ; no date 0 ; no action needed 0 ; dates in order: true
+  D. under Friday 2027-01-22 in the week: 3rd grade field trip to the Science Discovery Museum | Report cards go home | Annual family survey closes
+     under Friday 2027-01-15 in the week: 3rd grade field trip permission slips and $8 due | Quarter ends
+  E. checked "3rd grade field trip permission slips and $8 due": saved true ; after loading again checked: true ; checkmarks: 1
+     unchecked: saved true ; after loading again checked: false ; the first list was not changed: true
+  F. with the second child removed, the to-do list: Picture retake order forms due in the morning | 3rd grade field trip permission slips and $8 due | Annual family survey closes ; checkmarks kept: 1
+  G. made-up items, the to-do list:
+     Thursday, May 1, 2031 | three-days
+     Tuesday, May 6, 2031 | early
+     Thursday, May 8, 2031 | same-day-a
+     Thursday, May 8, 2031 | same-day-b
+     Friday, May 9, 2031 | only-if
+     Monday, January 5, 2032 | late
+     the list given keeps its order: true
+     with no child in the family: 0 to-dos
+  ```
+
+  In part G the items left out are: "no-date", "bad-date" (February 31, which does not exist, so it is in Reminders by the owner's ruling), "no-action", "other-school" and "grade-9" (both not applicable).
+
+  Check 2, my own look in Chrome at 375 pixels wide (`.venv/bin/python -B look16.py`; it starts `npm run dev` with `ANTHROPIC_API_KEY` set to empty, clicks "Load sample newsletters", checkboxes, "Next week" and "Remove" for Lily only, and stops the app). This is the last of three runs; see "Repairs". In steps 2 to 6 the lines of unchecked to-dos are the same as in step 1 and are left out here.
+
+  ```
+  0. Before any click. To-do section says: ['To-do list', 'Nothing to do.'] ; checkboxes on the page: 0
+  1. After the click. Week line: Monday, January 11 to Sunday, January 17, 2027
+     headings in order: ['Week', 'To-do list', 'Reminders', 'Family']
+     section says first: ['To-do list', 'Things to do from every week, soonest first.']
+      [ ] Picture retake order forms due in the morning / Due Tuesday, January 12, 2027 / Maple Grove Elementary / Lily | tags ['Lily rgb(15, 118, 110)'] | done no [] | title line: none
+      [ ] Band students arrive by 5:45 PM in black bottoms and a white shirt / Due Thursday, January 14, 2027 / Ridgeview Middle School / Ava | tags ['Ava rgb(124, 58, 237)'] | done no [] | title line: none
+      [ ] 3rd grade field trip permission slips and $8 due / Due Friday, January 15, 2027 / Maple Grove Elementary / Lily | tags ['Lily rgb(15, 118, 110)'] | done no [] | title line: none
+      [ ] Science Fair project boards due / Due Tuesday, January 19, 2027 / Ridgeview Middle School / Ava | tags ['Ava rgb(124, 58, 237)'] | done no [] | title line: none
+      [ ] Annual family survey closes / Due Friday, January 22, 2027 / Cedar Valley School District / Lily / Ava | tags ['Lily rgb(15, 118, 110)', 'Ava rgb(124, 58, 237)'] | done no [] | title line: none
+      [ ] Updated immunization records due to the nurse / Due Friday, January 29, 2027 / Ridgeview Middle School / Ava | tags ['Ava rgb(124, 58, 237)'] | done no [] | title line: none
+     checkbox size: ['24x24'] ; every title is the label of its box: True
+     in the week under Friday, January 15: ['3rd grade field trip permission slips and $8 due', 'Quarter ends']
+     Reminders: ['Wear sneakers on PE days', 'Current sports physical on file before basketball tryouts']
+     page width 375 screen 375 ; checkboxes outside the to-do list: 0
+  2. Checkboxes whose name holds 'permission slips': 1
+      [x] 3rd grade field trip permission slips and $8 due Done / Due Friday, January 15, 2027 / Maple Grove Elementary / Lily | tags ['Lily rgb(15, 118, 110)'] | done yes ['Done'] | title line: line-through
+     saved checkmarks: ['maple-grove-elementary-07']
+  3. Tab closed, page opened again:
+      [x] 3rd grade field trip permission slips and $8 due Done / Due Friday, January 15, 2027 / Maple Grove Elementary / Lily | tags ['Lily rgb(15, 118, 110)'] | done yes ['Done'] | title line: line-through
+     saved checkmarks: ['maple-grove-elementary-07']
+  4. One click on Next week. Week line: Monday, January 18 to Sunday, January 24, 2027 ; the to-do list is the same: True
+     in the week under Friday, January 22: ['3rd grade field trip to the Science Discovery Museum', 'Report cards go home', 'Annual family survey closes']
+     One more click. Week line: Monday, January 25 to Sunday, January 31, 2027 ; the to-do list is the same: True
+  5. A click on the title of the immunization to-do: checked ['3rd grade field trip permission slips and $8 due', 'Updated immunization records due to the nurse']
+  6. Permission slip unchecked: checked ['Updated immunization records due to the nurse'] ; saved ['ridgeview-middle-school-11']
+     after a reload: checked ['Updated immunization records due to the nurse']
+  7. Lily removed, no reload. To-do list:
+      [ ] Band students arrive by 5:45 PM in black bottoms and a white shirt / Due Thursday, January 14, 2027 / Ridgeview Middle School / Ava | tags ['Ava rgb(124, 58, 237)'] | done no [] | title line: none
+      [ ] Science Fair project boards due / Due Tuesday, January 19, 2027 / Ridgeview Middle School / Ava | tags ['Ava rgb(124, 58, 237)'] | done no [] | title line: none
+      [ ] Annual family survey closes / Due Friday, January 22, 2027 / Cedar Valley School District / Ava | tags ['Ava rgb(124, 58, 237)'] | done no [] | title line: none
+      [x] Updated immunization records due to the nurse Done / Due Friday, January 29, 2027 / Ridgeview Middle School / Ava | tags ['Ava rgb(124, 58, 237)'] | done yes ['Done'] | title line: line-through
+  8. Samples loaded again: to-dos 6 ; checked [] ; saved []
+  9. Later tasks: paste boxes 0 passcode boxes 0 'Clear the app' on page: False ; page width 375 screen 375
+  10. Browser errors: none ; requests that are not a plain GET to this computer's app: none
+  The app was stopped.
+  ```
+
+  The six Done means, from checks 1 and 2:
+  - The to-do list shows "Permission slip and $8" with the due date January 15 and Lily's tag: yes, as "3rd grade field trip permission slips and $8 due", "Due Friday, January 15, 2027", tag Lily in teal. The saved title is a yes by the owner's ruling.
+  - The to-do list shows the 7th grade immunization records with the due date January 29 and Ava's tag: yes, as "Updated immunization records due to the nurse", "Due Friday, January 29, 2027", tag Ava in purple.
+  - The field trip itself (January 22) is in the weekly view, and the permission slip (January 15) is a separate line: yes. The field trip is under Friday, January 22 in the week and is not in the to-do list (it needs no action). The permission slip is its own line in the to-do list and under Friday, January 15 in the week.
+  - Each to-do has a checkbox; checking shows the item as done; unchecking works: yes. Six to-dos, six checkboxes, none outside the list. Checked: the title is crossed out and "Done" is written. Unchecked: both go.
+  - I check the permission slip, close the browser tab, open the page again, and it is still checked: yes (step 3). The tab was closed and a new one opened in the same browser.
+  - No item marked "Not applicable" is in the to-do list: yes. Kindergarten registration (action needed, not applicable) is left out. With Lily removed, her two to-dos leave the list at once.
+
+  I also opened my screenshot of the to-do section with the permission slip checked. The checked line shows a blue ticked box, the title crossed out, and "Done" in a small outlined box. Each to-do shows its due line, its source and its colored tag under the title.
+
+  Check 3, `npm test`, run after the last code change: it ended with
+
+  ```
+  ℹ tests 1293
+  ℹ pass 1293
+  ℹ fail 0
+  ```
+
+  A note for the Tester: no free test fails, but two of them pin "no checkbox" by the text `type="checkbox"` in named files (`tests/app-data.test.mjs`, "nothing is built ahead: no paste box, no clear button, no checkbox"; `tests/week-arrows.test.mjs`, "nothing is built ahead of Task 15"). They still pass only because the checkbox is in the new file `app/TodoSection.tsx`, which neither test reads. The new file was made because the to-do list is its own section, like Reminders, not to get past those tests.
+
+  Check 4, `npm run lint`: it printed `> eslint` and nothing else, exit 0.
+
+  Check 5, `npm run build`: exit 0. It ended with
+
+  ```
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+  ○  (Static)  prerendered as static content
+  ```
+
+  Check 6, `git diff --quiet HEAD -- samples data tests`: ended with 0, which means no difference from the last commit in those three folders.
+
+  Check 7, the Tester's `tests/browser_check.py`, not edited, run once with `.venv/bin/python -B tests/browser_check.py`: exit 1, 123 lines starting with PASS, 2 starting with FAIL, and it ended with "The app was stopped." Port 3000 was free afterwards. No repair was made for it. The 2 FAIL lines, each for the Tester, with why I believe the check is out of date:
+  1. `FAIL  Task 13: nothing is built ahead on screen: no checkbox, no paste box, no passcode box (checkboxes on the page: 6; paste boxes: 0; passcode boxes: 0; buttons in the week section: 2 (the two arrows))`. It expects 0 checkboxes on the page. The six it counts are the six to-dos of the samples, which is what Task 16 builds. The other three numbers are as it expects.
+  2. `FAIL  Task 14: nothing is built ahead on screen: no checkbox, no paste box, no passcode box, no "Clear the app" (checkboxes on the page: 6; paste boxes: 0; passcode boxes: 0; buttons in the week section: 2 (the two arrows); words of later tasks on the page: {'Clear the app': 0})`. The same cause: 6 checkboxes, everything else as it expects.
+  The Task 15 test report names both under "Notes for later tasks". The third line of that kind passed: `PASS  Task 15: nothing is built ahead on screen ... (checkboxes on the page: 0; ...)`. I believe it passes only because the made-up items on screen at that moment hold no action item with a date; I did not read which items they are, so that cause is assumed. It also pins "no checkbox" and is out of date in what it says.
+
+- **Repairs made in this job:**
+  1. In my own script `look16.py`, after its first run. Step 5 clicked the first text on the page that matched the immunization title, which was the item in the week, not the to-do, so nothing was checked; and step 1 read Friday, January 22 while the week of January 11 was on screen, so it printed an empty list. Seen in the output of the first run. One fix: step 5 now clicks inside the to-do section, and January 22 is read after one click on "Next week". The second run showed both as expected.
+  2. In `app/TodoSection.tsx`, not a failing check. The first run printed "due" and "Done" with no space between them ("...and $8 dueDone"). I put a space between the title and the word "Done". The later runs print "... due Done".
+  The third run of `look16.py` changed nothing; it was made to keep the whole output. No check failed twice.
+
+- **Seen:**
+  - `lib/todo.ts`: with the samples, six to-dos in date order; the two action items with no date and the not applicable kindergarten registration are left out; nothing in the list is not applicable, undated, or without action. With made-up items given out of order, the list comes back soonest first, two items on one day keep their order, and the list given is not changed. Toggling adds and removes an id and does not change the list it was given (check 1).
+  - `app/TodoSection.tsx`: on screen at 375 pixels wide, the heading "To-do list", the six to-dos with "Due <day>", source and colored tags; each checkbox 24 by 24; each title is the label of its box, and a click on the title checks the box; checked shows "Done" and a crossed-out title; unchecked removes both; "Nothing to do." before anything is loaded; no sideways scroll; no browser error (check 2 and my screenshot).
+  - `app/BackpackApp.tsx`: the checkmark is in the browser storage right after the click (`checkedIds` holds the id), is still there after the tab is closed and opened again and after a reload; an uncheck is saved too; loading the samples again empties the checkmarks; the list does not change with the week on screen; with Lily removed the list drops her two to-dos at once, with no reload. The sections are in the order Week, To-do list, Reminders, Family.
+  - No request other than a plain GET to this computer's own app was made while checking and unchecking (step 10).
+  - Nothing of Task 17 or later: 0 paste boxes, 0 passcode boxes, no "Clear the app".
+  - `git status` shows only `app/BackpackApp.tsx`, the new `app/TodoSection.tsx` and `lib/todo.ts`, and `work/` files changed.
+  - The app was stopped after each run; nothing was listening on port 3000 at the end.
+- **Assumed:**
+  - The built app (`npm run start`) behaves like `npm run dev`. Only the build was run.
+  - A real phone, a wide window, dark mode, a screen reader and keyboard use of the checkbox were not tried.
+  - The "could not be saved" message under the list. Not seen on screen; the storage never refused a save in my runs.
+  - The "Only if" line on a to-do. No sample to-do is "only if"; the made-up one was run through the plain code only, not looked at on screen.
+  - Closing the whole browser (not only the tab) keeps the checkmark. I closed the tab and opened a new one in the same browser.
+  - Why the Task 15 "nothing is built ahead" line still passes, as marked in check 7.
+- **Open:** (questions for the owner, through the team lead; each is marked with its kind)
+  1. Layout. The to-do list sits under the week and above Reminders. At 375 pixels wide the week of January 11 is long, so the list is far down the page. Keep it there, or put it above the week?
+  2. Wording. Each to-do shows "Due <day with the year>", for example "Due Friday, January 15, 2027". For the band item, which is a reminder with action needed, it reads "Due Thursday, January 14, 2027". Right word, and keep the year?
+  3. Wording and look. The heading is "To-do list", with one small line "Things to do from every week, soonest first." An empty list says "Nothing to do." A done to-do shows its title crossed out and the word "Done" in a thin box; it stays in its place in the list. Right?
+  4. Look. Each to-do also shows its source and its child tags, but not the original sentence, to keep the list short. The sentence is still under the same item in the week. Fine?
+  5. What the app does. "Action item" is read as: the saved item says action is needed. So the list also holds "Band students arrive by 5:45 PM in black bottoms and a white shirt" (a reminder with a date, marked action needed by the live run), next to the five deadlines. Right, or deadlines only?
+  6. What the app does. An action item that is "only if" would be in the list, with its "Only if" line. No rule covers it and no sample item is in this case. Right, or should it stay out of the list?
+  7. What the app does. A checkmark stays saved when its to-do leaves the list because of a family change (for example Lily is removed), so the to-do is still checked if she is added back. Loading the samples empties the checkmarks, as ruled. Fine?
+  8. What the app does. An action item over several days is listed once, under its first day. No sample item is in this case. Fine?
+  9. About the Tester's checks. Two FAIL lines in `tests/browser_check.py` and three checks that pin "no checkbox" (listed in checks 3 and 7) were written for the screen before Task 16. I may not edit them. Should the Tester bring them up to date?
+- **Left unfinished:** Nothing in this task. Not built, on purpose: "Clear the app" (Task 17), the paste form, the passcode box.
+- **Hook refusals:** None in this job.
+
+- **Handoff:** READY FOR TESTING

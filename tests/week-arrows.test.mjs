@@ -620,7 +620,20 @@ test('the week code that is saved never names a passcode or a key', () => {
 // and are still forbidden, in the same three files and now also in the
 // new file app/RemindersSection.tsx. What Task 15 added is checked in
 // tests/reminders-labels.test.mjs.
-test('nothing is built ahead of Task 15: the page shows no checkbox, no paste box and no "Clear the app" yet', () => {
+//
+// Renamed by the Tester in Task 16, try 1.
+// Before, this test was named "nothing is built ahead of Task 15: the
+// page shows no checkbox, no paste box and no "Clear the app" yet".
+// Task 16 builds the checkbox, in the new file app/TodoSection.tsx, so
+// "the page shows no checkbox" is no longer true. What the test checks
+// is unchanged: the same three texts are still forbidden in the same
+// four files. Only its name now says what that means: the week view,
+// the Reminders section and the page file hold no checkbox, and no
+// paste box or "Clear the app" is built yet (Task 17: Clear the app;
+// Task 19: the paste box). Where the checkbox is meant to be, and that
+// the two new files of Task 16 hold nothing of a later task, is checked
+// in tests/todo-list.test.mjs.
+test('nothing is built ahead of Task 16: no paste box and no "Clear the app" yet; and the week, the Reminders and the page file hold no checkbox', () => {
   const code = ['app/WeekView.tsx', 'app/BackpackApp.tsx', 'lib/itemDisplay.ts', 'app/RemindersSection.tsx']
     .map(codeOnly).join('\n');
   for (const word of ['type="checkbox"', 'textarea', 'Clear the app']) {

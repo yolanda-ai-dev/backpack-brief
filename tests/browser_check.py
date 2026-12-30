@@ -10,6 +10,27 @@ What it does, in order:
   4. Saves one screenshot in tmp/browser_check.png.
   5. Stops the app, even if something went wrong on the way.
 
+Task 16, try 1: a seventh block of checks, for the to-do list with
+checkboxes. It starts from an empty browser storage and uses "Load
+sample newsletters", the two arrows, the checkboxes and the family
+section. For "close the browser tab, open the page again" it opens the
+app in a second tab of the same browser, checks a box there, closes
+that tab, and opens the app in a third tab. Its last checks put a
+made-up family and made-up items with no tag and no mark into the
+browser storage. The screenshot is now taken once more, with a checked
+to-do on screen.
+Earlier checks brought up to date in Task 16, each with a note beside
+it that says what it was before:
+  - nothing_built_ahead (Tasks 13, 14 and 15) wanted 0 checkboxes
+    anywhere on the page; it now wants 0 checkboxes outside the to-do
+    section, counted by the new helper checkboxes_outside_todo. The
+    Task 15 one still also wants 0 on the whole page, because its
+    made-up items need no action. Everything else they count is as
+    before.
+  - run_checks opens the page in a browser context made by hand, with
+    the same phone-size screen, so that a second and a third tab can
+    share the browser storage.
+
 Task 15, try 1: a sixth block of checks, for the Reminders section and
 the labels "Only if" and "Not applicable". It starts from an empty
 browser storage and uses "Load sample newsletters", the two arrows and
@@ -1096,6 +1117,18 @@ def item_line(item):
     a line nobody expects, still makes the Task 11 and Task 12 checks fail.
     """
     return " | ".join([item["title"]] + item["rest"])
+
+
+# Added in Task 16, try 1. The to-do section is the one place on the page
+# that is meant to hold a checkbox. The "nothing is built ahead" checks of
+# Tasks 13, 14 and 15 use this count in place of "checkboxes anywhere".
+def checkboxes_outside_todo(page):
+    """How many checkboxes the page holds outside the to-do section."""
+    return page.evaluate(
+        """() => Array.from(document.querySelectorAll('input[type="checkbox"]')).filter(
+            (box) => !box.closest('section[aria-labelledby="todo-heading"]')
+        ).length"""
+    )
 
 
 def sample_checks(page, requests_seen):
@@ -2745,19 +2778,31 @@ def tag_and_sentence_checks(page, requests_seen):
     step(f"the name is written on every tag and can be read, and nothing scrolls "
          f"sideways at {PHONE_WIDTH} pixels wide", tags_can_be_read)
 
+    # Changed in Task 16, try 1. Before, this check was named "nothing is
+    # built ahead on screen: no checkbox, no paste box, no passcode box"
+    # and wanted 0 checkboxes anywhere on the page. Task 16 builds the
+    # to-do list, which has one checkbox for each to-do, so with the
+    # samples on screen the page is meant to hold checkboxes. The check
+    # now wants 0 checkboxes outside the to-do section (the week, the
+    # Reminders and the family still hold none). Paste boxes, passcode
+    # boxes and the two buttons of the week section are counted as before.
+    # How many checkboxes the to-do section holds is checked by the Task
+    # 16 checks.
     def nothing_built_ahead():
         boxes = page.locator('input[type="checkbox"]').count()
+        outside = checkboxes_outside_todo(page)
         paste = page.locator("textarea").count()
         passcode = page.locator('input[type="password"]').count()
         buttons = week_section().get_by_role("button").count()
-        ok = boxes == 0 and paste == 0 and passcode == 0 and buttons == 2
+        ok = outside == 0 and paste == 0 and passcode == 0 and buttons == 2
         return ok, (
-            f"checkboxes on the page: {boxes}; paste boxes: {paste}; passcode boxes: "
+            f"checkboxes outside the to-do section: {outside} (on the whole page: "
+            f"{boxes}); paste boxes: {paste}; passcode boxes: "
             f"{passcode}; buttons in the week section: {buttons} (the two arrows)"
         )
 
-    step("nothing is built ahead on screen: no checkbox, no paste box, no passcode box",
-         nothing_built_ahead)
+    step("nothing is built ahead on screen: no checkbox outside the to-do list, no "
+         "paste box, no passcode box", nothing_built_ahead)
 
     # ----- The week of January 18 -----
 
@@ -3522,25 +3567,35 @@ def conflict_flag_checks(page, requests_seen):
     # still not built is still expected 0 times: checkboxes, paste boxes,
     # passcode boxes, and (new here) the words "Clear the app". The week
     # section still has to hold two buttons, the arrows.
+    #
+    # Changed again in Task 16, try 1. Before, this check was named
+    # "nothing is built ahead on screen: no checkbox, no paste box, no
+    # passcode box, no "Clear the app"" and wanted 0 checkboxes anywhere
+    # on the page. Task 16 builds the to-do list, with one checkbox for
+    # each to-do, so the check now wants 0 checkboxes outside the to-do
+    # section. Paste boxes, passcode boxes, the words "Clear the app" and
+    # the two buttons of the week section are counted as before.
     def nothing_built_ahead():
         body = page.inner_text("body")
         later = {words: body.count(words) for words in ("Clear the app",)}
         boxes = page.locator('input[type="checkbox"]').count()
+        outside = checkboxes_outside_todo(page)
         paste = page.locator("textarea").count()
         passcode = page.locator('input[type="password"]').count()
         buttons = week_section().get_by_role("button").count()
         ok = (
-            boxes == 0 and paste == 0 and passcode == 0 and buttons == 2
+            outside == 0 and paste == 0 and passcode == 0 and buttons == 2
             and not any(later.values())
         )
         return ok, (
-            f"checkboxes on the page: {boxes}; paste boxes: {paste}; passcode boxes: "
+            f"checkboxes outside the to-do section: {outside} (on the whole page: "
+            f"{boxes}); paste boxes: {paste}; passcode boxes: "
             f"{passcode}; buttons in the week section: {buttons} (the two arrows); words "
             f"of later tasks on the page: {later}"
         )
 
-    step("nothing is built ahead on screen: no checkbox, no paste box, no passcode "
-         "box, no \"Clear the app\"", nothing_built_ahead)
+    step("nothing is built ahead on screen: no checkbox outside the to-do list, no "
+         "paste box, no passcode box, no \"Clear the app\"", nothing_built_ahead)
 
     # ----- The owner's ruling, choice (a): the family changes -----
 
@@ -4609,22 +4664,36 @@ def reminders_and_labels_checks(page, requests_seen):
 
     # ----- Nothing of a later task, and nothing sent anywhere -----
 
+    # Changed in Task 16, try 1. Before, this check was named "nothing is
+    # built ahead on screen: no checkbox, no paste box, no passcode box,
+    # no "Clear the app"" and wanted 0 checkboxes anywhere on the page.
+    # It still passed after Task 16 only because the made-up items on
+    # screen at this point need no action, so the to-do list is empty.
+    # Its name was out of date, and it would have failed with any made-up
+    # action item. It now wants 0 checkboxes outside the to-do section,
+    # and still 0 on the whole page here, because none of these made-up
+    # items is a to-do. The other counts are as before.
     def nothing_built_ahead():
         body = page.inner_text("body") + kept.get("first_body", "")
         boxes = page.locator('input[type="checkbox"]').count()
+        outside = checkboxes_outside_todo(page)
         paste = page.locator("textarea").count()
         passcode = page.locator('input[type="password"]').count()
         buttons = week_section().get_by_role("button").count()
         clear = body.count("Clear the app")
-        ok = boxes == 0 and paste == 0 and passcode == 0 and buttons == 2 and clear == 0
+        ok = (
+            outside == 0 and boxes == 0 and paste == 0 and passcode == 0
+            and buttons == 2 and clear == 0
+        )
         return ok, (
-            f"checkboxes on the page: {boxes}; paste boxes: {paste}; passcode boxes: "
-            f"{passcode}; buttons in the week section: {buttons} (the two arrows); the "
-            f"words \"Clear the app\" on the page: {clear}"
+            f"checkboxes outside the to-do section: {outside}; on the whole page, with "
+            f"made-up items that need no action: {boxes}; paste boxes: {paste}; passcode "
+            f"boxes: {passcode}; buttons in the week section: {buttons} (the two arrows); "
+            f"the words \"Clear the app\" on the page: {clear}"
         )
 
-    step("nothing is built ahead on screen: no checkbox, no paste box, no passcode "
-         "box, no \"Clear the app\"", nothing_built_ahead)
+    step("nothing is built ahead on screen: no checkbox outside the to-do list, no "
+         "paste box, no passcode box, no \"Clear the app\"", nothing_built_ahead)
 
     def nothing_sent():
         sent = requests_seen[kept["requests_at_start"]:]
@@ -4647,6 +4716,1041 @@ def reminders_and_labels_checks(page, requests_seen):
 
     step("showing Reminders and the labels, and changing the family, sends nothing to "
          "a server", nothing_sent)
+
+    return results
+
+
+# ---------------------------------------------------------------------
+# Task 16: the to-do list with checkboxes.
+# It clicks "Load sample newsletters", the two arrows, the checkboxes and
+# the family section only. It types no passcode and sends no paste. For
+# the Done means "close the browser tab, open the page again", it opens
+# the app in a second tab of the same browser, checks a box there, closes
+# that tab, and opens the app in a third tab. Its last checks put a
+# made-up family and made-up items, saved with no tag and no mark, into
+# the browser storage, the way the Task 10 and 13 to 15 checks do.
+# ---------------------------------------------------------------------
+
+TODO_HEADING = "To-do list"
+DONE_WORD = "Done"
+# The saved titles. The owner ruled on December 29, 2026 that they count
+# as a yes where the task quotes "Permission slip and $8" and "the 7th
+# grade immunization records".
+PERMISSION_SLIP = "3rd grade field trip permission slips and $8 due"
+IMMUNIZATION = "Updated immunization records due to the nurse"
+KINDERGARTEN = "Kindergarten registration for next fall opens"
+
+READ_TODOS = """(rows) => rows.map((row) => {
+    const seen = (el) => {
+        const r = el.getBoundingClientRect();
+        const s = getComputedStyle(el);
+        return {
+            left: r.left, right: r.right, width: r.width, height: r.height,
+            shown: r.width > 0 && r.height > 0 && s.visibility !== "hidden"
+                && s.display !== "none" && Number(s.opacity) > 0,
+        };
+    };
+    const boxes = Array.from(row.querySelectorAll('input[type="checkbox"]'));
+    const box = boxes.length ? boxes[0] : null;
+    const labels = box ? Array.from(box.labels || []) : [];
+    const done = Array.from(row.querySelectorAll("[data-done-label]"));
+    // The words that are drawn with a line through them.
+    const crossed = Array.from(row.querySelectorAll("*")).filter(
+        (el) => el.children.length === 0 && el.innerText && el.innerText.trim()
+            && getComputedStyle(el).textDecorationLine.includes("line-through")
+    ).map((el) => el.innerText.trim());
+    const tags = Array.from(row.querySelectorAll("[data-child-tag]")).map((el) => ({
+        name: el.innerText.trim(),
+        color: getComputedStyle(el).backgroundColor,
+        words: getComputedStyle(el).color,
+        ...seen(el),
+    }));
+    let strength = 1;
+    for (let at = row; at; at = at.parentElement) {
+        strength *= Number(getComputedStyle(at).opacity);
+    }
+    return {
+        text: row.innerText,
+        boxes: boxes.length,
+        checked: box ? box.checked : null,
+        disabled: box ? box.disabled : null,
+        box: box ? seen(box) : null,
+        // What a click on the title reaches: the words of the label.
+        label_words: labels.map((el) => el.innerText.replace(/\\s+/g, " ").trim()),
+        mark: row.getAttribute("data-todo-done"),
+        done_words: done.map((el) => el.innerText.trim()),
+        done_seen: done.every((el) => seen(el).shown
+            && el.closest("[aria-hidden=true]") === null),
+        crossed,
+        tags,
+        only_if: Array.from(row.querySelectorAll("[data-only-if-label]")).map(
+            (el) => el.innerText.replace(/\\s+/g, " ").trim()
+        ),
+        not_applicable: row.querySelectorAll("[data-not-applicable-label]").length,
+        strength,
+        ...seen(row),
+    };
+})"""
+
+
+def todo_checks(page, requests_seen):
+    """The on-screen checks for Task 16. Returns a list of (name, passed, detail)."""
+    import datetime
+
+    results = []
+    kept = {}
+
+    def step(name, check):
+        """Run one check. A crash in a check is a FAIL, not the end of the run."""
+        try:
+            passed, detail = check()
+        except Exception as error:
+            first_line = str(error).strip().splitlines()[0] if str(error).strip() else repr(error)
+            passed, detail = False, f"could not finish: {first_line}"
+        results.append((f"Task 16: {name}", bool(passed), detail))
+
+    def saved_on(tab):
+        return json.loads(tab.evaluate("key => window.localStorage.getItem(key)", STORAGE_KEY))
+
+    def saved():
+        return saved_on(page)
+
+    def set_week(monday):
+        page.evaluate("([key, text]) => window.localStorage.setItem(key, text)",
+                      [WEEK_KEY, monday])
+
+    def reload():
+        page.reload(wait_until="load")
+        page.wait_for_load_state("networkidle")
+        page.get_by_role("form", name="Add a child").wait_for()
+
+    def sample_button():
+        return page.get_by_role("button", name=BUTTON_WORDS, exact=True)
+
+    def previous_arrow():
+        return page.get_by_role("button", name=PREVIOUS_WORDS, exact=True)
+
+    def next_arrow():
+        return page.get_by_role("button", name=NEXT_WORDS, exact=True)
+
+    def week_section():
+        return page.locator('section[aria-labelledby="week-heading"]')
+
+    def todo_section_on(tab):
+        return tab.locator('section[aria-labelledby="todo-heading"]')
+
+    def todo_section():
+        return todo_section_on(page)
+
+    def week_line():
+        return week_section().locator("p").first.inner_text().strip()
+
+    def wait_for_week(line):
+        week_section().locator("p").first.filter(has_text=line).wait_for()
+
+    def family_row(name):
+        return page.get_by_role("list", name="Children").get_by_role("listitem") \
+            .filter(has_text=name)
+
+    def widths():
+        return page.evaluate(
+            """() => ({
+                page: Math.max(
+                    document.documentElement.scrollWidth,
+                    document.body.scrollWidth
+                ),
+                screen: document.documentElement.clientWidth,
+            })"""
+        )
+
+    def section_words(tab=None):
+        section = todo_section_on(tab or page)
+        if section.count() == 0:
+            return "(no section)"
+        return " / ".join(p.strip() for p in section.inner_text().splitlines() if p.strip())
+
+    def todos_on(tab):
+        """The to-dos on screen, in order, each as its parts."""
+        rows = todo_section_on(tab).get_by_role("list", name=TODO_HEADING, exact=True)
+        if rows.count() == 0:
+            return []
+        found = []
+        for raw in rows.get_by_role("listitem").evaluate_all(READ_TODOS):
+            lines = [part.strip() for part in raw["text"].splitlines() if part.strip()]
+            raw["lines"] = lines
+            first = " ".join(lines[:1])
+            # A done to-do writes the word "Done" after its title.
+            if raw["done_words"] and first.endswith(" " + DONE_WORD):
+                first = first[: -len(" " + DONE_WORD)]
+            raw["title"] = first
+            found.append(raw)
+        return found
+
+    def todos():
+        return todos_on(page)
+
+    def with_title(rows, title):
+        return [row for row in rows if row["title"] == title]
+
+    def day_words(day):
+        return f"{day.strftime('%A')}, {day.strftime('%B')} {day.day}"
+
+    def real_day(text):
+        """The day for a saved date like "2027-01-15", or None when there is none."""
+        if not isinstance(text, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+            return None
+        try:
+            return datetime.date.fromisoformat(text)
+        except ValueError:
+            return None
+
+    def expected_todos(data, checked=()):
+        """What the to-do list should show for the saved data, worked out here.
+
+        The action items that have a real date and are not marked "not
+        applicable", soonest first; two on the same day stay in the order
+        they are saved. Each as (lines on screen, tags as (name, color),
+        checked).
+        """
+        colors = {child["name"]: hex_to_rgb(child["color"]) for child in data["children"]}
+        rows = [
+            item for item in data["items"]
+            if item.get("actionNeeded") is True
+            and item.get("notApplicable") is not True
+            and real_day(item.get("date")) is not None
+        ]
+        rows.sort(key=lambda item: item["date"])  # Python keeps the saved order for one day.
+        found = []
+        for item in rows:
+            is_checked = item["id"] in checked
+            day = real_day(item["date"])
+            lines = [item["title"] + (f" {DONE_WORD}" if is_checked else "")]
+            if item.get("onlyIf") is True:
+                lines.append(f"{ONLY_IF_WORDS} {item.get('onlyIfCondition') or ''}".strip())
+            lines.append(f"Due {day_words(day)}, {day.year}")
+            lines.append(item["source"])
+            names = [name for name in item.get("childNames", []) if name in colors]
+            lines += names
+            found.append((lines, [(name, colors[name]) for name in names], is_checked))
+        return found
+
+    def shown(rows):
+        """The to-dos on screen in the same shape as expected_todos."""
+        return [
+            (row["lines"], [(tag["name"], tag["color"]) for tag in row["tags"]], row["checked"])
+            for row in rows
+        ]
+
+    def state_faults(rows):
+        """What is wrong with how the to-dos show that they are done or not."""
+        wrong = []
+        for row in rows:
+            name = row["title"]
+            if row["boxes"] != 1:
+                wrong.append(f"{name}: {row['boxes']} checkboxes")
+                continue
+            if row["disabled"]:
+                wrong.append(f"{name}: the checkbox cannot be clicked")
+            if row["label_words"] != [" ".join(row["lines"][:1])]:
+                wrong.append(f"{name}: the checkbox is named {row['label_words']}")
+            if row["checked"]:
+                if row["done_words"] != [DONE_WORD] or not row["done_seen"]:
+                    wrong.append(f"{name}: checked, but the word \"Done\" is not written or not seen")
+                if row["crossed"] != [name]:
+                    wrong.append(f"{name}: checked, but the words crossed out are {row['crossed']}")
+                if row["mark"] != "yes":
+                    wrong.append(f"{name}: checked, but marked {row['mark']}")
+            else:
+                if row["done_words"]:
+                    wrong.append(f"{name}: not checked, but shows {row['done_words']}")
+                if row["crossed"]:
+                    wrong.append(f"{name}: not checked, but crossed out: {row['crossed']}")
+                if row["mark"] != "no":
+                    wrong.append(f"{name}: not checked, but marked {row['mark']}")
+        return wrong
+
+    def fit_faults(rows, screen_width):
+        """What is wrong with how the to-dos fit a phone screen."""
+        wrong = []
+        for row in rows:
+            name = row["title"]
+            if not row["shown"] or row["left"] < 0 or row["right"] > screen_width + 0.5:
+                wrong.append(f"{name}: the to-do runs off the screen or cannot be seen")
+            if row["strength"] < 1:
+                wrong.append(f"{name}: the to-do is greyed out")
+            box = row["box"]
+            if box is None or not box["shown"] or box["width"] < 24 or box["height"] < 24:
+                wrong.append(f"{name}: the checkbox is smaller than 24 by 24 pixels, or not seen")
+            for tag in row["tags"]:
+                if not tag["shown"] or tag["left"] < 0 or tag["right"] > screen_width + 0.5:
+                    wrong.append(f"{name}: the tag {tag['name']} runs off the screen")
+                elif contrast(tag["words"], tag["color"]) < 4.5:
+                    wrong.append(f"{name}: the tag {tag['name']} is hard to read")
+                if tag["height"] < 16:
+                    wrong.append(f"{name}: the tag {tag['name']} is too small to read")
+        return wrong
+
+    def checked_titles(rows):
+        return [row["title"] for row in rows if row["checked"]]
+
+    def box_of(title, tab=None):
+        """The checkbox of the to-do with this title. Its name is the title."""
+        return todo_section_on(tab or page).get_by_role("checkbox", name=title)
+
+    def slip_id():
+        return [i["id"] for i in saved()["items"] if i["title"] == PERMISSION_SLIP][0]
+
+    # ----- Before any item -----
+
+    def empty_start():
+        page.evaluate("() => window.localStorage.clear()")
+        reload()
+        kept["requests_at_start"] = len(requests_seen)
+        headings = page.get_by_role("heading", name=TODO_HEADING, exact=True).count()
+        boxes = page.locator('input[type="checkbox"]').count()
+        ok = headings == 1 and todos() == [] and boxes == 0
+        return ok, (
+            f"with nothing saved: headings that read \"{TODO_HEADING}\": {headings}; the "
+            f"section says: {section_words()}; to-dos: {len(todos())}; checkboxes on the "
+            f"page: {boxes}"
+        )
+
+    step("before any item is loaded the to-do list holds no to-do and the page holds "
+         "no checkbox", empty_start)
+
+    # ----- The samples: what the list holds (Done means 1, 2, 3 and 6) -----
+
+    def list_as_saved():
+        sample_button().click()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        rows = todos()
+        kept["first"] = rows
+        data = saved()
+        expected = expected_todos(data)
+        headings = [
+            text.strip() for text in page.get_by_role("heading", level=2).all_inner_texts()
+        ]
+        action = [i for i in data["items"] if i.get("actionNeeded") is True]
+        ok = (
+            week_line() == WEEK_LINE
+            and shown(rows) == expected
+            and len(rows) == 6
+            and page.get_by_role("heading", name=TODO_HEADING, exact=True).count() == 1
+            and data["checkedIds"] == []
+        )
+        return ok, (
+            f"read straight after the one click on \"{BUTTON_WORDS}\", week on screen: "
+            f"{week_line()}; headings on the page in order: {headings}; saved items: "
+            f"{len(data['items'])}, of them action needed: {len(action)}; the to-do list "
+            f"on screen, in order: {[' / '.join(row['lines']) for row in rows]}; the same "
+            f"as worked out here from what is saved (action needed, a date, not \"not "
+            f"applicable\", soonest first), lines, tag colors and checkmarks: "
+            f"{'yes' if shown(rows) == expected else 'no'}"
+        )
+
+    step("after loading the samples the to-do list holds exactly the saved action items "
+         "that have a date and are not \"Not applicable\", soonest first, each with its "
+         "due day, its source and its child tags (owner ruling: every week, soonest "
+         "first)", list_as_saved)
+
+    def one_todo(title, wanted_words, due, child):
+        rows = with_title(kept["first"], title)
+        color = [hex_to_rgb(c["color"]) for c in saved()["children"] if c["name"] == child]
+        row = rows[0] if rows else None
+        tags = [(tag["name"], tag["color"]) for tag in row["tags"]] if row else []
+        ok = (
+            len(rows) == 1
+            and all(words in title.lower() for words in wanted_words)
+            and f"Due {due}" in row["lines"]
+            and len(color) == 1 and tags == [(child, color[0])]
+            and all(tag["shown"] for tag in row["tags"])
+            and row["boxes"] == 1
+        )
+        return ok, (
+            f"to-dos with the saved title \"{title}\": {len(rows)}; its lines on screen: "
+            f"{' / '.join(row['lines']) if row else 'not found'}; its tags as (name, "
+            f"color): {tags}; {child}'s saved color: {color}"
+        )
+
+    step("the to-do list shows the permission slip and $8 with the due date Friday, "
+         "January 15 and Lily's tag in Lily's color (Done means 1; the saved title "
+         "counts as a yes by the owner's ruling)",
+         lambda: one_todo(PERMISSION_SLIP, ["permission slip", "$8"],
+                          "Friday, January 15, 2027", "Lily"))
+
+    step("the to-do list shows the 7th grade immunization records with the due date "
+         "Friday, January 29 and Ava's tag in Ava's color (Done means 2; the saved "
+         "title counts as a yes by the owner's ruling)",
+         lambda: one_todo(IMMUNIZATION, ["immunization records"],
+                          "Friday, January 29, 2027", "Ava"))
+
+    def field_trip_apart():
+        friday_15 = items_under(page, "Friday, January 15")
+        next_arrow().click()
+        wait_for_week(NEXT_WEEK_LINE)
+        friday_22 = items_under(page, "Friday, January 22")
+        rows = todos()
+        trip = [i for i in friday_22 if i["title"] == FIELD_TRIP]
+        slip = with_title(rows, PERMISSION_SLIP)
+        ok = (
+            len(trip) == 1 and [t["name"] for t in trip[0]["tags"]] == ["Lily"]
+            and not with_title(rows, FIELD_TRIP)
+            and not any("Science Discovery Museum" in row["text"] for row in rows)
+            and len(slip) == 1 and "Due Friday, January 15, 2027" in slip[0]["lines"]
+            and PERMISSION_SLIP not in [i["title"] for i in friday_22]
+            and [i["title"] for i in friday_15].count(PERMISSION_SLIP) == 1
+            and FIELD_TRIP not in [i["title"] for i in friday_15]
+            and shown(rows) == shown(kept["first"])
+        )
+        previous_arrow().click()
+        wait_for_week(WEEK_LINE)
+        return ok, (
+            f"in the week of January 11, under Friday, January 15: "
+            f"{[i['title'] for i in friday_15]}; one click on the next arrow, under "
+            f"Friday, January 22: {[i['title'] for i in friday_22]}; to-dos named like "
+            f"the field trip itself: {len(with_title(rows, FIELD_TRIP))}; the permission "
+            f"slip in the to-do list: {' / '.join(slip[0]['lines']) if slip else 'not found'}"
+        )
+
+    step("the field trip itself is in the weekly view under Friday, January 22 and is "
+         "not a to-do; the permission slip is a separate line, due Friday, January 15 "
+         "(Done means 3, trap 9)", field_trip_apart)
+
+    def same_in_every_week():
+        seen_weeks = []
+        same = []
+        for _ in range(2):
+            previous_arrow().click()
+        wait_for_week("Monday, December 28, 2026 to Sunday, January 3, 2027")
+        for _ in range(8):
+            rows = todos()
+            seen_weeks.append(week_line())
+            same.append(shown(rows) == shown(kept["first"]))
+            next_arrow().click()
+            page.wait_for_function(
+                "line => document.querySelector('section[aria-labelledby=\"week-heading\"] p')"
+                ".innerText.trim() !== line", arg=seen_weeks[-1])
+        set_week("2027-01-11")
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        back = shown(todos()) == shown(kept["first"])
+        ok = all(same) and len(set(seen_weeks)) == 8 and back and week_line() == WEEK_LINE
+        return ok, (
+            f"the to-do list read in {len(seen_weeks)} weeks reached with the arrows, "
+            f"from \"{seen_weeks[0]}\" to \"{seen_weeks[-1]}\": the same six to-dos in "
+            f"the same order in each: {same}; back in the week of January 11 after a "
+            f"reload, the same: {'yes' if back else 'no'}"
+        )
+
+    step("the to-do list does not change with the week on screen (owner ruling of "
+         "December 29, 2026)", same_in_every_week)
+
+    def undated_stay_in_reminders():
+        data = saved()
+        undated = [i["title"] for i in data["items"]
+                   if i.get("actionNeeded") is True and not i.get("date")]
+        reminders = [i["title"] for i in items_in_list(page, REMINDERS_WORD)]
+        words = todo_section().inner_text()
+        in_todo = [title for title in undated if title in words]
+        ok = len(undated) == 2 and reminders == undated and not in_todo
+        return ok, (
+            f"saved action items with no date: {undated}; in the Reminders section: "
+            f"{reminders}; of them named in the to-do section: {in_todo or 'none'}"
+        )
+
+    step("an action item with no date stays in Reminders only: the sneakers item and "
+         "the sports physical are not in the to-do list (owner ruling of December 28, "
+         "2026; item rules)", undated_stay_in_reminders)
+
+    def no_not_applicable():
+        data = saved()
+        marked = [i for i in data["items"] if i.get("notApplicable") is True]
+        marked_action = [i["title"] for i in marked if i.get("actionNeeded") is True]
+        rows = todos()
+        words = todo_section().inner_text()
+        named = [i["title"] for i in marked if i["title"] in words]
+        labels = todo_section().locator("[data-not-applicable-label]").count()
+        greyed = [row["title"] for row in rows if row["strength"] < 1]
+        untagged = [row["title"] for row in rows if not row["tags"]]
+        # The one sample item that needs action and is "not applicable"
+        # is still on the page, under its day, with its label.
+        set_week("2027-02-01")
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        monday = items_under(page, "Monday, February 1")
+        in_week = [(i["title"], [one["text"] for one in i["not_applicable"]]) for i in monday]
+        still_out = KINDERGARTEN not in todo_section().inner_text()
+        set_week("2027-01-11")
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        ok = (
+            marked_action == [KINDERGARTEN]
+            and not named and labels == 0 and NOT_APPLICABLE_WORDS not in words
+            and not greyed and not untagged
+            and (KINDERGARTEN, [NOT_APPLICABLE_WORDS]) in in_week
+            and still_out
+        )
+        return ok, (
+            f"saved items marked \"not applicable\": {[i['title'] for i in marked]}; of "
+            f"them action needed: {marked_action}; of them named in the to-do section: "
+            f"{named or 'none'}; \"Not applicable\" labels in the to-do section: {labels}; "
+            f"greyed to-dos: {greyed or 'none'}; to-dos with no child tag: "
+            f"{untagged or 'none'}; in the week of February 1, under Monday, February 1, "
+            f"as (title, labels): {in_week}"
+        )
+
+    step("no item marked \"Not applicable\" is in the to-do list: kindergarten "
+         "registration needs action, is \"Not applicable\", stays in the week with its "
+         "label, and is not a to-do (Done means 6)", no_not_applicable)
+
+    # ----- The checkboxes (Done means 4) -----
+
+    def one_box_each():
+        rows = todos()
+        screen = widths()
+        on_page = page.locator('input[type="checkbox"]').count()
+        outside = checkboxes_outside_todo(page)
+        by_name = [
+            todo_section().get_by_role("checkbox", name=row["title"], exact=True).count()
+            for row in rows
+        ]
+        bad = state_faults(rows) + fit_faults(rows, screen["screen"])
+        sizes = sorted({f"{round(row['box']['width'])}x{round(row['box']['height'])}"
+                        for row in rows if row["box"]})
+        ok = (
+            len(rows) == 6 and [row["boxes"] for row in rows] == [1] * 6
+            and on_page == 6 and outside == 0
+            and by_name == [1] * 6
+            and not checked_titles(rows)
+            and DONE_WORD not in todo_section().inner_text()
+            and not bad
+            and screen["page"] <= screen["screen"]
+        )
+        return ok, (
+            f"to-dos: {len(rows)}; checkboxes in each: {[row['boxes'] for row in rows]}; "
+            f"checkboxes on the whole page: {on_page}; outside the to-do section: "
+            f"{outside}; checkboxes found by the title of their to-do: {by_name}; checked "
+            f"at the start: {checked_titles(rows) or 'none'}; checkbox sizes in pixels: "
+            f"{sizes}; faults: {bad or 'none'}; page {screen['page']}, screen "
+            f"{screen['screen']}"
+        )
+
+    step(f"each to-do has one checkbox, named by its title, none is checked at the "
+         f"start, and the list fits at {PHONE_WIDTH} pixels wide (Done means 4)",
+         one_box_each)
+
+    def checking_shows_done():
+        box_of(PERMISSION_SLIP).click()
+        todo_section().locator("[data-done-label]").first.wait_for()
+        rows = todos()
+        kept["checked_rows"] = rows
+        data = saved()
+        slip = with_title(rows, PERMISSION_SLIP)
+        bad = state_faults(rows) + fit_faults(rows, widths()["screen"])
+        ok = (
+            checked_titles(rows) == [PERMISSION_SLIP]
+            and len(slip) == 1 and slip[0]["done_words"] == [DONE_WORD]
+            and slip[0]["crossed"] == [PERMISSION_SLIP] and slip[0]["mark"] == "yes"
+            and data["checkedIds"] == [slip_id()]
+            and shown(rows) == expected_todos(data, data["checkedIds"])
+            and len(rows) == 6 and not bad
+        )
+        SCREENSHOT.parent.mkdir(exist_ok=True)
+        page.screenshot(path=str(SCREENSHOT), full_page=True)
+        return ok, (
+            f"after one click on the checkbox of the permission slip: checked to-dos: "
+            f"{checked_titles(rows)}; its lines: "
+            f"{' / '.join(slip[0]['lines']) if slip else 'not found'}; the written word "
+            f"beside the title: {slip[0]['done_words'] if slip else '?'}; words crossed "
+            f"out: {slip[0]['crossed'] if slip else '?'}; the other five as before: "
+            f"{'yes' if shown(rows) == expected_todos(data, data['checkedIds']) else 'no'}; "
+            f"saved checkmarks: {data['checkedIds']}; faults: {bad or 'none'}; screenshot "
+            f"taken with the checked to-do on screen"
+        )
+
+    step("checking a to-do shows it as done, with the written word \"Done\" and a "
+         "crossed-out title, not by color alone, and only that to-do changes (Done "
+         "means 4)", checking_shows_done)
+
+    def unchecking_works():
+        box_of(PERMISSION_SLIP).click()
+        todo_section().locator("[data-done-label]").first.wait_for(state="detached")
+        rows = todos()
+        data = saved()
+        bad = state_faults(rows)
+        ok = (
+            not checked_titles(rows) and shown(rows) == shown(kept["first"])
+            and data["checkedIds"] == []
+            and DONE_WORD not in todo_section().inner_text() and not bad
+        )
+        return ok, (
+            f"after a second click on the same checkbox: checked to-dos: "
+            f"{checked_titles(rows) or 'none'}; the list is as it was before the first "
+            f"click: {'yes' if shown(rows) == shown(kept['first']) else 'no'}; the word "
+            f"\"Done\" in the to-do section: "
+            f"{'yes' if DONE_WORD in todo_section().inner_text() else 'no'}; saved "
+            f"checkmarks: {data['checkedIds']}; faults: {bad or 'none'}"
+        )
+
+    step("unchecking works: the to-do is no longer shown as done, and the checkmark is "
+         "no longer saved (Done means 4)", unchecking_works)
+
+    def title_and_keyboard():
+        # A click on the words of the title, not on the box.
+        todo_section().get_by_text(IMMUNIZATION, exact=True).click()
+        todo_section().locator("[data-done-label]").first.wait_for()
+        by_title = checked_titles(todos())
+        # The keyboard: the space bar on the box that has the focus.
+        first = kept["first"][0]["title"]
+        box_of(first).focus()
+        page.keyboard.press("Space")
+        todo_section().locator("[data-done-label]").nth(1).wait_for()
+        by_key = checked_titles(todos())
+        saved_two = saved()["checkedIds"]
+        page.keyboard.press("Space")
+        todo_section().locator("[data-done-label]").nth(1).wait_for(state="detached")
+        box_of(IMMUNIZATION).click()
+        todo_section().locator("[data-done-label]").first.wait_for(state="detached")
+        end = checked_titles(todos())
+        ok = (
+            by_title == [IMMUNIZATION] and by_key == [first, IMMUNIZATION]
+            and len(saved_two) == 2 and not end and saved()["checkedIds"] == []
+        )
+        return ok, (
+            f"after a click on the words of the immunization to-do: checked "
+            f"{by_title}; then the space bar on the checkbox of \"{first}\": checked "
+            f"{by_key}, saved checkmarks: {saved_two}; the space bar again and one more "
+            f"click: checked {end or 'none'}, saved checkmarks: {saved()['checkedIds']}"
+        )
+
+    step("a click on the title of a to-do checks it, and the space bar checks and "
+         "unchecks the box that has the focus", title_and_keyboard)
+
+    # ----- Close the tab, open the page again (Done means 5) -----
+
+    def closed_tab_still_checked():
+        context = page.context
+        tab_errors = []
+
+        def watch(tab):
+            tab.on("request", lambda request: requests_seen.append((request.method, request.url)))
+            tab.on("websocket", lambda ws: requests_seen.append(("WEBSOCKET", ws.url)))
+            tab.on("pageerror", lambda error: tab_errors.append(f"page error: {error}"))
+            tab.on("console", lambda message: tab_errors.append(f"console error: {message.text}")
+                   if message.type == "error" else None)
+
+        def open_app(tab):
+            tab.goto(URL, wait_until="load")
+            tab.wait_for_load_state("networkidle")
+            tab.get_by_role("form", name="Add a child").wait_for()
+            tab.get_by_role("list", name=TODO_HEADING, exact=True).wait_for()
+
+        # The first tab leaves the app, so that after the second tab is
+        # closed no tab of this browser shows the app.
+        page.goto("about:blank")
+        second = context.new_page()
+        watch(second)
+        open_app(second)
+        before = checked_titles(todos_on(second))
+        box_of(PERMISSION_SLIP, second).click()
+        todo_section_on(second).locator("[data-done-label]").first.wait_for()
+        in_second = checked_titles(todos_on(second))
+        saved_second = saved_on(second)["checkedIds"]
+        second.close()
+        showing_app = [tab.url for tab in context.pages if tab.url.startswith(URL)]
+        third = context.new_page()
+        watch(third)
+        open_app(third)
+        rows = todos_on(third)
+        data = saved_on(third)
+        slip = with_title(rows, PERMISSION_SLIP)
+        bad = state_faults(rows)
+        ok = (
+            not before and in_second == [PERMISSION_SLIP]
+            and not showing_app
+            and checked_titles(rows) == [PERMISSION_SLIP]
+            and len(slip) == 1 and slip[0]["checked"] is True
+            and slip[0]["done_words"] == [DONE_WORD]
+            and slip[0]["crossed"] == [PERMISSION_SLIP]
+            and data["checkedIds"] == saved_second and len(saved_second) == 1
+            and shown(rows) == expected_todos(data, data["checkedIds"]) and len(rows) == 6
+            and not bad and not tab_errors
+        )
+        detail = (
+            f"in a second tab of the same browser: checked before the click: "
+            f"{before or 'none'}; after one click on the checkbox of the permission "
+            f"slip: {in_second}, saved checkmarks: {saved_second}; that tab was closed; "
+            f"tabs still showing the app: {len(showing_app)}; the app opened again in a "
+            f"new tab, with nothing clicked: checked {checked_titles(rows)}; the "
+            f"permission slip there: {' / '.join(slip[0]['lines']) if slip else 'not found'}; "
+            f"words crossed out: {slip[0]['crossed'] if slip else '?'}; saved checkmarks: "
+            f"{data['checkedIds']}; the other five to-dos not checked: "
+            f"{'yes' if checked_titles(rows) == [PERMISSION_SLIP] else 'no'}; browser "
+            f"errors in the two tabs: {tab_errors or 'none'}; faults: {bad or 'none'}"
+        )
+        third.close()
+        # The first tab comes back to the app for the checks that follow.
+        page.goto(URL, wait_until="load")
+        page.wait_for_load_state("networkidle")
+        page.get_by_role("form", name="Add a child").wait_for()
+        return ok, detail
+
+    step("I check the permission slip, close the browser tab, open the page again, and "
+         "it is still checked (Done means 5)", closed_tab_still_checked)
+
+    def reload_and_weeks_keep_it():
+        reload()
+        page.get_by_role("list", name=TODO_HEADING, exact=True).wait_for()
+        after_reload = checked_titles(todos())
+        next_arrow().click()
+        wait_for_week(NEXT_WEEK_LINE)
+        other_week = checked_titles(todos())
+        previous_arrow().click()
+        wait_for_week(WEEK_LINE)
+        ok = after_reload == [PERMISSION_SLIP] and other_week == [PERMISSION_SLIP]
+        return ok, (
+            f"back in the first tab, after a reload: checked {after_reload}; with the "
+            f"week of January 18 on screen: checked {other_week}"
+        )
+
+    step("the checkmark is also still there after a reload and when another week is on "
+         "screen", reload_and_weeks_keep_it)
+
+    # ----- The owner's ruling, choice (a): the family changes -----
+
+    def change_grade(name, grade):
+        page.get_by_role("button", name=f"Change {name}", exact=True).click()
+        form = page.get_by_role("form", name=f"Change {name}")
+        form.get_by_label("Grade").select_option(label=grade)
+        form.get_by_role("button", name="Save changes").click()
+        form.wait_for(state="detached")
+
+    def titles(rows):
+        return [row["title"] for row in rows]
+
+    def grade_change_follows():
+        before = todos()
+        change_grade("Ava", "8th grade")
+        eighth = todos()
+        data_eighth = saved()
+        labels = todo_section().locator("[data-not-applicable-label]").count()
+        boxes = page.locator('input[type="checkbox"]').count()
+        change_grade("Ava", "7th grade")
+        back = todos()
+        ok = (
+            IMMUNIZATION in titles(before) and len(before) == 6
+            and titles(eighth) == [t for t in titles(before) if t != IMMUNIZATION]
+            and shown(eighth) == expected_todos(data_eighth, data_eighth["checkedIds"])
+            and labels == 0 and boxes == 5
+            and shown(back) == shown(before)
+            and len(saved()["items"]) == 27
+        )
+        return ok, (
+            f"with Ava in 7th grade: {len(before)} to-dos; with Ava changed to 8th grade "
+            f"in the family list, no reload: {titles(eighth)}; \"Not applicable\" labels "
+            f"in the to-do section: {labels}; checkboxes on the page: {boxes}; changed "
+            f"back: the same as at first: {'yes' if shown(back) == shown(before) else 'no'}; "
+            f"items saved: {len(saved()['items'])}"
+        )
+
+    step("a \"Not applicable\" item is never in the to-do list, also after a family "
+         "change: with Ava in 8th grade the 7th grade immunization records leave the "
+         "list at once; changed back, they return (owner rulings; item rules)",
+         grade_change_follows)
+
+    def removed_child_follows():
+        before = todos()
+        page.get_by_role("button", name="Remove Lily", exact=True).click()
+        page.get_by_role("group", name="Remove Lily?").get_by_role("button", name="Yes, remove").click()
+        family_row("Lily").wait_for(state="detached")
+        after = todos()
+        data = saved()
+        labels = todo_section().locator("[data-not-applicable-label]").count()
+        lily_tags = [row["title"] for row in after if "Lily" in [t["name"] for t in row["tags"]]]
+        maple = [row["title"] for row in after if "Maple Grove Elementary" in row["lines"]]
+        boxes = page.locator('input[type="checkbox"]').count()
+        # Lily is added again, the way she is in the samples.
+        form = page.get_by_role("form", name="Add a child")
+        form.get_by_label("Name").fill("Lily")
+        form.get_by_label("Grade").select_option(label="3rd grade")
+        form.get_by_label("School").fill("Maple Grove Elementary")
+        form.get_by_label("Color").select_option(label="Teal")
+        form.get_by_role("button", name="Add child").click()
+        family_row("Lily").wait_for()
+        back = todos()
+        kept["checked_after_family_change"] = checked_titles(back)
+        ok = (
+            shown(after) == expected_todos(data, data["checkedIds"])
+            and len(after) == 4 and not lily_tags and not maple
+            and labels == 0 and boxes == 4
+            and all([t["name"] for t in row["tags"]] == ["Ava"] for row in after)
+            and len(data["items"]) == 27
+            and titles(back) == titles(before)
+            # Lily is now the last child in the family list, so on an item
+            # for both children her tag comes after Ava's. Which tags an
+            # item has is compared, not their order.
+            and [sorted(t["name"] for t in row["tags"]) for row in back]
+            == [sorted(t["name"] for t in row["tags"]) for row in before]
+        )
+        return ok, (
+            f"with Lily removed, no reload: to-dos {titles(after)}; to-dos from Maple "
+            f"Grove Elementary, which no child attends now: {maple or 'none'}; to-dos "
+            f"with Lily's tag: {lily_tags or 'none'}; tags on the rest: "
+            f"{sorted({tuple(t['name'] for t in row['tags']) for row in after})}; \"Not "
+            f"applicable\" labels in the to-do section: {labels}; checkboxes on the page: "
+            f"{boxes}; items saved: {len(data['items'])}; with Lily added again: "
+            f"{len(back)} to-dos, the same titles and tags as before: "
+            f"{'yes' if titles(back) == titles(before) else 'no'}. As built, for the "
+            f"owner to read (the Builder's question 7): the permission slip, checked "
+            f"before Lily was removed, is "
+            f"{'still checked' if PERMISSION_SLIP in checked_titles(back) else 'not checked'} "
+            f"after she is added again"
+        )
+
+    step("with Lily removed, the to-dos of her school leave the list at once and no "
+         "item is deleted; with Lily added again they return (owner ruling, choice "
+         "(a); a school no child attends)", removed_child_follows)
+
+    def samples_again_empty_the_checkmarks():
+        had = saved()["checkedIds"]
+        sample_button().click()
+        page.get_by_role("group", name=QUESTION).get_by_role("button", name="Yes, replace").click()
+        page.get_by_role("group", name=QUESTION).wait_for(state="detached")
+        page.get_by_role("list", name="Days of the week").wait_for()
+        rows = todos()
+        ok = (
+            len(had) == 1 and not checked_titles(rows) and saved()["checkedIds"] == []
+            and shown(rows) == shown(kept["first"])
+        )
+        return ok, (
+            f"saved checkmarks before: {had}; after \"{BUTTON_WORDS}\" and \"Yes, "
+            f"replace\": checked to-dos: {checked_titles(rows) or 'none'}; saved "
+            f"checkmarks: {saved()['checkedIds']}; the list is the first list again: "
+            f"{'yes' if shown(rows) == shown(kept['first']) else 'no'}"
+        )
+
+    step("loading the samples again leaves no to-do checked (owner ruling of December "
+         "28, 2026)", samples_again_empty_the_checkmarks)
+
+    # ----- A made-up family and made-up items, so a typed-in answer would show -----
+
+    def made_up_item(item_id, title, source, date, **more):
+        item = {
+            "id": item_id,
+            "title": title,
+            "date": date,
+            "endDate": None,
+            "startTime": None,
+            "endTime": None,
+            "kind": "deadline",
+            "actionNeeded": True,
+            "source": source,
+            "forWhom": "all",
+            "onlyIf": False,
+            "onlyIfCondition": None,
+            "originalSentence": f"{title} is a made-up to-do, written for this check only.",
+            # No tag and no mark is saved. The page has to work them out.
+            "childNames": [],
+            "notApplicable": False,
+            "conflictsWith": [],
+        }
+        item.update(more)
+        return item
+
+    LATE, UNDATED, PAY = "Made-up form due next year", "Made-up thing with no day", "Made-up fee due"
+    WATCH, FAR, NINE = "Made-up evening to watch", "Made-up form for another school", "Made-up 9th grade form"
+    BOOK, EARLY, SURVEY = "Made-up book to return", "Made-up slip due", "Made-up area survey"
+    NO_SUCH, STORM, CAMP = "Made-up form due on a day that does not exist", "Made-up storm form", "Made-up camp forms"
+    STORM_WORDS = "a made-up storm closes the school"
+
+    def made_up_todos():
+        birch, stone, district = "Birch Lane School", "Stone Bridge School", "Area Q Schools"
+        data = {
+            "children": [
+                {"name": "Juno", "grade": "2", "school": birch, "color": "#BE185D"},
+                {"name": "Milo", "grade": "5", "school": stone, "color": "#1D4ED8"},
+            ],
+            "districtSources": [district],
+            # Saved out of date order on purpose.
+            "items": [
+                made_up_item("t-late", LATE, birch, "2032-01-05"),
+                made_up_item("t-undated", UNDATED, birch, None, kind="reminder"),
+                made_up_item("t-pay", PAY, birch, "2031-05-08"),
+                made_up_item("t-watch", WATCH, birch, "2031-05-07", kind="event",
+                             actionNeeded=False),
+                made_up_item("t-far", FAR, "Far Hill School", "2031-05-07"),
+                made_up_item("t-book", BOOK, stone, "2031-05-08", kind="reminder"),
+                made_up_item("t-nine", NINE, stone, "2031-05-06", forWhom=["9"]),
+                made_up_item("t-early", EARLY, stone, "2031-04-28", forWhom=["5"]),
+                made_up_item("t-survey", SURVEY, district, "2031-05-09"),
+                made_up_item("t-no-such", NO_SUCH, birch, "2031-02-31"),
+                made_up_item("t-storm", STORM, stone, "2031-05-12",
+                             onlyIf=True, onlyIfCondition=STORM_WORDS),
+                made_up_item("t-camp", CAMP, birch, "2031-05-05", endDate="2031-05-07"),
+            ],
+            # One checkmark is saved ahead, for the to-do of next year.
+            "checkedIds": ["t-late"],
+        }
+        page.evaluate("([key, text]) => window.localStorage.setItem(key, text)",
+                      [STORAGE_KEY, json.dumps(data)])
+        set_week("2031-05-05")
+        reload()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        # One change in the family section: Juno's color. The page then
+        # works the tags and the marks out again by its plain code.
+        page.get_by_role("button", name="Change Juno", exact=True).click()
+        form = page.get_by_role("form", name="Change Juno")
+        form.get_by_label("Color").select_option(label="Green")
+        form.get_by_role("button", name="Save changes").click()
+        form.wait_for(state="detached")
+        rows = todos()
+        kept["made_up"] = rows
+        now = saved()
+        juno = [hex_to_rgb(c["color"]) for c in now["children"] if c["name"] == "Juno"][0]
+        milo = hex_to_rgb("#1D4ED8")
+        wanted = [
+            ([EARLY, "Due Monday, April 28, 2031", stone, "Milo"], [("Milo", milo)], False),
+            ([CAMP, "Due Monday, May 5, 2031", birch, "Juno"], [("Juno", juno)], False),
+            ([PAY, "Due Thursday, May 8, 2031", birch, "Juno"], [("Juno", juno)], False),
+            ([BOOK, "Due Thursday, May 8, 2031", stone, "Milo"], [("Milo", milo)], False),
+            ([SURVEY, "Due Friday, May 9, 2031", district, "Juno", "Milo"],
+             [("Juno", juno), ("Milo", milo)], False),
+            ([STORM, f"{ONLY_IF_WORDS} {STORM_WORDS}", "Due Monday, May 12, 2031", stone, "Milo"],
+             [("Milo", milo)], False),
+            ([f"{LATE} {DONE_WORD}", "Due Monday, January 5, 2032", birch, "Juno"],
+             [("Juno", juno)], True),
+        ]
+        reminders = [i["title"] for i in items_in_list(page, REMINDERS_WORD)]
+        words = todo_section().inner_text()
+        left_out = [t for t in (UNDATED, WATCH, FAR, NINE, NO_SUCH) if t in words]
+        screen = widths()
+        bad = state_faults(rows) + fit_faults(rows, screen["screen"])
+        box_count = page.locator('input[type="checkbox"]').count()
+        ok = (
+            week_line() == "Monday, May 5 to Sunday, May 11, 2031"
+            and shown(rows) == wanted
+            and shown(rows) == expected_todos(now, now["checkedIds"])
+            and not left_out
+            and reminders == [UNDATED, NO_SUCH]
+            and juno != hex_to_rgb("#BE185D")
+            and todo_section().locator("[data-not-applicable-label]").count() == 0
+            and box_count == 7
+            and checkboxes_outside_todo(page) == 0
+            and now["checkedIds"] == ["t-late"] and len(now["items"]) == 12
+            and not bad and screen["page"] <= screen["screen"]
+        )
+        return ok, (
+            f"week on screen: {week_line()}; after one change in the family section "
+            f"(Juno's color), with no reload, the to-do list in order: "
+            f"{[' / '.join(row['lines']) for row in rows]}; as expected, lines, tag "
+            f"colors and checkmarks: {'yes' if shown(rows) == wanted else 'no'}; made-up "
+            f"items that must be left out and are named in the to-do section (no date, "
+            f"no action, another school, 9th grade, a day that does not exist): "
+            f"{left_out or 'none'}; in Reminders: {reminders}; checkboxes on the page: "
+            f"{box_count}; faults: {bad or 'none'}; "
+            f"page {screen['page']}, screen {screen['screen']}"
+        )
+
+    step("with a made-up family and made-up items saved out of order and with no mark: "
+         "the to-do list holds only the action items with a real date that are for a "
+         "child of the family, soonest first across weeks and years; a checkmark saved "
+         "ahead shows as done (owner rulings, item rules)", made_up_todos)
+
+    def made_up_check_and_reload():
+        box_of(PAY).click()
+        page.wait_for_function(
+            "() => document.querySelectorAll('section[aria-labelledby=\"todo-heading\"] "
+            "[data-done-label]').length === 2")
+        clicked = checked_titles(todos())
+        reload()
+        page.get_by_role("list", name=TODO_HEADING, exact=True).wait_for()
+        rows = todos()
+        ids = saved()["checkedIds"]
+        box_of(LATE).click()
+        page.wait_for_function(
+            "() => document.querySelectorAll('section[aria-labelledby=\"todo-heading\"] "
+            "[data-done-label]').length === 1")
+        end = checked_titles(todos())
+        ok = (
+            clicked == [PAY, LATE] and checked_titles(rows) == [PAY, LATE]
+            and sorted(ids) == ["t-late", "t-pay"] and not state_faults(rows)
+            and end == [PAY] and saved()["checkedIds"] == ["t-pay"]
+        )
+        return ok, (
+            f"one click on \"{PAY}\": checked {clicked}; after a reload: checked "
+            f"{checked_titles(rows)}, saved checkmarks: {ids}; one click on the to-do "
+            f"that was saved as checked: checked {end}, saved checkmarks: "
+            f"{saved()['checkedIds']}"
+        )
+
+    step("a made-up to-do can be checked, is still checked after a reload, and a to-do "
+         "saved as checked can be unchecked", made_up_check_and_reload)
+
+    def notes_for_the_owner():
+        rows = kept.get("made_up", [])
+        storm = with_title(rows, STORM)
+        camp = with_title(rows, CAMP)
+        book = with_title(rows, BOOK)
+        # This line only writes down what was seen. It fails only when the
+        # made-up to-dos could not be read at all, so there is nothing to
+        # write down.
+        return bool(rows), (
+            f"as built, and for the owner to rule on. The Builder's question 5: an item "
+            f"is a to-do when its saved \"action needed\" is yes, whatever its kind; the "
+            f"made-up reminder with a date is "
+            f"{'in' if book else 'not in'} the list. Question 6: the made-up \"only if\" "
+            f"action item is {'in' if storm else 'not in'} the list"
+            f"{', with the line ' + repr(storm[0]['only_if']) if storm else ''}. Question "
+            f"8: the made-up action item that runs from May 5 to May 7 is listed "
+            f"{len(camp)} time(s), as "
+            f"{' / '.join(camp[0]['lines']) if camp else 'not found'}"
+        )
+
+    step("for the owner to read, not a check of the task: a reminder with a date, an "
+         "\"only if\" action item, and an action item over several days in the to-do "
+         "list", notes_for_the_owner)
+
+    # ----- Nothing of a later task, and nothing sent anywhere -----
+
+    def nothing_built_ahead():
+        body = page.inner_text("body")
+        paste = page.locator("textarea").count()
+        passcode = page.locator('input[type="password"]').count()
+        buttons = week_section().get_by_role("button").count()
+        clear = body.count("Clear the app")
+        outside = checkboxes_outside_todo(page)
+        ok = paste == 0 and passcode == 0 and buttons == 2 and clear == 0 and outside == 0
+        return ok, (
+            f"paste boxes: {paste}; passcode boxes: {passcode}; buttons in the week "
+            f"section: {buttons} (the two arrows); the words \"Clear the app\" on the "
+            f"page: {clear}; checkboxes outside the to-do section: {outside}"
+        )
+
+    step("nothing is built ahead on screen: no paste box, no passcode box, no \"Clear "
+         "the app\", and no checkbox outside the to-do list", nothing_built_ahead)
+
+    def nothing_sent():
+        sent = requests_seen[kept["requests_at_start"]:]
+        api = [f"{method} {url}" for method, url in sent
+               if urlsplit(url).path.startswith("/api")]
+        not_get = [
+            f"{method} {url}" for method, url in sent
+            if method != "GET"
+            and not (method == "WEBSOCKET" and urlsplit(url).path.startswith("/_next/"))
+        ]
+        other = [url for _, url in sent if is_other_address(url)]
+        first_parts = sorted({urlsplit(url).path.split("/")[1] for _, url in sent
+                              if urlsplit(url).path.startswith("/")})
+        ok = not api and not not_get and not other
+        return ok, (
+            f"requests since the first Task 16 step, in all three tabs: {len(sent)}, all "
+            f"of them page loads of this computer's own app (first part of each path: "
+            f"{first_parts}); to an /api address: {api or 'none'}; not a plain GET: "
+            f"{not_get or 'none'}; to another address: {other or 'none'}"
+        )
+
+    step("checking and unchecking a to-do, and changing the family, sends nothing to a "
+         "server", nothing_sent)
 
     return results
 
@@ -4682,9 +5786,17 @@ def run_checks():
         # The Chrome already installed on this computer. Nothing is downloaded.
         browser = p.chromium.launch(channel="chrome", headless=True)
         try:
-            page = browser.new_page(
+            # Changed in Task 16, try 1. Before, the page was opened with
+            # browser.new_page(viewport=...). Chrome then refuses a second
+            # tab beside it ("Please use browser.new_context()"), and the
+            # Task 16 check "close the browser tab, open the page again"
+            # needs a second and a third tab that share the same browser
+            # storage. The page is now opened in a context made by hand,
+            # with the same phone-size screen. Nothing else is different.
+            context = browser.new_context(
                 viewport={"width": PHONE_WIDTH, "height": PHONE_HEIGHT}
             )
+            page = context.new_page()
             page.on("console", on_console)
             page.on("pageerror", lambda error: errors.append(f"page error: {error}"))
             page.on("request", on_request)
@@ -4728,6 +5840,8 @@ def run_checks():
             task_results += conflict_flag_checks(page, requests_seen)
             # Task 15 comes after Task 14, and also starts by emptying the storage.
             task_results += reminders_and_labels_checks(page, requests_seen)
+            # Task 16 comes after Task 15, and also starts by emptying the storage.
+            task_results += todo_checks(page, requests_seen)
         finally:
             browser.close()
 

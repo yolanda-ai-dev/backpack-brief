@@ -361,7 +361,13 @@ These are gaps the spec does not fill. None is big enough to be one of the three
 - **Trap affected:** 9 Deadline apart from event.
 - **Depends on:** Tasks 9, 13.
 - **Needs the owner's yes first:** No.
-- **Status:** todo
+- **Status:** done
+
+## Next version
+
+Added by the team lead on December 29, 2026, by the owner's ruling: version 1.0 is Tasks 1 to 16. Tasks 17 to 22 below are moved here unchanged and are not started.
+
+The look-alike merge task also belongs here. It has no task text yet: it waits for a Plan v2 from the Planner. The owner's ruling for it is in `work/status.md` under "Approved by the owner" (December 28, 2026, "The look-alike merge").
 
 ### Task 17: "Clear the app" button
 
