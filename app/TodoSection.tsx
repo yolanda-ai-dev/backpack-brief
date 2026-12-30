@@ -40,7 +40,7 @@ export default function TodoSection({
 
   return (
     <section aria-labelledby="todo-heading" className="mt-6 w-full max-w-2xl">
-      <h2 id="todo-heading" className="text-xl font-semibold">
+      <h2 id="todo-heading" className="border-l-4 border-accent pl-3 text-xl font-semibold tracking-tight">
         To-do list
       </h2>
 
@@ -49,7 +49,7 @@ export default function TodoSection({
       ) : (
         <>
           <p className="mt-1 text-sm">Things to do from every week, soonest first.</p>
-          <ul aria-label="To-do list" className="mt-3 space-y-2 rounded border border-gray-400 p-3">
+          <ul aria-label="To-do list" className="mt-3 space-y-4 rounded-xl border border-line bg-surface p-4 shadow-sm">
             {todos.map((item) => {
               const done = isChecked(checkedIds, item.id);
               const due = dueWords(item);
@@ -64,7 +64,7 @@ export default function TodoSection({
                     <input
                       id={boxId}
                       type="checkbox"
-                      className="mt-1 h-6 w-6 shrink-0"
+                      className="mt-1 h-6 w-6 shrink-0 accent-teal-700"
                       checked={done}
                       onChange={() => setSaveFailed(!onToggle(item.id))}
                     />
@@ -111,7 +111,7 @@ export default function TodoSection({
                         <span
                           key={tag.name}
                           data-child-tag={tag.name}
-                          className="rounded px-2 py-0.5 text-sm font-medium text-white"
+                          className="rounded-full px-2.5 py-0.5 text-sm font-medium text-white"
                           style={{ backgroundColor: tag.color }}
                         >
                           {tag.name}

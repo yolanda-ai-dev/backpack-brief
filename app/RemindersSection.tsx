@@ -25,7 +25,7 @@ export default function RemindersSection({
 
   return (
     <section aria-labelledby="reminders-heading" className="mt-6 w-full max-w-2xl">
-      <h2 id="reminders-heading" className="text-xl font-semibold">
+      <h2 id="reminders-heading" className="border-l-4 border-accent pl-3 text-xl font-semibold tracking-tight">
         Reminders
       </h2>
 
@@ -34,7 +34,7 @@ export default function RemindersSection({
       ) : (
         <>
           <p className="mt-1 text-sm">Things to keep in mind. The newsletter gives no date for them.</p>
-          <ul aria-label="Reminders" className="mt-3 space-y-2 rounded border border-gray-400 p-3">
+          <ul aria-label="Reminders" className="mt-3 space-y-4 rounded-xl border border-line bg-surface p-4 shadow-sm">
             {reminders.map((item) => (
               // An item with no date is on no day, so it clashes with nothing.
               <ItemCard key={item.id} item={item} family={family} clashes={[]} />

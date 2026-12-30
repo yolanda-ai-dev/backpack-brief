@@ -29,7 +29,12 @@ import TodoSection from "./TodoSection";
 import WeekView from "./WeekView";
 
 // The look of the buttons. They are tall enough to tap on a phone.
-const buttonLook = "min-h-11 rounded border border-gray-400 px-4 py-2 text-base font-medium";
+const buttonLook =
+  "min-h-11 rounded-lg border border-line bg-surface px-4 py-2 text-base font-medium shadow-sm hover:border-accent";
+
+// The look of the main button: one strong color, so it is easy to find.
+const mainButtonLook =
+  "min-h-12 rounded-lg bg-teal-700 px-5 py-3 text-base font-semibold text-white shadow-md hover:bg-teal-800";
 
 // These three small functions tell React whether the page is running in
 // the browser. While the page is being prepared on the server there is
@@ -121,16 +126,19 @@ function LoadedApp() {
   return (
     <>
       <section aria-label="Sample newsletters" className="mt-6 w-full max-w-2xl">
-        <button type="button" className={buttonLook} onClick={handleLoadClick}>
+        <button type="button" className={mainButtonLook} onClick={handleLoadClick}>
           Load sample newsletters
         </button>
+        <p className="mt-2 text-sm text-muted">
+          Sample data: three made-up newsletters from two schools and a district.
+        </p>
 
         {asking && (
           // The question asked before anything saved is replaced.
           <div
             role="group"
             aria-label="Replace what is saved with the samples?"
-            className="mt-3 rounded border border-gray-400 p-3"
+            className="mt-3 rounded-xl border border-line bg-surface p-4 shadow-sm"
           >
             <p className="font-medium">Replace what is saved with the samples?</p>
             <p className="mt-1 text-sm">

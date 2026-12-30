@@ -41,10 +41,11 @@ type FamilyProps = {
 
 // The look shared by the text boxes and the pick lists.
 const boxLook =
-  "mt-1 block w-full min-w-0 rounded border border-gray-400 bg-transparent px-3 py-2 text-base";
+  "mt-1 block w-full min-w-0 rounded-lg border border-line bg-surface px-3 py-2 text-base";
 
 // The look shared by the buttons. They are tall enough to tap on a phone.
-const buttonLook = "min-h-11 rounded border border-gray-400 px-4 py-2 text-base font-medium";
+const buttonLook =
+  "min-h-11 rounded-lg border border-line bg-surface px-4 py-2 text-base font-medium shadow-sm hover:border-accent";
 
 // The color shown when a saved color cannot be read.
 const FALLBACK_COLOR = "#6b7280";
@@ -67,7 +68,7 @@ export default function FamilySection({ family, onFamilyChange }: FamilyProps) {
 
   return (
     <section aria-labelledby="family-heading" className="mt-6 w-full max-w-2xl">
-      <h2 id="family-heading" className="text-xl font-semibold">
+      <h2 id="family-heading" className="border-l-4 border-accent pl-3 text-xl font-semibold tracking-tight">
         Family
       </h2>
       {inBrowser ? (
@@ -184,7 +185,7 @@ function FamilyEditor({ family, onFamilyChange }: FamilyProps) {
       ) : (
         <ul aria-label="Children" className="mt-4 space-y-3">
           {children.map((child, index) => (
-            <li key={`${index}-${child.name}`} className="rounded border border-gray-400 p-3">
+            <li key={`${index}-${child.name}`} className="rounded-xl border border-line bg-surface p-4 shadow-sm">
               {changingIndex === index && changeForm !== null ? (
                 <form onSubmit={handleChange} aria-label={`Change ${child.name}`} noValidate>
                   <ChildFields form={changeForm} onChange={setChangeForm} />
@@ -266,7 +267,7 @@ function FamilyEditor({ family, onFamilyChange }: FamilyProps) {
         onSubmit={handleAdd}
         aria-label="Add a child"
         noValidate
-        className="mt-6 rounded border border-gray-400 p-3"
+        className="mt-6 rounded-xl border border-line bg-surface p-4 shadow-sm"
       >
         <h3 className="text-lg font-semibold">Add a child</h3>
         <ChildFields form={newForm} onChange={setNewForm} />

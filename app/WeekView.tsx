@@ -25,7 +25,8 @@ import type { OtherItem } from "../lib/itemDisplay";
 import { dayLabel, daysOfWeek, itemsOnDay, nextWeek, previousWeek, weekLabel } from "../lib/week";
 
 // The look of the two arrows. They are tall enough to tap on a phone.
-const arrowLook = "min-h-11 rounded border border-gray-400 px-3 py-2 text-base font-medium";
+const arrowLook =
+  "min-h-11 rounded-lg border border-line bg-surface px-3 py-2 text-base font-medium shadow-sm";
 
 export default function WeekView({
   items,
@@ -46,7 +47,7 @@ export default function WeekView({
 
   return (
     <section aria-labelledby="week-heading" className="mt-6 w-full max-w-2xl">
-      <h2 id="week-heading" className="text-xl font-semibold">
+      <h2 id="week-heading" className="border-l-4 border-accent pl-3 text-xl font-semibold tracking-tight">
         Week
       </h2>
 
@@ -87,12 +88,12 @@ export default function WeekView({
             {daysOfWeek(monday).map((day) => {
               const dayItems = itemsOnDay(items, day);
               return (
-                <li key={day} className="rounded border border-gray-400 p-3">
-                  <h3 className="font-semibold">{dayLabel(day)}</h3>
+                <li key={day} className="rounded-xl border border-line bg-surface p-4 shadow-sm">
+                  <h3 className="text-lg font-semibold">{dayLabel(day)}</h3>
                   {dayItems.length === 0 ? (
                     <p className="mt-1 text-sm">Nothing on this day.</p>
                   ) : (
-                    <ul aria-label={`Items on ${dayLabel(day)}`} className="mt-2 space-y-2">
+                    <ul aria-label={`Items on ${dayLabel(day)}`} className="mt-3 space-y-4">
                       {dayItems.map((item) => (
                         <ItemCard
                           key={item.id}
@@ -145,7 +146,7 @@ export function ItemCard({
       {item.onlyIf === true && (
         <p
           data-only-if-label={item.onlyIfCondition ?? ""}
-          className="mt-1 rounded border-2 border-dashed border-gray-500 px-2 py-1 text-sm"
+          className="mt-2 rounded-lg border-2 border-dashed border-gray-500 px-2 py-1.5 text-sm"
         >
           <strong className="mr-1 rounded bg-gray-800 px-1.5 py-0.5 text-white">Only if</strong>{" "}
           {item.onlyIfCondition}
@@ -163,7 +164,7 @@ export function ItemCard({
             <span
               key={tag.name}
               data-child-tag={tag.name}
-              className="rounded px-2 py-0.5 text-sm font-medium text-white"
+              className="rounded-full px-2.5 py-0.5 text-sm font-medium text-white"
               style={{ backgroundColor: tag.color }}
             >
               {tag.name}
@@ -189,7 +190,7 @@ export function ItemCard({
         <p
           key={other.id}
           data-conflict-flag={other.title}
-          className="mt-1 rounded border-2 border-red-700 px-2 py-1 text-sm"
+          className="mt-2 rounded-lg border-2 border-red-700 px-2 py-1.5 text-sm"
         >
           <strong className="mr-1 rounded bg-red-700 px-1.5 py-0.5 text-white">Conflict</strong>{" "}
           with {other.title}
