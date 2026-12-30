@@ -31,7 +31,7 @@ Backpack Brief turns school and district newsletters into one weekly view with d
 
 ## What version 1.0 is
 
-Version 1.0 shows saved results. The results come from real AI runs on three made-up newsletters: Maple Grove Elementary, Ridgeview Middle School, and the Cedar Valley School District. The app runs on your own computer. It is not published online. Pasting your own newsletter, the "Clear the app" button, and going online are planned for the next version.
+Version 1.0 shows saved results. The results come from real AI runs on three made-up newsletters: Maple Grove Elementary, Ridgeview Middle School, and the Cedar Valley School District. The app is live at https://backpack-brief.vercel.app/ with the made-up samples. It also runs on your own computer. Pasting your own newsletter and the "Clear the app" button are planned for the next version.
 
 ## How to run it
 
