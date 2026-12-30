@@ -1,0 +1,35 @@
+"use client";
+
+// The account buttons at the top of the page. Signed out, they are
+// "Sign in" and "Sign up", and each opens Clerk's window. Signed in,
+// Clerk's round profile button takes their place. Signing in is
+// optional: nothing else in the app depends on it.
+import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
+
+// The look shared by the two buttons. They are tall enough to tap on a phone.
+const outlineLook =
+  "min-h-11 rounded-lg border border-white px-4 py-2 text-base font-medium text-white";
+const solidLook =
+  "min-h-11 rounded-lg bg-white px-4 py-2 text-base font-semibold text-teal-800";
+
+export default function AccountButtons() {
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-2">
+      <Show when="signed-out">
+        <SignInButton mode="modal">
+          <button type="button" className={outlineLook}>
+            Sign in
+          </button>
+        </SignInButton>
+        <SignUpButton mode="modal">
+          <button type="button" className={solidLook}>
+            Sign up
+          </button>
+        </SignUpButton>
+      </Show>
+      <Show when="signed-in">
+        <UserButton />
+      </Show>
+    </div>
+  );
+}
