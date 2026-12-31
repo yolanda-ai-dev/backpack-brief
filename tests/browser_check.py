@@ -10,6 +10,17 @@ What it does, in order:
   4. Saves one screenshot in tmp/browser_check.png.
   5. Stops the app, even if something went wrong on the way.
 
+Task 27, try 2: a block of checks, saved_copy_checks, for the three
+buttons of the saved copy. It runs signed out, after the Task 23 block
+and before the sign-in block, and never signs up or signs in, so it
+never sees or clicks the three buttons. It shows that signed out the
+heading "Your saved copy", the three buttons and the note are not on
+the page, and that opening the page, loading the samples, changing the
+family, checking a box and changing the week send no request to the
+saved-copy route. Its last line makes one made-up request for the
+route's address that the browser answers itself, to show that the list
+of requests would hold one. No earlier check changed.
+
 Sign-in branch check (December 29, 2026; not a task and not a try): a
 ninth block of checks, sign_in_checks, for the optional sign-in with
 Clerk on the branch clerk-sign-in. It never signs up and never signs
@@ -6555,6 +6566,257 @@ def message_words_checks(page, requests_seen):
 
 
 # ---------------------------------------------------------------------
+# Task 27: the three buttons for the saved copy. Signed out only.
+# This check never signs up and never signs in, so it never sees or
+# clicks the three buttons. It shows two things:
+#   - signed out, the heading "Your saved copy", the three buttons and
+#     the note are not on the page;
+#   - nothing leaves early: while the page is opened, the samples are
+#     loaded, the family is changed, a box is checked and the week is
+#     changed, no request goes to the saved-copy route.
+# It writes down every request of every tab of this browser, Clerk's
+# included, and looks at the address of each one.
+# Its last line shows that the list would hold such a request: the
+# check itself asks for the route's address once, and the browser is
+# told to answer that one request itself, so it never reaches the
+# app's server and no database is used.
+# ---------------------------------------------------------------------
+
+SAVED_COPY_HEADING = "Your saved copy"
+SAVED_COPY_BUTTONS = ["Save to my account", "Load my saved copy", "Delete my saved copy"]
+SAVED_COPY_NOTE = "Use made-up names only. Do not save a real child or school."
+SAVED_COPY_ROUTE = "/api/saved-copy"
+SAVED_COPY_STEPS = ["opening the page", "loading the samples", "changing the family",
+                    "checking a box", "changing the week"]
+
+
+def saved_copy_checks(context, page):
+    """The on-screen checks for Task 27. Returns a list of (name, passed, detail)."""
+    results = []
+    seen = []                  # Every request: (step, method, address).
+    now = {"step": "before"}
+
+    def step(name, check):
+        """Run one check. A crash in a check is a FAIL, not the end of the run."""
+        try:
+            passed, detail = check()
+        except Exception as error:
+            first_line = str(error).strip().splitlines()[0] if str(error).strip() else repr(error)
+            passed, detail = False, f"could not finish: {first_line}"
+        results.append((f"Task 27: {name}", bool(passed), detail))
+
+    def on_request(request):
+        seen.append((now["step"], request.method, request.url))
+
+    def on_socket(ws):
+        seen.append((now["step"], "WEBSOCKET", ws.url))
+
+    def is_to_route(url):
+        return "saved-copy" in url
+
+    def in_step(name):
+        return [entry for entry in seen if entry[0] == name]
+
+    def counted(name):
+        entries = in_step(name)
+        clerk = len([e for e in entries if is_clerk_address(e[2])])
+        here = len([e for e in entries if not is_other_address(e[2])])
+        route = len([e for e in entries if is_to_route(e[2])])
+        return f"{name}: {len(entries)} requests ({here} to this computer, {clerk} to Clerk), " \
+               f"{route} to the saved-copy route"
+
+    def quiet():
+        try:
+            wait_for_quiet_network(page)
+        except Exception:
+            pass
+        page.wait_for_timeout(1000)
+
+    def saved():
+        text = page.evaluate("key => window.localStorage.getItem(key)", STORAGE_KEY)
+        return json.loads(text) if text else None
+
+    def saved_week():
+        return page.evaluate("key => window.localStorage.getItem(key)", WEEK_KEY)
+
+    def week_section():
+        return page.locator('section[aria-labelledby="week-heading"]')
+
+    def on_page_now():
+        """What of the saved copy is on the page, seen or not."""
+        body = " ".join(page.inner_text("body").split())
+        markup = " ".join(page.locator("body").inner_html().split())
+        every = [SAVED_COPY_HEADING] + SAVED_COPY_BUTTONS + [SAVED_COPY_NOTE]
+        return {
+            "headings": page.get_by_role("heading", name=SAVED_COPY_HEADING, exact=True).count(),
+            "buttons": {
+                name: page.get_by_role("button", name=name, exact=True).count()
+                for name in SAVED_COPY_BUTTONS
+            },
+            "sections": page.locator('section[aria-labelledby="saved-copy-heading"]').count(),
+            "words_seen": [words for words in every if words in body],
+            "words_in_markup": [words for words in every if words in markup],
+        }
+
+    def nothing_of_it(found):
+        return (
+            found["headings"] == 0 and found["sections"] == 0
+            and all(count == 0 for count in found["buttons"].values())
+            and not found["words_seen"] and not found["words_in_markup"]
+        )
+
+    def told(found):
+        return (
+            f"headings that read \"{SAVED_COPY_HEADING}\": {found['headings']}; buttons: "
+            f"{found['buttons']}; saved-copy sections: {found['sections']}; of its words "
+            f"seen on the page: {found['words_seen'] or 'none'}; of its words anywhere in "
+            f"the page's markup: {found['words_in_markup'] or 'none'}"
+        )
+
+    context.on("request", on_request)
+    page.on("websocket", on_socket)
+    try:
+        # ----- Opening the page, signed out -----
+
+        def signed_out_nothing_shown():
+            page.set_viewport_size({"width": PHONE_WIDTH, "height": PHONE_HEIGHT})
+            page.evaluate("() => window.localStorage.clear()")
+            now["step"] = "opening the page"
+            page.reload(wait_until="load")
+            page.get_by_role("form", name="Add a child").wait_for()
+            # The "Sign up" button is drawn by the sign-in service once it
+            # has decided that nobody is signed in.
+            page.get_by_role("button", name=SIGN_UP_WORDS, exact=True).wait_for(timeout=20000)
+            quiet()
+            sessions = sorted(c["name"] for c in context.cookies()
+                              if c["name"].startswith("__session"))
+            sign_in = page.get_by_role("button", name=SIGN_IN_WORDS, exact=True).count()
+            sign_up = page.get_by_role("button", name=SIGN_UP_WORDS, exact=True).count()
+            privacy = page.get_by_role("heading", name="Signing in and your privacy",
+                                       exact=True).count()
+            found = on_page_now()
+            ok = sign_in == 1 and sign_up == 1 and not sessions and privacy == 1 \
+                and nothing_of_it(found)
+            return ok, (
+                f"the sign-in service has answered and nobody is signed in (buttons \"Sign in\": "
+                f"{sign_in}, \"Sign up\": {sign_up}; session cookies: {sessions or 'none'}); "
+                f"the rest of the page is there (heading \"Signing in and your privacy\": "
+                f"{privacy}); {told(found)}"
+            )
+
+        step("signed out, the page shows no heading \"Your saved copy\", none of the three "
+             "buttons and not the note (Done means 1)", signed_out_nothing_shown)
+
+        # ----- The four things a visitor does -----
+
+        def the_four_actions():
+            now["step"] = "loading the samples"
+            page.get_by_role("button", name=BUTTON_WORDS, exact=True).click()
+            page.get_by_role("list", name="Days of the week").wait_for()
+            quiet()
+            after_samples = saved()
+
+            now["step"] = "changing the family"
+            page.get_by_role("button", name="Change Ava", exact=True).click()
+            form = page.get_by_role("form", name="Change Ava")
+            form.get_by_label("Grade").select_option(label="8th grade")
+            form.get_by_role("button", name="Save changes").click()
+            page.get_by_role("list", name="Children").get_by_role("listitem") \
+                .filter(has_text="Ava").get_by_text("8th grade").wait_for()
+            quiet()
+            after_family = saved()
+
+            now["step"] = "checking a box"
+            box = page.locator('section[aria-labelledby="todo-heading"]') \
+                .get_by_role("checkbox", name=PERMISSION_SLIP)
+            box.check()
+            quiet()
+            after_box = saved()
+
+            now["step"] = "changing the week"
+            page.get_by_role("button", name=NEXT_WORDS, exact=True).click()
+            week_section().locator("p").first.filter(has_text=NEXT_WEEK_LINE).wait_for()
+            quiet()
+            week_after_next = saved_week()
+            page.get_by_role("button", name=PREVIOUS_WORDS, exact=True).click()
+            week_section().locator("p").first.filter(has_text=WEEK_LINE).wait_for()
+            quiet()
+            week_after_previous = saved_week()
+            now["step"] = "after the four actions"
+
+            done = (
+                after_samples is not None and len(after_samples["items"]) == 27
+                and [c["grade"] for c in after_samples["children"]] == ["3", "7"]
+                and [c["grade"] for c in after_family["children"]] == ["3", "8"]
+                and after_family["checkedIds"] == [] and len(after_box["checkedIds"]) == 1
+                and week_after_next == "2027-01-18" and week_after_previous == "2027-01-11"
+            )
+            to_route = [entry for entry in seen if is_to_route(entry[2])]
+            # The list is not blind: opening the page alone makes requests.
+            ok = done and not to_route and len(in_step("opening the page")) > 0
+            return ok, (
+                f"each action really happened (items saved after the samples: "
+                f"{len(after_samples['items']) if after_samples else 'none'}; Ava's saved grade "
+                f"after the change: {after_family['children'][1]['grade']}; checkmarks saved "
+                f"after the click: {len(after_box['checkedIds'])}; saved week after \"Next "
+                f"week\": {week_after_next}, after \"Previous week\": {week_after_previous}); "
+                f"requests written down, Clerk's included: "
+                + "; ".join(counted(name) for name in SAVED_COPY_STEPS)
+                + f"; requests to the saved-copy route in all of it: {len(to_route)}"
+                + (f" ({[(e[0], e[1]) for e in to_route]})" if to_route else "")
+            )
+
+        step("nothing leaves early: opening the page, loading the samples, changing the "
+             "family, checking a box and changing the week send no request to the "
+             "saved-copy route (Done means 3, extra job 3)", the_four_actions)
+
+        def still_nothing_shown():
+            found = on_page_now()
+            return nothing_of_it(found), "after the four actions, still signed out: " + told(found)
+
+        step("signed out, with the samples on screen, the page still shows nothing of the "
+             "saved copy", still_nothing_shown)
+
+        # ----- The list would hold a request to the route -----
+
+        def the_list_sees_the_route():
+            now["step"] = "the check's own request"
+            answered_by_browser = []
+
+            def answer_here(route):
+                answered_by_browser.append(route.request.method)
+                route.fulfill(status=200, content_type="application/json",
+                              body='{"made-up": true}')
+
+            page.route("**" + SAVED_COPY_ROUTE, answer_here)
+            try:
+                status = page.evaluate(
+                    "address => fetch(address, {method: 'GET'}).then(r => r.status)",
+                    SAVED_COPY_ROUTE,
+                )
+            finally:
+                page.unroute("**" + SAVED_COPY_ROUTE, answer_here)
+            mine = [entry for entry in in_step("the check's own request") if is_to_route(entry[2])]
+            earlier = [entry for entry in seen
+                       if is_to_route(entry[2]) and entry[0] != "the check's own request"]
+            ok = len(mine) == 1 and mine[0][1] == "GET" and not earlier \
+                and answered_by_browser == ["GET"] and status == 200
+            return ok, (
+                f"one made-up GET for {SAVED_COPY_ROUTE}, sent by this check and answered by "
+                f"the browser itself, not by the app (answered here: {answered_by_browser}, "
+                f"status {status}); the list wrote it down {len(mine)} time(s); requests to "
+                f"the route written down before it: {len(earlier)}"
+            )
+
+        step("the list of requests does see a request to the saved-copy route when one is "
+             "made: the check's own made-up request is written down", the_list_sees_the_route)
+    finally:
+        context.remove_listener("request", on_request)
+        page.remove_listener("websocket", on_socket)
+    return results
+
+
+# ---------------------------------------------------------------------
 # Sign-in branch check (December 29, 2026). Not a task and not a try:
 # the owner ordered it for the branch clerk-sign-in, where optional
 # sign-in with Clerk was added.
@@ -7178,6 +7440,9 @@ def run_checks():
             task_results += todo_checks(page, requests_seen)
             # Task 23 comes after Task 16, and also starts by emptying the storage.
             task_results += message_words_checks(page, requests_seen)
+            # Task 27 comes after Task 23, and also starts by emptying the
+            # storage. Signed out; it clicks none of the three buttons.
+            task_results += saved_copy_checks(context, page)
             # The sign-in branch check comes last, and also starts by
             # emptying the storage. Every block above ran signed out.
             sign_in_results, records = sign_in_checks(

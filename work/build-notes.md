@@ -4442,3 +4442,292 @@ On the branch `clerk-sign-in`. Words only. The last try.
 - **Other things I did:** read `node_modules/next/dist/docs/app/api-reference/file-conventions/route.md` and the Cache Components part of the route handlers guide before writing the route; read the database package's `README.md`, `CONFIG.md` and type file after installing it. `npm run build` and `npm run start` let Next.js load the local settings by itself, as it always does; its build output names the settings file in one line, which I left out above. I removed my throwaway files from the scratch folder at the end. No commit, no upload, no install besides the one package.
 
 - **Handoff:** READY FOR TESTING. One Done means is not true on my run and I cannot make it true: "The free tests, lint and the build all pass." Lint and the build pass; `npm test` ends with 4 failures, all four in older tests that Task 26 itself makes out of date (listed above). The Tester decides.
+
+## Task 27, try 1
+
+December 30, 2026, on the branch `neon-save`. Read from disk first: `CLAUDE.md`, `SPEC.md`, `TEAM.md`, `work/status.md` ("Approved by the owner", December 30, 2026, and the rule on true sentences of December 29, 2026), `work/tasks.md` (the rules of the branch and Task 27), and the code named by the team lead. The item rules were not needed: this task changes no rule for items; a loaded copy goes through the existing `workOutAgain`.
+
+- **Success was meant to look like:** A signed-in person sees a new section "Your saved copy" at the bottom of the app, with three buttons and the note under the Save button. A click on Save sends the four parts to `/api/saved-copy`; Load and Delete each ask first. Every answer of the route is turned into the owner's exact words by one plain function in `lib/`. Signed out, the page is as before. Files: one new file in `lib/`, one new file in `app/`, and small additions to `app/BackpackApp.tsx` and `app/AccountButtons.tsx`. The proof: a check of the plain function against every answer the route's own code gives, `npm test`, lint, the build, and the browser check as it stands (signed out).
+
+- **The words checked against the code, before building** (the owner's rule: true for every state the app itself can save):
+
+  | Words | True? | Where it is seen |
+  |---|---|---|
+  | "Saved to your account." | true | Shown only for status 200 with `ok: true`. The route gives that only after `store.save` finished without an error: `lib/savedCopy.ts` lines 181 to 182. (That the real database then holds the row is assumed; see Assumed.) |
+  | "Load your saved copy? It replaces the family list, the items and the checkmarks on this device." | true | After a yes and a good answer, `handleCopyLoaded` in `app/BackpackApp.tsx` (line 124) calls `keep`, which replaces all four parts on screen and saves them (lines 82 to 84). Two notes: the district names are replaced too and the sentence does not name them (it is not wrong, it says less); the week on screen is not changed (`setSavedWeek` is called only in `showWeek`, line 90). When the browser cannot save, the copy is on screen only; the approved "could not be saved on this device" words say so. The sample question on the page has the same shape and was approved. |
+  | "Your saved copy is loaded on this device." | true | Shown only when the route said yes, the shape check passed, and `saveData` returned true: `app/SavedCopySection.tsx` lines 154 to 155. |
+  | "You have no saved copy yet." | true | Shown only for the reason "no saved copy" on a load: `lib/savedCopy.ts` line 200. Note: it also shows after the person deleted their copy; "yet" reads a little oddly then, but the sentence is still true. |
+  | "Delete your saved copy? It is removed from your account. What is on this device stays." | true | `handleYesDelete` (`app/SavedCopySection.tsx` line 160) calls no function that changes what the page holds or what the browser stores; it only sets the message. The row is removed by `DELETE_QUERY` in `lib/database.ts`. |
+  | "Your saved copy is deleted from your account." | true | Shown only for status 200 on a delete, which the route gives only when a row was deleted: `lib/savedCopy.ts` lines 224 to 226. |
+  | "You have no saved copy to delete." | true | Reason "no saved copy" on a delete: `lib/savedCopy.ts` line 225. |
+  | "The saved copy could not be reached. Nothing was changed. Please try again in a minute." for a **load** | true | A load changes nothing in the account, and the page changes nothing unless the answer is a yes (`app/SavedCopySection.tsx` lines 140 to 151). |
+  | The same words for **"another website"** (save, load, delete) | true | The refusal is given before the store is used: `refusalBeforeTheStore` in `lib/savedCopyRoute.ts` (lines 111 to 115), called first in all three answers. |
+  | The same words for **"database did not answer" on a save or a delete** | **not true** | "Nothing was changed." cannot be shown true. `lib/database.ts` line 90 stops waiting after 10 seconds, and line 94 turns every failure into the same error; `lib/savedCopy.ts` lines 183 to 185 and 227 to 229 turn that into "database did not answer". The code cannot tell "the database never got the query" from "the database did the save or the delete and its answer was lost or came too late". In the second case something was changed. This is not hand-changed storage and not data from an uncommitted version, so the owner's rule does not excuse it. Whether the real database ever does this was not seen: no agent may reach it. |
+  | "This is too much to save to your account. Nothing was saved." | true | "too large" is given before the store is used: `lib/savedCopyRoute.ts` line 166 and `lib/savedCopy.ts` line 178. |
+  | "This could not be saved to your account. Nothing was saved." | true | "not a saved copy" is given before the store is used: `lib/savedCopy.ts` lines 168 and 176, `lib/savedCopyRoute.ts` lines 166 and 172. |
+  | "You are signed out. Sign in again to use your saved copy." | true | Reason "not signed in": the sign-in service gave the server no user id (`lib/savedCopy.ts` line 164, `lib/savedCopyRoute.ts` line 112). The buttons are shown only to a signed-in person, so "again" fits. |
+  | "Your saved copy is on screen, but it could not be saved on this device. It may be gone when you reload the page. This can happen when the browser's storage is full or turned off." | true | Shown only when `keep` returned false after `setData`: `app/BackpackApp.tsx` lines 82 to 84 and 124 to 130. As with messages 3 and 14 of Task 23, it stays on screen until the next click on one of the three buttons, even if a later change is saved; "may be gone" still holds. |
+  | "Use made-up names only. Do not save a real child or school." | not a claim | It is a request to the person. The code does not check names (the owner's choice (a)). |
+  | Heading "Your saved copy" | not a claim | A heading. It also shows to a signed-in person who has no saved copy. |
+
+- **BLOCKED: the words for "the database did not answer" on a save and on a delete.** The sentence "Nothing was changed." is not true in every case there (see the table). I did not build it for those two cases. So that the person still sees something, those two cases show the other two approved sentences only: "The saved copy could not be reached. Please try again in a minute." This is a stand-in, not a decision: it is one named text, `NOT_REACHED_UNSURE_WORDS` in `lib/savedCopyPage.ts` (line 50), and the owner's words go there. The same stand-in shows for a save or a delete with no answer at all (no network, or an answer that cannot be read), for the same reason: the request may have reached the server. Choices for the owner: (A) keep the stand-in; (B) other words, for example "The saved copy could not be reached. It may or may not have been changed. Please try again in a minute."; (C) the approved words as they are, knowing this case. Because of this, one Done means is not true: for "database did not answer" on a save and a delete the page does not show the listed words exactly.
+
+- **Files created or changed:**
+  - `lib/savedCopyPage.ts` (new): the words on screen, each as one named text; `outcomeOf(status, body)`, which reads the route's answer; `messageFor(action, outcome)` and `messageForAnswer(action, status, body)`, which give the exact words; `partsToSave(data)`, which picks the four parts; `copyFromAnswer(body)`, which checks a loaded copy with the shape checks of `lib/storage.ts` and runs `workOutAgain`. Plain code: no screen code, no sign-in service, no network.
+  - `app/SavedCopySection.tsx` (new): the heading, the three buttons, the note, the two questions and the message. The three requests are sent in `handleSave` (line 99), `handleYesLoad` (line 130) and `handleYesDelete` (line 160), and nowhere else.
+  - `app/BackpackApp.tsx` (changed): imports; a new function `handleCopyLoaded` (puts the loaded copy on screen, saves it on the device, and makes the family section start fresh, as the sample button does); and the new section at the end, inside `Suspense` and inside the signed-in part. Nothing that was there was changed.
+  - `app/AccountButtons.tsx` (changed): one new small part, `SignedInOnly`, which is the sign-in service's `<Show when="signed-in">` around whatever is put inside it. The account buttons themselves were not changed.
+  - `work/build-notes.md`: this entry. `work/tasks.md`: not changed (see Handoff).
+
+- **Where the buttons sit:** at the end of the app part of the page, under the Family section and above "Signing in and your privacy". "Save to my account" is first, with the note right under it; "Load my saved copy" and "Delete my saved copy" are in a row under the note; a question opens under them; the message shows last. The buttons use the same look as the other buttons (`min-h-11`, 44 pixels tall) and turn pale while they cannot be clicked.
+
+- **Choices I made** (each is small; the Tester and the owner may see them differently):
+  1. The signed-in part is used through `SignedInOnly` in `app/AccountButtons.tsx`, not by a new file that imports the sign-in package. Reason: the sign-in service stays in the same four files as before, which the older tests check.
+  2. No answer, or an answer that cannot be read, gives the "could not be reached" words (the full words for a load, the stand-in for a save or a delete). A status code alone never decides: a 404 page with no data is not "You have no saved copy yet."
+  3. A loaded copy that fails the shape check in the browser gives the full "could not be reached" words and changes nothing. The app's own saves cannot cause it, because the server runs the same checks.
+  4. Pairs that the route cannot give (a save answered "no saved copy"; a load or delete answered "too large" or "not a saved copy") get the "could not be reached" words.
+  5. The yes and no buttons under the two questions need labels, and the approved list has none. I used "Yes, load" and "No, keep mine", "Yes, delete" and "No, keep it", in the style of "Yes, replace" and "No, keep mine". They are open for the owner.
+  6. The request for a load is sent by the click on "Yes, load", and for a delete by the click on "Yes, delete", because each must ask first. The click on "Load my saved copy" or "Delete my saved copy" only opens the question.
+  7. Two guards stop a second click: the buttons are turned off while one is working, and a marker that a second click sees at once (`workingNow`) makes it do nothing even before the screen is drawn again.
+
+- **How to try it:**
+  1. In a terminal, in the `backpack-brief` folder, run `npm test`. It should end with `fail 0`.
+  2. Run `npm run lint`, then `npm run build`. Both should end with no error.
+  3. Run `npm run dev` and open `http://localhost:3000`. Signed out, there is no heading "Your saved copy" and none of the three buttons.
+  4. Only the owner: sign in with a made-up account. The section "Your saved copy" shows under the Family section. Then do owner checks 4 to 8 in `work/tasks.md`.
+  5. Stop the app with Ctrl and C.
+
+- **Output of the checks:**
+
+  A throwaway check, run from the scratch folder and removed afterwards. It hands every answer the route's own `refuse()` gives to `messageForAnswer`, for each of the three buttons. Real output:
+
+  ```
+  save | 401 not signed in | You are signed out. Sign in again to use your saved copy.
+  save | 403 another website | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  save | 413 too large | This is too much to save to your account. Nothing was saved.
+  save | 400 not a saved copy | This could not be saved to your account. Nothing was saved.
+  save | 404 no saved copy | The saved copy could not be reached. Please try again in a minute.
+  save | 503 database did not answer | The saved copy could not be reached. Please try again in a minute.
+  save | 200 ok | Saved to your account.
+  save | no answer | The saved copy could not be reached. Please try again in a minute.
+  load | 401 not signed in | You are signed out. Sign in again to use your saved copy.
+  load | 403 another website | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  load | 413 too large | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  load | 400 not a saved copy | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  load | 404 no saved copy | You have no saved copy yet.
+  load | 503 database did not answer | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  load | 200 ok | Your saved copy is loaded on this device.
+  load | no answer | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  delete | 401 not signed in | You are signed out. Sign in again to use your saved copy.
+  delete | 403 another website | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  delete | 413 too large | The saved copy could not be reached. Please try again in a minute.
+  delete | 400 not a saved copy | The saved copy could not be reached. Please try again in a minute.
+  delete | 404 no saved copy | You have no saved copy to delete.
+  delete | 503 database did not answer | The saved copy could not be reached. Please try again in a minute.
+  delete | 200 ok | Your saved copy is deleted from your account.
+  delete | no answer | The saved copy could not be reached. Please try again in a minute.
+  yes a 404 page with no data is "not reached", not "no saved copy"
+  yes an unknown reason is "not reached"
+  yes status 200 without ok is "not reached"
+  yes the words hold nothing from the answer
+  yes partsToSave keeps four parts only: children,districtSources,items,checkedIds
+  yes stand-in save answered 200
+  yes loaded copy equals what was saved (tags and conflicts worked out again)
+  yes wrong tags in a copy are replaced by worked-out ones
+  yes a copy with a missing part is refused
+  yes a copy with a wrong item is refused
+  yes an answer with no data is refused
+  ```
+
+  The lines "stand-in save" to "wrong tags" used the saved samples with one checkmark, a store kept in memory, the made-up user id `user_test_lily_parent`, and the route's own `answerSave` and `answerLoad`. The two lines for a save and a delete with "503 database did not answer" show the stand-in, not the listed words: that is the BLOCKED point.
+
+  `npm test`:
+
+  ```
+  ℹ tests 1784
+  ℹ suites 0
+  ℹ pass 1784
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ```
+
+  `npm run lint`: exit 0, nothing printed after the command's own two lines.
+
+  `npm run build`, started with the database setting made empty for that one program, exit 0:
+
+  ```
+  ✓ Compiled successfully in 327ms
+    Running TypeScript ...
+    Finished TypeScript in 670ms ...
+  ✓ Generating static pages using 6 workers (5/5) in 104ms
+    Finalizing page optimization ...
+
+  Route (app)
+  ┌ ○ /
+  ├ ○ /_not-found
+  └ ƒ /api/saved-copy
+
+  ƒ Proxy (Middleware)
+  ```
+
+  `.venv/bin/python tests/browser_check.py`, as it stands (I changed nothing in it), signed out, started with the database setting made empty for that one program: exit 0, 174 lines starting with PASS, 0 lines starting with FAIL. Its last two lines: "Screenshot saved: tmp/browser_check.png" and "The app was stopped." Its output holds no line with `saved-copy`. Afterwards nothing was listening on port 3000.
+
+  Not run: any click on the three buttons, any signed-in page, any request to the real database, `scripts/setup-database.mjs`. No agent may sign in or reach the database, so the buttons were never clicked for real.
+
+- **Older tests that now fail:** None. All 1784 pass.
+
+- **Repairs made in this job:** None. No check failed.
+
+- **Seen:**
+  - `git status --short`: ` M app/AccountButtons.tsx`, ` M app/BackpackApp.tsx`, `?? app/SavedCopySection.tsx`, `?? lib/savedCopyPage.ts`.
+  - A search of `app/` and `lib/` for `fetch(` and `/api/saved-copy`, leaving out `lib/extract.ts` (the AI code, not used by the page) and note lines: one line that names the address (`app/SavedCopySection.tsx` line 44) and three `fetch` lines (103, 134, 164), each inside one of the three handlers.
+  - The save's body is `JSON.stringify(partsToSave(data))` (line 106), and `partsToSave` gave exactly four parts when handed a passcode, a week and a user id as well.
+  - All output pasted above.
+- **Assumed** (not checked):
+  - That signed out the new section is not on screen. Read in the code, not looked at on a screen by me: the installed sign-in package's `Show` gives back nothing when there is no user id and while it is loading (`node_modules/@clerk/react/dist/ClerkProvider-DOZc0bO2.mjs`, lines 60 to 69). The browser check as it stands passes, but it has no check yet that looks for the heading.
+  - That signed in the section shows and the three buttons work against the real route and database. Never run.
+  - That the browser sends the sign-in cookies with these requests, so the route sees who is signed in. They are requests to the app's own address, where a browser does this by itself.
+  - That a 200 answer to a save means the row is in the real database.
+  - That turning the buttons off (`disabled`) looks clear enough on a phone. Not looked at.
+- **Open:**
+  1. The BLOCKED point above: the words for "database did not answer" (and for no answer) on a save and a delete.
+  2. The four labels of the yes and no buttons are my words (choice 5).
+  3. If the request never ends (the server has a 10 second wait, the browser has none of its own), the three buttons stay turned off until the page is reloaded. Not seen.
+  4. While a save, load or delete is waiting, the rest of the page can still be used. A load that comes back then replaces what was changed in the meantime, as the question says it will.
+  5. A message stays on screen until the next click on one of the three buttons.
+- **Left unfinished:** The exact words for "database did not answer" on a save and a delete (BLOCKED). The privacy text in `app/page.tsx` still says signing in "changes nothing in the app"; that is Task 28 and was not touched.
+- **Hook notes:** No command was refused. No settings file was opened, listed or named in any command. The build and the browser check were started with the database setting made empty. Throwaway files were kept in the scratch folder and the check script was removed. No commit, no install, no upload.
+- **Handoff:** BLOCKED: the sentence "Nothing was changed." is not true in every case when the database does not answer during a save or a delete, so those words were not built for those two cases; the owner decides the words. Everything else in Task 27 is built and ran as shown above. The Status line of Task 27 in `work/tasks.md` keeps "todo", because a blocked task keeps the status it had.
+
+## Task 27, try 2
+
+December 30, 2026, on the branch `neon-save`. Words only. Read from disk first: `CLAUDE.md`, `SPEC.md`, `TEAM.md`, `work/status.md` ("Approved by the owner", the entries of December 30, 2026 for Task 27: choice (B), the four labels, and choice (a) for the "yet" fix), Task 27 in `work/tasks.md` ("The words on screen" as changed after try 1), my try 1 entry above, `lib/savedCopyPage.ts`, `app/SavedCopySection.tsx`, and the server code that decides each answer (`lib/savedCopy.ts`, `lib/savedCopyRoute.ts`, `lib/database.ts`, `app/api/saved-copy/route.ts`). There is no test report for try 1: it stopped at my BLOCKED and was not sent to the Tester. The item rules were not needed: no rule for items is touched.
+
+- **Success was meant to look like:** Two texts in `lib/savedCopyPage.ts` hold the owner's new words, and nothing else changes. A save or a delete that the database does not answer, or that gets no answer at all, shows "The saved copy could not be reached. It may or may not have been changed. Please try again in a minute." A load with no saved copy shows "You have no saved copy." The old sentence with "yet" and my stand-in from try 1 are nowhere in `app/` or `lib/`. The proof: the same throwaway check as in try 1 (every answer of the route's own `refuse()` turned into words), two searches, `npm test`, lint and the build.
+
+- **Files created or changed:**
+  - `lib/savedCopyPage.ts` (changed, two texts and one note):
+    - Line 37: `NOTHING_TO_LOAD_WORDS` is now "You have no saved copy." (was "You have no saved copy yet.").
+    - Lines 50 to 51: `NOT_REACHED_UNSURE_WORDS` is now "The saved copy could not be reached. It may or may not have been changed. Please try again in a minute." (was the stand-in "The saved copy could not be reached. Please try again in a minute.").
+    - Lines 48 to 49: the note above that text no longer calls it a stand-in. It now reads: these words do not say "Nothing was changed."; they say that it is not known.
+  - `work/build-notes.md`: this entry. `work/tasks.md`: the Status line of Task 27 only.
+  - Not changed in this try: `app/SavedCopySection.tsx` (the four labels stay as built, lines 214, 217, 238 and 241), `app/BackpackApp.tsx`, `app/AccountButtons.tsx`, the list that picks the words for each answer (`WORDS_FOR`, lines 115 to 146), `app/page.tsx`, and everything in `tests/` and `data/`.
+
+- **The new sentences checked against the code:**
+
+  | Words | Shown when | True? | Where it is seen |
+  |---|---|---|---|
+  | "You have no saved copy." | A load answered "no saved copy" | true | The route gives that reason on a load only when the store found no row for the signed-in person: `lib/savedCopy.ts` line 200, from `lib/database.ts` line 62 (no row came back for that user id). It is true for a person who never saved and for one who deleted; the sentence does not say which. |
+  | "The saved copy could not be reached." (first sentence, save or delete) | "database did not answer", or no usable answer | true from the page's side, with one note | The page got no usable answer about the saved copy. Note: in the case where the database did the change and only its answer was lost (`lib/database.ts` lines 88 to 95), the database was in fact reached. The owner approved the whole sentence after try 1 described this case. |
+  | "It may or may not have been changed." for a save or delete answered **"database did not answer"** | `lib/savedCopy.ts` lines 183 to 185 and 227 to 229 | true | The sentence covers both ends. Not changed: the address is not set (`lib/database.ts` line 83), or the query never arrived. Changed: the database did it and the answer was lost or came after the 10 second wait (line 90). The code cannot tell these apart (line 94 makes one error of all of them). |
+  | The same sentence for a save that got **no answer at all** | `handleSave` in `app/SavedCopySection.tsx`, lines 101 to 112: the request failed (`catch`, line 109) or the answer could not be read (`readAnswer`, lines 52 to 59) | true | Not changed: the request never left, or never reached the server. Changed: the server saved and answered 200 (`lib/savedCopy.ts` lines 181 to 182), and that answer did not arrive or could not be read. The page cannot tell which, so "may or may not" is the true thing to say. |
+  | The same sentence for a delete that got no answer at all | `handleYesDelete`, lines 162 to 169 | true | Same reasoning; the row may have been deleted (`lib/savedCopy.ts` lines 224 to 226) before the answer was lost. |
+  | The same sentence for answers the route cannot give (a save answered "no saved copy"; a delete answered "too large" or "not a saved copy") and for an answer with an unknown reason | `lib/savedCopyPage.ts` lines 122, 140, 141, and `outcomeOf` line 106 | true | These cannot come from the route's own code. If one ever came, the page would not know what happened, and the sentence claims neither. |
+  | "Please try again in a minute." | all of the above | not a claim | A request to the person. A second save replaces the first, and a second delete of a deleted copy answers "You have no saved copy to delete.", so trying again does no harm (`lib/savedCopy.ts` lines 181 and 225). |
+
+  The sentences that did not change were checked in try 1 and are not checked again here.
+
+- **How to try it:**
+  1. In a terminal, in the `backpack-brief` folder, run `npm test`. It should end with `fail 0`.
+  2. Run `npm run lint`, then `npm run build`. Both should end with no error.
+  3. Open `lib/savedCopyPage.ts` and read lines 37 and 51. They hold the two new sentences.
+  4. Only the owner, signed in with a made-up account: owner check 7 in `work/tasks.md` (after a delete, "Load my saved copy" says "You have no saved copy.").
+
+- **Output of the checks:**
+
+  The throwaway check, run from the scratch folder and removed afterwards. It hands every answer the route's own `refuse()` gives to `messageForAnswer`, for each of the three buttons. Real output, exit 0:
+
+  ```
+  save | 401 not signed in | You are signed out. Sign in again to use your saved copy.
+  save | 403 another website | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  save | 413 too large | This is too much to save to your account. Nothing was saved.
+  save | 400 not a saved copy | This could not be saved to your account. Nothing was saved.
+  save | 404 no saved copy | The saved copy could not be reached. It may or may not have been changed. Please try again in a minute.
+  save | 503 database did not answer | The saved copy could not be reached. It may or may not have been changed. Please try again in a minute.
+  save | 200 ok | Saved to your account.
+  save | no answer | The saved copy could not be reached. It may or may not have been changed. Please try again in a minute.
+  load | 401 not signed in | You are signed out. Sign in again to use your saved copy.
+  load | 403 another website | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  load | 413 too large | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  load | 400 not a saved copy | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  load | 404 no saved copy | You have no saved copy.
+  load | 503 database did not answer | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  load | 200 ok | Your saved copy is loaded on this device.
+  load | no answer | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  delete | 401 not signed in | You are signed out. Sign in again to use your saved copy.
+  delete | 403 another website | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  delete | 413 too large | The saved copy could not be reached. It may or may not have been changed. Please try again in a minute.
+  delete | 400 not a saved copy | The saved copy could not be reached. It may or may not have been changed. Please try again in a minute.
+  delete | 404 no saved copy | You have no saved copy to delete.
+  delete | 503 database did not answer | The saved copy could not be reached. It may or may not have been changed. Please try again in a minute.
+  delete | 200 ok | Your saved copy is deleted from your account.
+  delete | no answer | The saved copy could not be reached. It may or may not have been changed. Please try again in a minute.
+  ```
+
+  Three searches of `app/` and `lib/`:
+
+  ```
+  --- search 1: grep -rn "You have no saved copy yet" app lib
+  exit 1          (nothing found)
+  --- search 2: grep -rn "could not be reached. Please try again in a minute" app lib
+  exit 1          (nothing found)
+  --- search 3: grep -rn "may or may not\|You have no saved copy\." app lib
+  lib/savedCopyPage.ts:37:export const NOTHING_TO_LOAD_WORDS = "You have no saved copy.";
+  lib/savedCopyPage.ts:51:  "The saved copy could not be reached. It may or may not have been changed. Please try again in a minute.";
+  ```
+
+  Search 2 looks for the stand-in as one piece of text. Its two sentences are still in the approved texts, but never next to each other.
+
+  `npm test`, exit 0:
+
+  ```
+  ℹ tests 1784
+  ℹ suites 0
+  ℹ pass 1784
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ```
+
+  `npm run lint`: exit 0, nothing printed after the command's own two lines.
+
+  `npm run build`, started with the database setting made empty for that one program, exit 0:
+
+  ```
+  ✓ Compiled successfully in 275ms
+    Running TypeScript ...
+    Finished TypeScript in 641ms ...
+  ✓ Generating static pages using 6 workers (5/5) in 105ms
+    Finalizing page optimization ...
+
+  Route (app)
+  ┌ ○ /
+  ├ ○ /_not-found
+  └ ƒ /api/saved-copy
+
+  ƒ Proxy (Middleware)
+  ```
+
+  Not run in this try: the browser check (`tests/browser_check.py`); the app itself (`npm run dev`) was not started; any click on the three buttons; any signed-in page; any request to the real database; `scripts/setup-database.mjs`. The browser check last ran in try 1, before these two word changes; the two changed texts show only to a signed-in person after a click.
+
+- **Older tests that now fail:** None. All 1784 pass. No test in `tests/` names the two changed texts (a search of `tests/` for them found nothing), so no test checks the new words yet. That is the Tester's part.
+
+- **Repairs made in this job:** None. No check failed.
+
+- **Seen:**
+  - The two texts on lines 37 and 51 of `lib/savedCopyPage.ts`, and the output above.
+  - `git status --short` after the change: ` M app/AccountButtons.tsx`, ` M app/BackpackApp.tsx`, ` M work/build-notes.md`, ` M work/status.md`, ` M work/tasks.md`, `?? app/SavedCopySection.tsx`, `?? lib/savedCopyPage.ts`. Nothing in `tests/` or `data/` is changed.
+  - Nothing was listening on port 3000 at the end. I started no program that keeps running.
+- **Assumed** (not checked):
+  - Everything listed under Assumed in try 1 still stands; none of it was checked in this try.
+  - That the real database can do a save or a delete and lose the answer. It was not seen: no agent may reach it. The new words are true whether it can or not.
+- **Open:**
+  1. The first sentence, "The saved copy could not be reached.", is not exactly right in the one case where the database did the change and its answer was lost (see the table). The owner chose these words after try 1 described that case, so I built them. Nothing to decide unless the owner wants it looked at again.
+  2. "It may or may not have been changed." also shows in cases where nothing can have changed (for example when the database address is not set). It is true there, and says less than could be known. The route gives one reason for all of these, so the page cannot do better without a change to the route, which is outside this task.
+  3. Points 3 to 5 under Open in try 1 are unchanged (a request that never ends; the page can be used while waiting; a message stays until the next click).
+- **Left unfinished:** Nothing in Task 27. The privacy text in `app/page.tsx` is Task 28 and was not touched.
+- **Hook notes:** No command was refused. No settings file was opened, listed or named in any command. The build was started with the database setting made empty. The throwaway check script was kept in the scratch folder and removed. No commit, no install, no upload.
+- **Handoff:** READY FOR TESTING

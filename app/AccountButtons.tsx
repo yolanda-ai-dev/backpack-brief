@@ -4,6 +4,7 @@
 // "Sign in" and "Sign up", and each opens Clerk's window. Signed in,
 // Clerk's round profile button takes their place. Signing in is
 // optional: nothing else in the app depends on it.
+import type { ReactNode } from "react";
 import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/nextjs";
 
 // The look shared by the two buttons. They are tall enough to tap on a phone.
@@ -32,4 +33,13 @@ export default function AccountButtons() {
       </Show>
     </div>
   );
+}
+
+// The sign-in service's "signed in" part, for other sections of the
+// page. What is put inside it is shown only to a person who is signed
+// in. For everyone else, and while the sign-in service is still
+// loading, it shows nothing. It lives in this file so that the sign-in
+// service is named in one place of the page.
+export function SignedInOnly({ children }: { children: ReactNode }) {
+  return <Show when="signed-in">{children}</Show>;
 }

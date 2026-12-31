@@ -12,7 +12,7 @@
 //
 // Nothing here is sent to a server or to the AI.
 
-import { useState, useSyncExternalStore } from "react";
+import { Suspense, useState, useSyncExternalStore } from "react";
 import type { Child } from "../lib/child";
 import { dataFromSamples, hasSomethingSaved, withFamily } from "../lib/appData";
 import type { SampleFile } from "../lib/appData";
@@ -23,8 +23,10 @@ import { toggleChecked } from "../lib/todo";
 import { mondayOf, weekToShow } from "../lib/week";
 // The results saved ahead of time. Loading them never calls the AI.
 import sampleResults from "../samples/sample-results.json";
+import { SignedInOnly } from "./AccountButtons";
 import FamilySection from "./FamilySection";
 import RemindersSection from "./RemindersSection";
+import SavedCopySection from "./SavedCopySection";
 import TodoSection from "./TodoSection";
 import WeekView from "./WeekView";
 
@@ -114,6 +116,19 @@ function LoadedApp() {
     setTimesLoaded(timesLoaded + 1);
   }
 
+  // The "Your saved copy" section calls this after the person said yes
+  // to loading their saved copy. The copy replaces the family, the
+  // district list, the items and the checkmarks, on screen and on the
+  // device. The week on screen is not changed. Returns true when the
+  // copy was saved on the device.
+  function handleCopyLoaded(copy: SavedData): boolean {
+    const saved = keep(copy);
+    setAsking(false);
+    // The family section starts fresh, so an open form does not linger.
+    setTimesLoaded((times) => times + 1);
+    return saved;
+  }
+
   // The button. When something is already saved, ask first.
   function handleLoadClick() {
     if (hasSomethingSaved(data)) {
@@ -184,6 +199,15 @@ function LoadedApp() {
       <RemindersSection items={data.items} family={data.children} />
 
       <FamilySection key={timesLoaded} family={data.children} onFamilyChange={handleFamilyChange} />
+
+      {/* The saved copy, for a person who is signed in only. The
+          "signed in" part waits for the sign-in service, so it sits
+          inside Suspense. Signed out, nothing is shown here. */}
+      <Suspense fallback={null}>
+        <SignedInOnly>
+          <SavedCopySection data={data} onLoaded={handleCopyLoaded} />
+        </SignedInOnly>
+      </Suspense>
     </>
   );
 }

@@ -613,12 +613,14 @@ Added by the team lead on December 30, 2026, by the owner's order. These tasks e
   - After a save: "Saved to your account."
   - Question before loading: "Load your saved copy? It replaces the family list, the items and the checkmarks on this device."
   - After a load: "Your saved copy is loaded on this device."
-  - Load, when there is none: "You have no saved copy yet."
+  - Load, when there is none: "You have no saved copy." (Changed by the owner after try 1: no "yet", because the same message shows after a delete. After the change, "You have no saved copy yet." is nowhere in `app/` or `lib/`.)
   - Question before deleting: "Delete your saved copy? It is removed from your account. What is on this device stays."
   - After a delete: "Your saved copy is deleted from your account."
   - Delete, when there is none: "You have no saved copy to delete."
-  - The database did not answer: "The saved copy could not be reached. Nothing was changed. Please try again in a minute."
-  - Another website (added by the owner on December 30, 2026; the page's own buttons should never cause it): the same words as "The database did not answer".
+  - The database did not answer a load: "The saved copy could not be reached. Nothing was changed. Please try again in a minute."
+  - The database did not answer a save or a delete, or the page got no answer to one: "The saved copy could not be reached. It may or may not have been changed. Please try again in a minute." (Added by the owner after try 1, choice (B): the Builder showed that "Nothing was changed." is not true in every such case.)
+  - The labels under the two questions (approved by the owner after try 1): "Yes, load" and "No, keep mine"; "Yes, delete" and "No, keep it".
+  - Another website (added by the owner on December 30, 2026; the page's own buttons should never cause it): the same words as "The database did not answer a load", for all three buttons.
   - Too large: "This is too much to save to your account. Nothing was saved."
   - Not a saved copy (added by the owner on December 30, 2026): "This could not be saved to your account. Nothing was saved."
   - Signed out in the meantime: "You are signed out. Sign in again to use your saved copy."
@@ -640,7 +642,7 @@ Added by the team lead on December 30, 2026, by the owner's order. These tasks e
 - **Trap affected:** None.
 - **Depends on:** Tasks 25 and 26.
 - **Needs the owner's yes first:** Given on December 30, 2026: the words above, and choice (a) for item 4.
-- **Status:** todo
+- **Status:** done
 
 ### Task 28: The privacy text and `README.md`
 
@@ -675,13 +677,13 @@ By the owner's ruling of December 30, 2026. The Tester never signs up, never sig
 
 Only the owner can do these, because they need a signed-in person and the real database. They are not part of any task, and no Tester pass covers them. The team lead writes each result in `work/status.md`. A failed check becomes a new task. Use made-up data only.
 
-1. Run the setup command once. It prints the line that says the table is ready. (Done by the owner on December 30, 2026: it printed "The table saved_copies is ready. Nothing was deleted.")
+1. Run the setup command once. It prints the line that says the table is ready. (Done by the owner on December 30, 2026: it printed "The table saved_copies is ready. Nothing was deleted." An earlier note here said "done" before the owner had run it; the owner corrected that.)
 2. Run the setup command a second time. It prints the same line, and nothing is lost.
 3. Signed out: the three buttons are not on the page.
 4. Signed in: the three buttons are on the page.
 5. Load the samples, check one to-do, click "Save to my account". The page says "Saved to your account."
 6. Click "Clear" in the browser's own storage for this site, or use a second browser, sign in, and click "Load my saved copy". The question shows. After yes, the samples and the checked to-do are back.
-7. Click "Delete my saved copy". The question shows. After yes, "Load my saved copy" says "You have no saved copy yet."
+7. Click "Delete my saved copy". The question shows. After yes, "Load my saved copy" says "You have no saved copy."
 8. With a second made-up account: its "Load my saved copy" never shows the first account's copy.
 9. Before saving goes live (added by the owner on December 30, 2026): a save from the live site is not refused as another website.
 
