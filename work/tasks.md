@@ -520,6 +520,169 @@ Added by the team lead on December 29, 2026, by the owner's order, after the Tes
 - **Needs the owner's yes first:** No. The owner ordered it and approved the words on December 29, 2026.
 - **Status:** done
 
+## On the branch `neon-save` only
+
+Added by the team lead on December 30, 2026, by the owner's order. These tasks exist only on the branch `neon-save`, which starts from `clerk-sign-in`. They have the numbers 25 to 28 so that no other task changes its number. The owner's rulings for them are in `work/status.md` under "Approved by the owner" (December 30, 2026). No building starts before the owner's yes to this list.
+
+**The goal in one sentence.** A person who is signed in can save one copy of their family list, items and checkmarks to their account, load it back, and delete it; a person who is not signed in uses the app exactly as today.
+
+**Words used in these tasks.**
+
+- **The saved copy:** the four parts the app already keeps on the device in `lib/storage.ts`: the family list, the list of district names kept next to the family, the items, and the checkmarks. The week on screen is not part of it. The passcode is never part of it.
+- **The stand-ins:** a made-up "who is signed in" function in place of Clerk, and a made-up store kept in memory in place of the database. Tests use them, so no test signs in and no test reaches the real database.
+- **The two made-up user ids:** `user_test_lily_parent` and `user_test_ava_parent`. They exist only in tests.
+
+**Rules for every task here.**
+
+- No agent opens, prints, lists or copies `.env.local`. No agent runs a command that needs the database address. The owner runs those in their own terminal.
+- No agent signs up or signs in. No agent reads from or writes to the real database.
+- Only made-up data: Lily, Ava, Maple Grove Elementary, Ridgeview Middle School, Cedar Valley.
+- The database address is never written in code, notes, tests, messages on screen or logs.
+- Neon's skills and Neon's MCP server are never installed or used.
+- Cache Components is turned on in `next.config.ts`. So: no `dynamic`, `revalidate`, `runtime` or `fetchCache` export in any route file; nothing that reads who the person is, or reads a saved copy, is ever inside `use cache`; and anything on the page that waits for Clerk sits inside `Suspense`, as the account buttons already do. Before writing the route, the Builder reads the route guide that comes with the installed Next.js (`node_modules/next/dist/docs/app/api-reference/file-conventions/route.md`).
+
+**The owner's answers (December 30, 2026):** yes to this list and to the words in Task 27; yes to install `@neondatabase/serverless` 1.2.2 exactly; the size limit is 200,000 characters; choice (a) for item 4, so the note is shown and the server does not check school names; yes to item 5; the district names stay in the saved copy. The five points as they were asked:
+
+1. A yes to this task list.
+2. A yes to install one package: `@neondatabase/serverless`, version 1.2.2 exactly. It is Neon's own small package for sending queries to a Neon database from server code. Needed from Task 26 on. Task 25 needs no install.
+3. The size limit for one saved copy. Suggested: 200,000 characters. (The saved samples are about 16,000 characters, so this is about twelve times the samples.) Until the owner names it, the number is "not known".
+4. How "made-up data only" is kept for a signed-in person who types their own family list. The server cannot tell a real name from a made-up one. Choice (a): a note next to the Save button, "Use made-up names only. Do not save a real child or school." Choice (b): as (a), and the server also refuses any school name that is not one of the three sample names. The team lead suggests (a).
+5. Whether the server also refuses a save, load or delete that comes from another website (a check of the request's `Origin`). It is one extra check in Task 26, marked there. The team lead suggests yes.
+
+### Task 25: The server's rules for a saved copy, in plain code
+
+- **Goal:** Write the rules for save, load and delete as plain code in one new file, `lib/savedCopy.ts`, that is handed two things: a function that says who is signed in, and a store. It never reads a user id from anywhere else. It needs no package and no database.
+- **Spec feature:** None. `SPEC.md` leaves this out; the owner ordered it on this branch by a ruling in `work/status.md`.
+- **Done means:** Every check here is free and uses the stand-ins and the two made-up user ids.
+  - `lib/savedCopy.ts` has three functions, one each for save, load and delete. Each one asks the "who is signed in" function first, every time it is called. Yes or no.
+  - None of the three functions takes a user id as an input. The only user id they ever use is the one the "who is signed in" function returns. Yes or no.
+  - When nobody is signed in, save, load and delete each answer "not signed in", and the store is not called at all. Yes or no.
+  - After `user_test_lily_parent` saves a copy, a load as `user_test_ava_parent` answers "no saved copy", and a delete as `user_test_ava_parent` leaves Lily's parent's copy in place. Yes or no.
+  - A data body that carries a field named like a user id (for example `userId` or `user_id`) changes nothing: the copy is still saved under the signed-in person only, and the extra field is not saved. Yes or no.
+  - Save keeps only the four parts of the saved copy, picked by name. Anything else in the body, such as a passcode, is left out. Yes or no.
+  - Save refuses, and the store is not called, when: the body is not an object; a part is missing; the family list, the items, the district names or the checkmarks have the wrong shape (the same shape checks `lib/storage.ts` uses for loading). Yes or no.
+  - Save refuses with "too large", and the store is not called, when the copy as text is longer than the size limit. The limit is 200,000 characters, as one named number in one place. Yes or no.
+  - A second save by the same person replaces their first copy. The store never holds two copies for one person. Yes or no.
+  - Load answers "no saved copy" for a person who never saved, and after their delete. Yes or no.
+  - When the store fails (the stand-in throws), save, load and delete each answer "database did not answer". They never throw, and the answer holds none of the error's own text. Yes or no.
+  - The file holds no database address, no key, no real name, and does not import Clerk or any database package. Yes or no.
+  - The free tests that existed before, lint and the build all still pass. Yes or no.
+- **Trap affected:** None.
+- **Depends on:** Task 9 (`lib/storage.ts`).
+- **Needs the owner's yes first:** Given on December 30, 2026: the size limit is 200,000 characters. No install.
+- **Status:** done
+
+### Task 26: The database, the server route, and the setup command
+
+- **Goal:** Join the rules of Task 25 to the real things: Clerk says who is signed in, and a Neon database is the store. Add one server route for save, load and delete, and one setup command that creates the table.
+- **Spec feature:** None. Ordered by the owner on this branch.
+- **What is built:**
+  - `lib/database.ts`: the only file that reads `DATABASE_URL`. It gives the store for Task 25's functions, made of three queries: save (insert, or replace when the person already has a row), load, delete.
+  - `app/api/saved-copy/route.ts`: one route with three methods. `POST` saves, `GET` loads, `DELETE` deletes. Each one calls Clerk's `auth()` itself and hands the result to the functions of Task 25.
+  - `scripts/setup-database.mjs`: creates the table. The owner runs it with `node --env-file=.env.local scripts/setup-database.mjs`.
+  - The table: its name is `saved_copies`. Three columns: `user_id` (text, the key, the Clerk user id), `data` (the saved copy), `saved_at` (the time of the last save). One row per person.
+- **Done means:**
+  - `@neondatabase/serverless` is in `package.json` at version 1.2.2 exactly, and no other package was added. Yes or no.
+  - `DATABASE_URL` is read in `lib/database.ts` and in `scripts/setup-database.mjs` and nowhere else in the code. A search of every tracked file finds no database address. Yes or no.
+  - Each of the three methods in the route calls Clerk's `auth()` on every request, before anything else. Yes or no.
+  - The route never reads a user id from the request: not from the body, not from the address, not from a header the browser can set. Yes or no.
+  - Every query passes its values as parameters. No query text is built by joining a value into it. Yes or no.
+  - Every query that reads, replaces or deletes a row names the `user_id` of the signed-in person as its condition. No query can reach a row without it. Yes or no.
+  - With the app running on this computer and nobody signed in, a `POST`, a `GET` and a `DELETE` to the route each answer "not signed in" (status 401). The code shows that this answer is given before the database is used. Yes or no.
+  - When `DATABASE_URL` is not set, or the database does not answer, the route answers "database did not answer" (status 503) with a short fixed message. The answer, and anything the server writes to its log, holds no address and none of the error's own text. Yes or no. (Tested with the stand-in store that throws, and with the route's own code read line by line. Not tested against the real database.)
+  - The route file has no `dynamic`, `revalidate`, `runtime` or `fetchCache` export, and nothing in it or in `lib/database.ts` is inside `use cache`. `npm run build` finishes with no error and no warning about this route. Yes or no.
+  - The setup command uses "create the table only if it is not there yet". It holds no command that removes or empties a table, a row or a column. Running it a second time changes nothing and deletes nothing. Yes or no. (The Tester reads the script and checks its query text. Only the owner runs it.)
+  - The setup command prints one plain line when it worked and one plain line when it did not, and never prints the address. Yes or no.
+  - The build-notes entry gives the owner the exact setup command to run, and says what it should print. Yes or no.
+  - (Added by the owner's ruling of December 30, 2026, after Task 25.) Save keeps only the known fields of each item and of each child, picked by name: for a child, `name`, `grade`, `school` and `color`; for an item, the fields `lib/item.ts`, `lib/childTags.ts` and `lib/conflicts.ts` give an item. Any other field inside an item or a child, such as a passcode or a user id, is not saved. For this rule only, the Builder may change `lib/savedCopy.ts`. A copy made from the saved samples still saves and loads back with nothing missing. Yes or no.
+  - (Added by the owner's ruling of December 30, 2026, after Task 25.) The route refuses a request body over 1,000,000 bytes with "too large" before reading it as data, and the database is not used. The limit is one named number in one place. Yes or no.
+  - The real store's delete says whether a row was deleted, so a delete with no saved copy answers "no saved copy". Yes or no.
+  - (The owner said yes to item 5 on December 30, 2026.) A save, load or delete whose `Origin` names another website is refused, and the database is not used. Yes or no.
+  - The free tests, lint and the build all pass. Yes or no.
+- **Trap affected:** None.
+- **Depends on:** Task 25.
+- **Needs the owner's yes first:** Given on December 30, 2026: the install of `@neondatabase/serverless` 1.2.2 exactly, and yes to item 5. The owner, not an agent, runs the setup command.
+- **Status:** todo
+
+### Task 27: The three buttons on the page
+
+- **Goal:** Show three buttons to a signed-in person: "Save to my account", "Load my saved copy", "Delete my saved copy". Each one talks to the route of Task 26 and shows a plain message with the result.
+- **Spec feature:** None. Ordered by the owner on this branch.
+- **The words on screen** (the owner approves them with this list, and may change them):
+  - Heading: "Your saved copy"
+  - After a save: "Saved to your account."
+  - Question before loading: "Load your saved copy? It replaces the family list, the items and the checkmarks on this device."
+  - After a load: "Your saved copy is loaded on this device."
+  - Load, when there is none: "You have no saved copy yet."
+  - Question before deleting: "Delete your saved copy? It is removed from your account. What is on this device stays."
+  - After a delete: "Your saved copy is deleted from your account."
+  - Delete, when there is none: "You have no saved copy to delete."
+  - The database did not answer: "The saved copy could not be reached. Nothing was changed. Please try again in a minute."
+  - Too large: "This is too much to save to your account. Nothing was saved."
+  - Not a saved copy (added by the owner on December 30, 2026): "This could not be saved to your account. Nothing was saved."
+  - Signed out in the meantime: "You are signed out. Sign in again to use your saved copy."
+  - The loaded copy could not be saved on the device: "Your saved copy is on screen, but it could not be saved on this device. It may be gone when you reload the page. This can happen when the browser's storage is full or turned off."
+  - This note under the Save button (the owner picked choice (a) of item 4): "Use made-up names only. Do not save a real child or school."
+- **Done means:**
+  - Signed out, none of the three buttons and no heading "Your saved copy" is on the page, and every part of the app works as before: the browser check as it stood before this task passes unchanged. Yes or no.
+  - The three buttons are shown only inside Clerk's "signed in" part, and that part sits inside `Suspense`. Yes or no.
+  - The only code in `app/` and `lib/` that sends anything to the route is inside the click handlers of the three buttons. Opening the page, loading the samples, changing the family, checking a box and changing the week send nothing to the route. Yes or no.
+  - Save sends the four parts of the saved copy and nothing else: no passcode, no week, no user id. Yes or no.
+  - Load asks its question first. Saying no sends nothing and changes nothing. Yes or no.
+  - After a yes, load replaces the family list, the district names, the items and the checkmarks on the device with the saved copy, checks its shape again in the browser, and works out the child tags and conflicts again with the plain code (`workOutAgain`). Yes or no.
+  - Delete asks its question first. Saying no sends nothing and deletes nothing. After a yes, what is on the device is not changed. Yes or no.
+  - Each answer of the route ("not signed in", "no saved copy", "too large", "not a saved copy", "database did not answer", and each success) shows its own message from the list above, exactly. Yes or no. (Tested on the plain function that turns the route's answer into a message.)
+  - While a button is working it cannot be clicked a second time. Yes or no.
+  - No message shows the database address, an error's own text, or a user id. Yes or no.
+  - The free tests, lint, the build and the browser check all pass. Yes or no.
+- **Not checked by any agent, because no agent signs in:** how the three buttons look and work on screen for a signed-in person, and a real save, load and delete. These are under "Owner checks for the saved copy" below.
+- **Trap affected:** None.
+- **Depends on:** Tasks 25 and 26.
+- **Needs the owner's yes first:** Given on December 30, 2026: the words above, and choice (a) for item 4.
+- **Status:** todo
+
+### Task 28: The privacy text and `README.md`
+
+- **Goal:** Change the paragraph under "Signing in and your privacy" in `app/page.tsx`, and the matching part of `README.md`, so that they say what is saved, where it goes, and how to delete it.
+- **Spec feature:** None. Ordered by the owner on this branch.
+- **Before building:** The team lead writes the proposed words after Tasks 25 to 27 have passed, from what the code proves and what a run showed, and shows them to the owner. Nothing is saved in `app/page.tsx` or `README.md` before the owner's yes to the words. The approved words are then written into this task. Two sentences of today's text are known to become untrue and must change: "for now it changes nothing in the app" and "Your children, your items and your checkmarks stay on this device."
+- **Done means:**
+  - The paragraph on screen shows exactly the words the owner approved. Yes or no.
+  - The Builder's entry holds, for every sentence of the new words, "true" or "not true" with the file and line that shows it. A sentence that is not true in every case is not built: the Builder writes `BLOCKED`. Yes or no.
+  - The two sentences named above are nowhere in `app/` or `lib/`. Yes or no.
+  - The words say: what is saved (the four parts), that nothing is sent before a click on "Save to my account", where it goes (a Neon database, under the person's Clerk user id), and how to delete it (the button "Delete my saved copy"). Yes or no.
+  - The words claim nothing about the live site, about Neon's own handling of data, or about anything no code or run showed. Yes or no.
+  - `README.md` says the same things as the page, and says that the saved copy was checked with stand-ins and by the owner's own signed-in run on one computer. The team lead saves it after the owner's yes. Yes or no.
+  - In `app/page.tsx` nothing but that paragraph changed. Yes or no.
+  - The free tests, lint, the build and the browser check all pass, with the tests that name the old words brought up to date by the Tester. Yes or no.
+- **Trap affected:** None.
+- **Depends on:** Tasks 25, 26 and 27.
+- **Needs the owner's yes first:** Yes: the words.
+- **Status:** todo
+
+### What the Tester does in Tasks 25 to 27, on top of each Done means
+
+By the owner's ruling of December 30, 2026. The Tester never signs up, never signs in, and never touches the real database.
+
+1. **Two people.** With the stand-ins and the two made-up user ids, it tries every way one person could reach the other's copy: load, delete, a save that names the other's id in the body, a save after the other's delete. Each must fail to reach it.
+2. **Nobody signed in.** Save, load and delete are each refused, in the plain code with the stand-ins, and at the running route on this computer.
+3. **Nothing leaves early.** In the browser check, signed out, it records every request the page makes while the samples are loaded, the family is changed, a box is checked and the week is changed. None goes to the saved-copy route. It also reads the code to show that the route is called only from the three click handlers.
+4. **The database does not answer.** With a stand-in store that throws, it checks the answer of each function and the message the page's plain function gives for it.
+5. **Planted mistakes.** It makes a copy of the code in a temporary folder outside `app/` and `lib/`, and puts one mistake at a time into the copy: the "who is signed in" check removed from load; the user id taken from the body; the row condition removed from delete; the size check removed; the shape check removed; the error's own text passed on. For each mistake it runs the tests against the copy and shows the test that fails. A mistake that no test catches is a finding. The app's own code is not changed, and the copy is removed at the end.
+
+### Owner checks for the saved copy
+
+Only the owner can do these, because they need a signed-in person and the real database. They are not part of any task, and no Tester pass covers them. The team lead writes each result in `work/status.md`. A failed check becomes a new task. Use made-up data only.
+
+1. Run the setup command once. It prints the line that says the table is ready.
+2. Run the setup command a second time. It prints the same line, and nothing is lost.
+3. Signed out: the three buttons are not on the page.
+4. Signed in: the three buttons are on the page.
+5. Load the samples, check one to-do, click "Save to my account". The page says "Saved to your account."
+6. Click "Clear" in the browser's own storage for this site, or use a second browser, sign in, and click "Load my saved copy". The question shows. After yes, the samples and the checked to-do are back.
+7. Click "Delete my saved copy". The question shows. After yes, "Load my saved copy" says "You have no saved copy yet."
+8. With a second made-up account: its "Load my saved copy" never shows the first account's copy.
+
 ## Coverage
 
 **Must-have features and Supporting pieces**

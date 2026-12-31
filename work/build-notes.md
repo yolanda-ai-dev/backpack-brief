@@ -4044,3 +4044,150 @@ On the branch `clerk-sign-in`. Words only. The last try.
 - **Hook refusals:** None in this job.
 
 - **Handoff:** READY FOR TESTING. The two words are changed and the paragraph matches the approved words in `work/tasks.md`. `npm test` ends with 1 failure, in a Tester's test that names the try 2 words; listed here for the Tester to decide.
+
+## Task 25, try 1
+
+- **Success was meant to look like:** A new file `lib/savedCopy.ts` holds three functions: save, load and delete. Each one is handed a "who is signed in" function and a store, asks who is signed in first on every call, and never takes a user id as an input. In `lib/storage.ts` the three shape checks that already exist get the word `export`, so the new file uses the same checks; nothing else in that file changes. The proof is a quick check with the stand-ins and the two made-up user ids, one line per Done means, plus `npm test`, `npm run lint` and `npm run build`.
+
+- **Gate:** The size limit of 200,000 characters is under "Approved by the owner" in `work/status.md` (December 30, 2026), with the yes to the task list. No install was needed and none was made.
+
+- **Files created or changed:**
+  - `lib/savedCopy.ts` (new): the rules for save, load and delete.
+  - `lib/storage.ts` (changed, 3 lines): the word `export` put in front of `isListOfText`, `isListOfChildren` and `isListOfItems`. What they do is not changed. `git diff` shows 3 lines added and 3 removed, each differing by that one word.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: the Status line of Task 25.
+  - Nothing in `tests/`, `data/`, `app/`, `package.json` or any settings file was changed. No package was installed.
+
+- **What is in `lib/savedCopy.ts`:**
+  - `MAX_SAVED_COPY_CHARS = 200_000`: the size limit, written in this one place.
+  - `WhoIsSignedIn`: a function with no input that gives a user id as text, or `null` when nobody is signed in. It may answer now or later (a promise).
+  - `SavedCopyStore`: `save(userId, data)` gives nothing back and replaces the person's copy; `load(userId)` gives the copy or `null`; `remove(userId)` gives `true` when a copy was deleted and `false` when there was none.
+  - `saveCopy(body, whoIsSignedIn, store)` answers `{ ok: true }`, or `{ ok: false, reason }` with reason `"not signed in"`, `"not a saved copy"`, `"too large"` or `"database did not answer"`.
+  - `loadCopy(whoIsSignedIn, store)` answers `{ ok: true, data }`, or `{ ok: false, reason }` with reason `"not signed in"`, `"no saved copy"` or `"database did not answer"`.
+  - `deleteCopy(whoIsSignedIn, store)` answers `{ ok: true }`, or `{ ok: false, reason }` with reason `"not signed in"`, `"no saved copy"` or `"database did not answer"`.
+  - All three give a promise and never throw.
+
+- **How to try it:**
+  1. Open a terminal in the `backpack-brief` folder.
+  2. Run `npm test`. It runs the free tests that existed before. (The Tester writes the tests for this task.)
+  3. Run `npm run lint`, then `npm run build`.
+  4. To see the rules at work, a test can import `saveCopy`, `loadCopy` and `deleteCopy` from `lib/savedCopy.ts`, hand them a made-up "who is signed in" function such as `() => 'user_test_lily_parent'`, and a store kept in memory with the three functions `save`, `load` and `remove`.
+
+- **Output of the checks:**
+
+  My own quick check. It is a throwaway file outside the project (in the session's scratch folder), not in `tests/`. It uses a store kept in memory, a store that throws, and the two made-up user ids. Run with `node`:
+
+  ```
+  yes  who-is-signed-in asked once per call (6 calls, asked 6 times)
+  yes  saveCopy takes (body, who, store); load and delete take (who, store)
+  yes  who gives null: all three answer "not signed in", store calls = 0
+  yes  who gives undefined: all three answer "not signed in", store calls = 0
+  yes  who gives "": all three answer "not signed in", store calls = 0
+  yes  who gives 42: all three answer "not signed in", store calls = 0
+  yes  who throws: all three answer "not signed in", store not called
+  yes  Lily parent saves
+  yes  load as Ava parent: "no saved copy"
+  yes  delete as Ava parent: "no saved copy"
+  yes  Lily parent copy still there
+  yes  saved under the signed-in person only
+  yes  saved copy has exactly the four parts
+  yes  saved text holds no userId, user_id, passcode
+  yes  save refuses, store not called: body is null
+  yes  save refuses, store not called: body is text
+  yes  save refuses, store not called: body is a list
+  yes  save refuses, store not called: body is a number
+  yes  save refuses, store not called: body is undefined
+  yes  save refuses, store not called: children missing
+  yes  save refuses, store not called: districtSources missing
+  yes  save refuses, store not called: items missing
+  yes  save refuses, store not called: checkedIds missing
+  yes  save refuses, store not called: children wrong shape
+  yes  save refuses, store not called: items wrong shape
+  yes  save refuses, store not called: districtSources wrong shape
+  yes  save refuses, store not called: checkedIds wrong shape
+  yes  limit is 200000
+  yes  copy of exactly 200000 characters is saved
+  yes  copy of 200001 characters: "too large", store not called
+  yes  the number is written once in the file
+  yes  second save replaces the first; one copy held
+  yes  never saved: load answers "no saved copy"
+  yes  delete answers ok
+  yes  after delete: load answers "no saved copy"
+  yes  store throws: nothing thrown
+  yes  store throws: all three answer "database did not answer"
+  yes  answers hold none of the error text
+  import lines:
+     import type { SavedData } from "./storage.ts";
+     import { isListOfChildren, isListOfItems, isListOfText } from "./storage.ts";
+  yes  imports only ./storage.ts
+  yes  no clerk, neon, postgres, DATABASE_URL, process.env, ://, user_test, Lily, Ava, Maple, Ridgeview, Cedar in the file
+
+  ALL YES
+  ```
+
+  Node also printed its usual warning that `package.json` has no `"type": "module"` line. The existing tests print the same kind of warning for the other `.ts` files; nothing was changed for it.
+
+  `npm test` (last lines):
+
+  ```
+  ℹ tests 1423
+  ℹ suites 0
+  ℹ pass 1423
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 4519.197833
+  ```
+
+  `npm run lint`:
+
+  ```
+  > backpack-brief@0.1.0 lint
+  > eslint
+
+  ```
+  Exit 0, no finding printed.
+
+  `npm run build` (last lines), exit 0:
+
+  ```
+  ✓ Compiled successfully in 343ms
+    Running TypeScript ...
+    Finished TypeScript in 682ms ...
+  ✓ Generating static pages using 5 workers (4/4) in 92ms
+    Finalizing page optimization ...
+
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+
+  ƒ Proxy (Middleware)
+
+  ○  (Static)  prerendered as static content
+  ```
+
+  The app still starts: I started the built app on port 3457, asked for the page, got `status 200`, and stopped the program I started. The port was free afterwards.
+
+  Not run: `tests/browser_check.py` (this task changes nothing a visitor sees). Not run: any command that needs the database address.
+
+- **Repairs made in this job:** None. Every check passed the first time.
+
+- **Seen:**
+  - Every line of the quick check above answered yes.
+  - `git status` shows only `lib/storage.ts` changed and `lib/savedCopy.ts` new in the app (the two `work/` files were already changed by the team lead before this job).
+  - `npm test` 1423 pass, 0 fail. Lint exit 0. Build exit 0, and the build's type check covers the new file (`tsconfig.json` includes every `.ts` file).
+- **Assumed:**
+  - That a real store in Task 26 can give `true` or `false` from a delete (was there a row or not). Not checked against any database.
+  - That the "who is signed in" function of Task 26 can be wrapped to give a user id or `null`. Not checked; this file imports nothing from the sign-in service.
+- **Open** (choices the task does not spell out; for the team lead and the Tester):
+  1. A body with the wrong shape gets the reason `"not a saved copy"`. The task says "refuses" and gives no word for it. Task 27's list of messages has no message for this answer.
+  2. If the "who is signed in" function itself fails (throws), or gives something that is not text, or gives empty text, the answer is `"not signed in"` and the store is not called. The task names only the case "nobody is signed in".
+  3. Load hands back the four parts only, picked by name with the same shape checks. If the store gives back something that is not a saved copy, load answers `"database did not answer"`. The task does not name this case.
+  4. A delete when there is no copy answers `"no saved copy"`, so Task 27 can show "You have no saved copy to delete."
+  5. The shape check for items is the one `lib/storage.ts` uses: it checks four text fields of each item and keeps the item's other fields as they are. So an item can still carry extra fields inside it. Only the top level is picked by name.
+  6. The size is counted as the length of the four parts written as JSON text, in JavaScript characters. Exactly 200,000 is allowed; 200,001 is refused.
+- **Left unfinished:** Nothing.
+- **Hook refusals:** None in this job.
+
+- **Handoff:** READY FOR TESTING.

@@ -64,7 +64,7 @@ function browserStore(): TextStore | null {
 }
 
 // true when the value is a list and every entry is text.
-function isListOfText(value: unknown): value is string[] {
+export function isListOfText(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((entry) => typeof entry === "string");
 }
 
@@ -77,7 +77,7 @@ function hasTextFields(value: unknown, fields: string[]): boolean {
 }
 
 // true when the value looks like a list of children.
-function isListOfChildren(value: unknown): value is Child[] {
+export function isListOfChildren(value: unknown): value is Child[] {
   return (
     Array.isArray(value) &&
     value.every((entry) => hasTextFields(entry, ["name", "grade", "school", "color"]))
@@ -86,7 +86,7 @@ function isListOfChildren(value: unknown): value is Child[] {
 
 // true when the value looks like a list of items. Only the fields every
 // item must have as text are checked here.
-function isListOfItems(value: unknown): value is ConflictItem[] {
+export function isListOfItems(value: unknown): value is ConflictItem[] {
   return (
     Array.isArray(value) &&
     value.every((entry) => hasTextFields(entry, ["id", "title", "source", "originalSentence"]))
