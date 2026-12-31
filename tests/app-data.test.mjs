@@ -536,13 +536,52 @@ test('the code behind the button sends nothing to a server and never calls the A
   }
 });
 
+// Changed in Task 24, try 1 (December 29, 2026). Before, this test
+// refused the word "password" anywhere in the code of every file it
+// names. On the branch clerk-sign-in the owner approved one sentence of
+// text the visitor reads on app/page.tsx that holds the word: it says
+// what Clerk's sign-up window asks for. That sentence is not code that
+// handles a passcode or a key, which is what this guard is for. So, for
+// app/page.tsx only, that one exact sentence is taken out (at most
+// once) before the search. "password" anywhere else in that file, or
+// anywhere in the other files, is still refused, and so are passcode,
+// key and environment settings everywhere, the approved sentence
+// included.
+const APPROVED_PASSWORD_SENTENCE =
+  "If you sign up, Clerk's window asks for an email address and a password, and what you type there goes to Clerk.";
+
+function withoutTheApprovedSentence(name, code) {
+  if (name !== 'app/page.tsx') return code;
+  // A line break inside the sentence is one space; &apos; is an apostrophe.
+  const flat = code.replace(/\s+/g, ' ').replaceAll('&apos;', "'");
+  const at = flat.indexOf(APPROVED_PASSWORD_SENTENCE);
+  if (at === -1) return code;
+  return flat.slice(0, at) + flat.slice(at + APPROVED_PASSWORD_SENTENCE.length);
+}
+
 test('the code behind the button names no passcode, no key, and no settings from the environment (Done means 7)', () => {
   for (const name of CLICK_PATH) {
     const code = codeOnly(name).toLowerCase();
+    const codeForPassword = withoutTheApprovedSentence(name, codeOnly(name)).toLowerCase();
     for (const word of ['passcode', 'password', 'api_key', 'apikey', 'process.env']) {
-      assert.equal(code.includes(word), false, `${name} holds "${word}"`);
+      const searched = word === 'password' ? codeForPassword : code;
+      assert.equal(searched.includes(word), false, `${name} holds "${word}"`);
     }
   }
+});
+
+test('the guard still refuses "password" outside the one approved sentence (made-up page text)', () => {
+  const sentence = 'If you sign up, Clerk&apos;s window asks for an email address and a\n          password, and what you type there goes to Clerk.';
+  // Only the sentence: nothing left to refuse.
+  assert.equal(withoutTheApprovedSentence('app/page.tsx', `<p>${sentence}</p>`).toLowerCase().includes('password'), false);
+  // The sentence and a made-up line of code: still refused.
+  assert.equal(withoutTheApprovedSentence('app/page.tsx', `<p>${sentence}</p> const password = 1;`).toLowerCase().includes('password'), true);
+  // The sentence twice: the second one is still refused.
+  assert.equal(withoutTheApprovedSentence('app/page.tsx', `${sentence} ${sentence}`).toLowerCase().includes('password'), true);
+  // A changed sentence is not the approved one: still refused.
+  assert.equal(withoutTheApprovedSentence('app/page.tsx', sentence.replace('an email address', 'a name')).toLowerCase().includes('password'), true);
+  // Any other file gets no exception at all.
+  assert.equal(withoutTheApprovedSentence('lib/made-up.ts', sentence).toLowerCase().includes('password'), true);
 });
 
 test('loading the samples works with no ANTHROPIC_API_KEY set and makes no network request (Done means 7)', () => {

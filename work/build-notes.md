@@ -3763,3 +3763,1365 @@ Written by the Builder on December 28, 2026. This is still try 1. The entry abov
 - **Hook refusals:** None in this job.
 
 - **Handoff:** READY FOR TESTING. All eight messages now have the new words (4, 8, 11 and 12 from try 1; 3, 5 and 14 from try 2; 22 from this try). `npm test` ends with 1 failure, in a test that names the old words of message 22 (`tests/family.test.mjs` line 611), for the Tester to bring up to date.
+
+## Task 24, try 1
+
+On the branch `clerk-sign-in`. Words only.
+
+- **Success was meant to look like:** The one paragraph under the heading "Signing in and your privacy" in `app/page.tsx` shows the owner's approved words from Task 24, character for character, with straight apostrophes on screen. Only that paragraph changes: the heading, the class names and every other file of the app stay as they were. The proof is a comparison of the paragraph with the approved words, a search that finds the two old sentences nowhere in `app/` or `lib/`, and `npm test`, `npm run lint` and `npm run build`.
+
+- **Gate:** The task says no yes is needed first. The owner's yes for the words is under "Approved by the owner" in `work/status.md`, in the lines dated December 29, 2026 ("Yes to the new privacy text for the page, built by the Builder as a task of words only, with one change by the owner").
+
+- **Files created or changed:**
+  - `app/page.tsx`: the text inside the one `<p className="mt-2 text-sm">` under the privacy heading. 4 lines of words became 10. The four apostrophes ("Clerk's" three times, "app's" once) are written as `&apos;` in the code, because the lint tool does not allow a bare apostrophe in page text; the screen shows a straight apostrophe.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: the Status line of Task 24 only.
+  - No other file. Nothing in `tests/`, `data/`, `samples/`, `lib/`, `proxy.ts`, the package files or `README.md`.
+
+- **How to try it:**
+  1. In the `backpack-brief` folder, on the branch `clerk-sign-in`, run `npm run dev`.
+  2. Open `http://localhost:3000` in a browser.
+  3. Scroll to the bottom of the page, to the heading "Signing in and your privacy".
+  4. Read the paragraph under it and compare it with the new words in Task 24 in `work/tasks.md`.
+  5. Stop the program with Ctrl and C.
+
+- **Output of the checks:**
+
+  Check 1, the paragraph against the approved words. A short Node command read the paragraph from `app/page.tsx` (lines joined with one space, `&apos;` turned into an apostrophe) and from the page the build wrote (`.next/server/app/index.html`), and compared each with the approved words typed from Task 24:
+
+  ```
+  source paragraph equals approved words: true length 756 756
+  built page paragraph equals approved words: true
+  ```
+
+  Check 2, the old sentences. A search of `app` and `lib` for "your email address goes to Clerk, the service that runs the sign-in" and "Clerk also gets some details" printed nothing and ended with exit 1 (nothing found).
+
+  Check 3, what changed in the app. `git diff --stat -- app lib`:
+
+  ```
+   app/page.tsx | 14 ++++++++++----
+   1 file changed, 10 insertions(+), 4 deletions(-)
+  ```
+
+  The diff holds one block, lines 34 to 43, all inside the paragraph. The heading and the `className` values are not in it.
+
+  Check 4, `npm test`: exit 1.
+
+  ```
+  ℹ tests 1414
+  ℹ pass 1411
+  ℹ fail 3
+  ✖ failing tests:
+  ✖ the code behind the button names no passcode, no key, and no settings from the environment (Done means 7)
+  ✖ the family code names no passcode, no key, and no settings from the environment
+  ✖ the privacy text names Clerk and says the children, items and checkmarks never go to it
+  ```
+
+  The three failures, all in files I may not edit:
+
+  1. `tests/sign-in.test.mjs` line 187 wants the words "Clerk, the service that runs the sign-in". Those are the old words. The approved words say "A service called Clerk runs the sign-in." I believe this check is out of date. Its two other lines ("Signing in is optional" and the last two sentences) still match.
+  2. `tests/family.test.mjs` line 694: `app/page.tsx holds "password"`.
+  3. `tests/app-data.test.mjs` line 543: `app/page.tsx holds "password"` (same message; the test at line 539).
+
+  Failures 2 and 3 have the same cause, seen in the output and in the test files: both tests read `app/page.tsx` as text and refuse the word "password" anywhere in it. The approved words hold the sentence "Clerk's window asks for an email address and a password". The word is in the text a visitor reads, not in any code that handles a passcode or a key. I believe both checks are out of date for this file on this branch, but that is the Tester's and the owner's call, because these two tests are a guard, not a check of old words. I made no repair: the only way to pass them from the app's side would be to change the approved words or to hide the word from the test, and neither is mine to do.
+
+  Check 5, `npm run lint`: exit 0, no problem printed.
+
+  Check 6, `npm run build`: exit 0.
+
+  ```
+  ✓ Compiled successfully in 303ms
+    Finished TypeScript in 792ms ...
+  ✓ Generating static pages using 5 workers (4/4) in 91ms
+
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+
+  ƒ Proxy (Middleware)
+  ```
+
+  Not run: `tests/browser_check.py`. Reason: the team lead said not to run it, because its wait for a quiet network cannot finish on this branch until the Tester changes it. Not run: `npm run dev`; I started no program, so there was none to stop.
+
+- **Repairs made in this job:** None.
+
+- **Seen:**
+  - `app/page.tsx`: the paragraph in the source and in the built page equals the approved words, 756 characters (check 1).
+  - The two old sentences are nowhere in `app/` or `lib/` (check 2).
+  - Only `app/page.tsx` changed in the app, and only inside the paragraph (check 3).
+  - `npm test` 1411 pass, 3 fail, the three named above. Lint exit 0. Build exit 0.
+- **Assumed:**
+  - That a browser shows the paragraph the same as the built page holds it. Not looked at in a browser in this try.
+  - That the approved words I compared against are the same as in Task 24. I typed them into the check from the task text; I did not have the check read `work/tasks.md` itself.
+  - Whether each sentence of the new words is true. Not checked by me; the words are the owner's.
+- **Open:**
+  - For the Tester and the owner: two older tests refuse the word "password" in `app/page.tsx`, and the approved words hold it. Either the tests leave the privacy paragraph out, or the words change. Not mine to settle.
+  - For the Tester: `tests/sign-in.test.mjs` line 187 names the old words.
+  - The Done means "the free tests, lint, the build and the browser check all pass" is not true yet: 3 free tests fail and the browser check was not run.
+- **Left unfinished:** Nothing in the Builder's part.
+- **Hook refusals:** None in this job.
+
+- **Handoff:** READY FOR TESTING. The words are in and match. `npm test` ends with 3 failures, all in the Tester's files and all caused by the new approved words; by the owner's ruling of December 29, 2026 they are listed here and the Tester decides.
+
+## Task 24, try 2
+
+On the branch `clerk-sign-in`. One sentence only.
+
+- **What the Tester's try 1 entry said:** ESCALATE, for a reason that was not the words: one earlier browser line (Task 12) fails because Clerk saves three names of its own in the browser's storage. The owner then changed one sentence of the approved words (lines of December 29, 2026 at the end of "Approved by the owner" in `work/status.md`: "Task 24 goes back to the Builder as try 2, for one sentence").
+
+- **Success was meant to look like:** In the one paragraph under "Signing in and your privacy" in `app/page.tsx`, the sentence "Clerk sets cookies in your browser." reads "Clerk sets cookies and saves a few small entries in your browser's storage." The whole paragraph equals the approved words as they stand in Task 24 in `work/tasks.md`, read from that file by the check. No other sentence and no other file of the app changes. The proof is that comparison, a search for the old sentence, and `npm test`, `npm run lint` and `npm run build`.
+
+- **Files created or changed:**
+  - `app/page.tsx`: lines 38 and 39, inside the paragraph. The end of line 38 "Clerk sets cookies in" became "Clerk sets cookies and", and line 39 "your browser. One of them marks this browser and can stay for about a year." became "saves a few small entries in your browser&apos;s storage. One of them marks this browser and can stay for about a year." The apostrophe is written as `&apos;` for the lint tool. No other line of the file was touched.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: the Status line of Task 24 only (it already said "ready for testing"; see Handoff).
+  - No other file.
+
+- **How to try it:**
+  1. In the `backpack-brief` folder, on the branch `clerk-sign-in`, run `npm run dev`.
+  2. Open `http://localhost:3000` in a browser.
+  3. Scroll to the heading "Signing in and your privacy" at the bottom.
+  4. Find the sentence that starts "Clerk sets cookies" and compare the whole paragraph with the new words in Task 24 in `work/tasks.md`.
+  5. Stop the program with Ctrl and C.
+
+- **Output of the checks:**
+
+  Check 1, the paragraph against the approved words. A short Node command read the approved words from Task 24 in `work/tasks.md` (the text between the first pair of quotation marks after "The new words"), and compared them with the paragraph in `app/page.tsx` and with the paragraph in the page the build wrote:
+
+  ```
+  approved words read from work/tasks.md, characters: 796
+  source paragraph equals approved words: true 796
+  built page paragraph equals approved words: true 796
+  ```
+
+  Check 2, the old sentences. A search of `app` and `lib` for "Clerk sets cookies in" printed nothing (exit 1, nothing found). The same for the two older sentences "your email address goes to Clerk, the service" and "Clerk also gets some details" (exit 1).
+
+  Check 3, what changed in the app since commit `9462e0d`:
+
+  ```
+   app/page.tsx | 14 ++++++++++----
+   1 file changed, 10 insertions(+), 4 deletions(-)
+  ```
+
+  One block, inside the paragraph.
+
+  Check 4, `npm test`: exit 1.
+
+  ```
+  ℹ tests 1422
+  ℹ pass 1420
+  ℹ fail 2
+  ✖ failing tests:
+  ✖ Task 24: the approved words in work/tasks.md are eleven sentences that start and end as the owner wrote them
+  ✖ Task 24: the paragraph under "Signing in and your privacy" is exactly the approved words
+  ```
+
+  Both stop at the same place, before they look at the page: `AssertionError [ERR_ASSERTION]: Task 24 holds the new words between quotation marks`, at `approvedWords` in `tests/sign-in.test.mjs` line 200.
+
+  The cause, seen in that file and in `work/tasks.md`: the Tester's helper finds the approved words with a pattern that wants a line break straight after the closing quotation mark. Since try 1 the team lead added a note in brackets after the closing quotation mark on that line of Task 24 ("(Changed by the owner after try 1: ...)"), so the pattern finds nothing. It is not about the words on the page: my check 1 reads the same line and the paragraph matches. Both files are ones I may not change (a test, and a line of `work/tasks.md` that is not my Status line), so I made no repair. I believe the two tests are out of date with the task line; the Tester decides. One fix is either of: the pattern allows text after the closing quotation mark, or the note moves to its own line.
+
+  Also for the Tester: the first of the two tests counts eleven sentences. The new words still split into eleven sentences by my reading; not run, because the test stops earlier.
+
+  Check 5, `npm run lint`: exit 0, it printed `> eslint` and nothing else.
+
+  Check 6, `npm run build`: exit 0. It ended with:
+
+  ```
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+
+  ƒ Proxy (Middleware)
+
+  ○  (Static)  prerendered as static content
+  ```
+
+  Not run: `tests/browser_check.py` (the team lead said the Tester runs it next). Not run: `npm run dev`; I started no program.
+
+- **Repairs made in this job:** None.
+
+- **Seen:**
+  - The paragraph in the source and in the built page equals the approved words read from `work/tasks.md`, 796 characters (check 1).
+  - The old sentence is nowhere in `app/` or `lib/` (check 2).
+  - Only `app/page.tsx` differs from commit `9462e0d` in the app, in one block (check 3).
+  - `npm test` 1420 pass, 2 fail, the two named above, both at the Tester's helper. Lint exit 0. Build exit 0.
+  - The 3 tests that failed in try 1 pass now, after the Tester's changes.
+- **Assumed:**
+  - That a browser shows the paragraph as the built page holds it. Not looked at in a browser.
+  - That the new sentence is true. The Tester's try 1 entry reports three storage names saved by Clerk; I did not see them myself.
+  - "One of them marks this browser" now follows a sentence about cookies and storage entries, so "them" can be read as either. The words are the owner's; I only point it out.
+- **Open:**
+  - For the Tester: the two failing tests and the helper at `tests/sign-in.test.mjs` line 199.
+  - Line 39 of `app/page.tsx` is now longer than the lines around it. I left it so that only the two lines of the sentence changed. Lint passes.
+  - The Done means "the free tests, lint, the build and the browser check all pass" is not true yet: 2 free tests fail and the browser check was not run.
+- **Left unfinished:** Nothing in the Builder's part.
+- **Hook refusals:** None in this job.
+
+- **Handoff:** READY FOR TESTING. The one sentence is changed and the paragraph matches the approved words in `work/tasks.md`. `npm test` ends with 2 failures, both in the Tester's file and both because its helper cannot read the Task 24 line since the note was added after the quotation mark; listed here for the Tester to decide. The Status line of Task 24 already said "ready for testing" from try 1, so it reads the same.
+
+## Task 24, try 3
+
+On the branch `clerk-sign-in`. Words only. The last try.
+
+- **What the Tester's try 2 entry said:** Every Done means passed. In its finding 8 it noted that "One of them" could be read as a storage entry. The owner then asked for one more words-only fix before the commit (the lines of December 29, 2026 at the end of "Approved by the owner" in `work/status.md`, from "Task 24: one more words-only fix before the commit" on).
+
+- **Success was meant to look like:** In the one paragraph under "Signing in and your privacy" in `app/page.tsx`, "One of them marks this browser" reads "One of the cookies marks this browser". The whole paragraph equals the approved words as they stand in Task 24 in `work/tasks.md`, read from that file by the check, in the source and in the built page. Nothing else changes in that file or in any other file of the app. The proof is that comparison, a search for the old words, and `npm test`, `npm run lint` and `npm run build`.
+
+- **Files created or changed:**
+  - `app/page.tsx`: line 39, two words. "One of them marks this browser" became "One of the cookies marks this browser". No other line.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: not changed in this try. The Status line of Task 24 already says "ready for testing".
+  - No other file.
+
+- **How to try it:**
+  1. In the `backpack-brief` folder, on the branch `clerk-sign-in`, run `npm run dev`.
+  2. Open `http://localhost:3000` in a browser.
+  3. Scroll to the heading "Signing in and your privacy" at the bottom.
+  4. Find the sentence "One of the cookies marks this browser and can stay for about a year." and compare the whole paragraph with the new words in Task 24 in `work/tasks.md`.
+  5. Stop the program with Ctrl and C.
+
+- **Output of the checks:**
+
+  Check 1, the paragraph against the approved words. A short Node command read the approved words from Task 24 in `work/tasks.md` and compared them with the paragraph in `app/page.tsx` and in the page the build wrote:
+
+  ```
+  approved words read from work/tasks.md, characters: 803
+  source paragraph equals approved words: true 803
+  built page paragraph equals approved words: true 803
+  ```
+
+  Check 2, the old words. A search of `app` and `lib` for "One of them marks this browser" printed nothing (exit 1, nothing found).
+
+  Check 3, what changed in the app since commit `9462e0d`:
+
+  ```
+   app/page.tsx | 14 ++++++++++----
+   1 file changed, 10 insertions(+), 4 deletions(-)
+  ```
+
+  Check 4, `npm test`: exit 1.
+
+  ```
+  ℹ tests 1423
+  ℹ pass 1422
+  ℹ fail 1
+  ✖ failing tests:
+  ✖ Task 24, try 2: the paragraph holds the owner's changed sentence about cookies and storage entries
+  ```
+
+  The one failure is at `tests/sign-in.test.mjs` line 237. The test wants the paragraph to hold "Clerk sets cookies and saves a few small entries in your browser's storage. One of them marks this browser and can stay for about a year." Those are the try 2 words; "One of them" is what the owner has just changed. I believe the test is out of date. I may not edit it, so I made no repair; the Tester decides. The test "Task 24: the paragraph under "Signing in and your privacy" is exactly the approved words" passes.
+
+  Check 5, `npm run lint`: exit 0, it printed `> eslint` and nothing else.
+
+  Check 6, `npm run build`: exit 0. It ended with:
+
+  ```
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+
+  ƒ Proxy (Middleware)
+
+  ○  (Static)  prerendered as static content
+  ```
+
+  Not run: `tests/browser_check.py` (the team lead said not to run it). Not run: `npm run dev`; I started no program.
+
+- **Repairs made in this job:** None.
+
+- **Seen:**
+  - The paragraph in the source and in the built page equals the approved words read from `work/tasks.md`, 803 characters (check 1).
+  - "One of them marks this browser" is nowhere in `app/` or `lib/` (check 2).
+  - Only `app/page.tsx` differs from commit `9462e0d` in the app (check 3).
+  - `npm test` 1422 pass, 1 fail, the one named above. Lint exit 0. Build exit 0.
+- **Assumed:**
+  - That a browser shows the paragraph as the built page holds it. Not looked at in a browser.
+  - That the on-screen Task 24 line in `tests/browser_check.py` reads the approved words from the task file and so needs no change. Not run and not read by me in this try.
+- **Open:**
+  - For the Tester: the one failing test at `tests/sign-in.test.mjs` line 237.
+  - The Done means "the free tests, lint, the build and the browser check all pass" is not true until that test is brought up to date and the browser check is run.
+- **Left unfinished:** Nothing in the Builder's part.
+- **Hook refusals:** None in this job.
+
+- **Handoff:** READY FOR TESTING. The two words are changed and the paragraph matches the approved words in `work/tasks.md`. `npm test` ends with 1 failure, in a Tester's test that names the try 2 words; listed here for the Tester to decide.
+
+## Task 25, try 1
+
+- **Success was meant to look like:** A new file `lib/savedCopy.ts` holds three functions: save, load and delete. Each one is handed a "who is signed in" function and a store, asks who is signed in first on every call, and never takes a user id as an input. In `lib/storage.ts` the three shape checks that already exist get the word `export`, so the new file uses the same checks; nothing else in that file changes. The proof is a quick check with the stand-ins and the two made-up user ids, one line per Done means, plus `npm test`, `npm run lint` and `npm run build`.
+
+- **Gate:** The size limit of 200,000 characters is under "Approved by the owner" in `work/status.md` (December 30, 2026), with the yes to the task list. No install was needed and none was made.
+
+- **Files created or changed:**
+  - `lib/savedCopy.ts` (new): the rules for save, load and delete.
+  - `lib/storage.ts` (changed, 3 lines): the word `export` put in front of `isListOfText`, `isListOfChildren` and `isListOfItems`. What they do is not changed. `git diff` shows 3 lines added and 3 removed, each differing by that one word.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: the Status line of Task 25.
+  - Nothing in `tests/`, `data/`, `app/`, `package.json` or any settings file was changed. No package was installed.
+
+- **What is in `lib/savedCopy.ts`:**
+  - `MAX_SAVED_COPY_CHARS = 200_000`: the size limit, written in this one place.
+  - `WhoIsSignedIn`: a function with no input that gives a user id as text, or `null` when nobody is signed in. It may answer now or later (a promise).
+  - `SavedCopyStore`: `save(userId, data)` gives nothing back and replaces the person's copy; `load(userId)` gives the copy or `null`; `remove(userId)` gives `true` when a copy was deleted and `false` when there was none.
+  - `saveCopy(body, whoIsSignedIn, store)` answers `{ ok: true }`, or `{ ok: false, reason }` with reason `"not signed in"`, `"not a saved copy"`, `"too large"` or `"database did not answer"`.
+  - `loadCopy(whoIsSignedIn, store)` answers `{ ok: true, data }`, or `{ ok: false, reason }` with reason `"not signed in"`, `"no saved copy"` or `"database did not answer"`.
+  - `deleteCopy(whoIsSignedIn, store)` answers `{ ok: true }`, or `{ ok: false, reason }` with reason `"not signed in"`, `"no saved copy"` or `"database did not answer"`.
+  - All three give a promise and never throw.
+
+- **How to try it:**
+  1. Open a terminal in the `backpack-brief` folder.
+  2. Run `npm test`. It runs the free tests that existed before. (The Tester writes the tests for this task.)
+  3. Run `npm run lint`, then `npm run build`.
+  4. To see the rules at work, a test can import `saveCopy`, `loadCopy` and `deleteCopy` from `lib/savedCopy.ts`, hand them a made-up "who is signed in" function such as `() => 'user_test_lily_parent'`, and a store kept in memory with the three functions `save`, `load` and `remove`.
+
+- **Output of the checks:**
+
+  My own quick check. It is a throwaway file outside the project (in the session's scratch folder), not in `tests/`. It uses a store kept in memory, a store that throws, and the two made-up user ids. Run with `node`:
+
+  ```
+  yes  who-is-signed-in asked once per call (6 calls, asked 6 times)
+  yes  saveCopy takes (body, who, store); load and delete take (who, store)
+  yes  who gives null: all three answer "not signed in", store calls = 0
+  yes  who gives undefined: all three answer "not signed in", store calls = 0
+  yes  who gives "": all three answer "not signed in", store calls = 0
+  yes  who gives 42: all three answer "not signed in", store calls = 0
+  yes  who throws: all three answer "not signed in", store not called
+  yes  Lily parent saves
+  yes  load as Ava parent: "no saved copy"
+  yes  delete as Ava parent: "no saved copy"
+  yes  Lily parent copy still there
+  yes  saved under the signed-in person only
+  yes  saved copy has exactly the four parts
+  yes  saved text holds no userId, user_id, passcode
+  yes  save refuses, store not called: body is null
+  yes  save refuses, store not called: body is text
+  yes  save refuses, store not called: body is a list
+  yes  save refuses, store not called: body is a number
+  yes  save refuses, store not called: body is undefined
+  yes  save refuses, store not called: children missing
+  yes  save refuses, store not called: districtSources missing
+  yes  save refuses, store not called: items missing
+  yes  save refuses, store not called: checkedIds missing
+  yes  save refuses, store not called: children wrong shape
+  yes  save refuses, store not called: items wrong shape
+  yes  save refuses, store not called: districtSources wrong shape
+  yes  save refuses, store not called: checkedIds wrong shape
+  yes  limit is 200000
+  yes  copy of exactly 200000 characters is saved
+  yes  copy of 200001 characters: "too large", store not called
+  yes  the number is written once in the file
+  yes  second save replaces the first; one copy held
+  yes  never saved: load answers "no saved copy"
+  yes  delete answers ok
+  yes  after delete: load answers "no saved copy"
+  yes  store throws: nothing thrown
+  yes  store throws: all three answer "database did not answer"
+  yes  answers hold none of the error text
+  import lines:
+     import type { SavedData } from "./storage.ts";
+     import { isListOfChildren, isListOfItems, isListOfText } from "./storage.ts";
+  yes  imports only ./storage.ts
+  yes  no clerk, neon, postgres, DATABASE_URL, process.env, ://, user_test, Lily, Ava, Maple, Ridgeview, Cedar in the file
+
+  ALL YES
+  ```
+
+  Node also printed its usual warning that `package.json` has no `"type": "module"` line. The existing tests print the same kind of warning for the other `.ts` files; nothing was changed for it.
+
+  `npm test` (last lines):
+
+  ```
+  ℹ tests 1423
+  ℹ suites 0
+  ℹ pass 1423
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 4519.197833
+  ```
+
+  `npm run lint`:
+
+  ```
+  > backpack-brief@0.1.0 lint
+  > eslint
+
+  ```
+  Exit 0, no finding printed.
+
+  `npm run build` (last lines), exit 0:
+
+  ```
+  ✓ Compiled successfully in 343ms
+    Running TypeScript ...
+    Finished TypeScript in 682ms ...
+  ✓ Generating static pages using 5 workers (4/4) in 92ms
+    Finalizing page optimization ...
+
+  Route (app)
+  ┌ ○ /
+  └ ○ /_not-found
+
+  ƒ Proxy (Middleware)
+
+  ○  (Static)  prerendered as static content
+  ```
+
+  The app still starts: I started the built app on port 3457, asked for the page, got `status 200`, and stopped the program I started. The port was free afterwards.
+
+  Not run: `tests/browser_check.py` (this task changes nothing a visitor sees). Not run: any command that needs the database address.
+
+- **Repairs made in this job:** None. Every check passed the first time.
+
+- **Seen:**
+  - Every line of the quick check above answered yes.
+  - `git status` shows only `lib/storage.ts` changed and `lib/savedCopy.ts` new in the app (the two `work/` files were already changed by the team lead before this job).
+  - `npm test` 1423 pass, 0 fail. Lint exit 0. Build exit 0, and the build's type check covers the new file (`tsconfig.json` includes every `.ts` file).
+- **Assumed:**
+  - That a real store in Task 26 can give `true` or `false` from a delete (was there a row or not). Not checked against any database.
+  - That the "who is signed in" function of Task 26 can be wrapped to give a user id or `null`. Not checked; this file imports nothing from the sign-in service.
+- **Open** (choices the task does not spell out; for the team lead and the Tester):
+  1. A body with the wrong shape gets the reason `"not a saved copy"`. The task says "refuses" and gives no word for it. Task 27's list of messages has no message for this answer.
+  2. If the "who is signed in" function itself fails (throws), or gives something that is not text, or gives empty text, the answer is `"not signed in"` and the store is not called. The task names only the case "nobody is signed in".
+  3. Load hands back the four parts only, picked by name with the same shape checks. If the store gives back something that is not a saved copy, load answers `"database did not answer"`. The task does not name this case.
+  4. A delete when there is no copy answers `"no saved copy"`, so Task 27 can show "You have no saved copy to delete."
+  5. The shape check for items is the one `lib/storage.ts` uses: it checks four text fields of each item and keeps the item's other fields as they are. So an item can still carry extra fields inside it. Only the top level is picked by name.
+  6. The size is counted as the length of the four parts written as JSON text, in JavaScript characters. Exactly 200,000 is allowed; 200,001 is refused.
+- **Left unfinished:** Nothing.
+- **Hook refusals:** None in this job.
+
+- **Handoff:** READY FOR TESTING.
+
+## Task 26, try 1
+
+- **Success was meant to look like:** The one approved package is in `package.json` at 1.2.2 exactly. A new file `lib/database.ts` gives the real store, made of three fixed queries that each name the signed-in person's `user_id`, and it reads the database address only at the moment a query is sent. A new route `app/api/saved-copy/route.ts` has `POST`, `GET` and `DELETE`; each calls Clerk's `auth()` first and hands the rest to plain functions in a new file `lib/savedCopyRoute.ts` (the other-website check, the 1,000,000 byte limit, the status codes). A new script `scripts/setup-database.mjs` creates the table only if it is not there. `lib/savedCopy.ts` gets one change: only the known fields of each child and each item are kept. The proof is a quick check with stand-ins, signed-out requests to the running route that answer 401, and `npm test`, `npm run lint` and `npm run build`.
+
+- **Gate:** Under "Approved by the owner" in `work/status.md` (December 30, 2026): the install of `@neondatabase/serverless` 1.2.2 exactly, the check against another website, known fields only (choice (b)), and the 1,000,000 byte request limit. All four are there. I did not run the setup command and did not run anything that needs the database address. I did not sign in or sign up.
+
+- **Files created or changed:**
+  - `package.json` (changed, 1 line added): `"@neondatabase/serverless": "1.2.2",` under `dependencies`. Installed with `npm install --save-exact @neondatabase/serverless@1.2.2`. npm printed `added 1 package`. The package has no dependencies of its own, so nothing else came with it.
+  - `package-lock.json` (changed by npm, 10 lines added): the same one package.
+  - `lib/database.ts` (new): the real store. The only app file that reads `DATABASE_URL`.
+  - `lib/savedCopyRoute.ts` (new): the plain steps of the route, so they can be tested without Clerk and without the database. It imports only `./savedCopy.ts`.
+  - `app/api/saved-copy/route.ts` (new): the route. 42 lines; three methods, each two lines of code.
+  - `scripts/setup-database.mjs` (new): the setup command.
+  - `lib/savedCopy.ts` (changed, for the known-fields rule only): two lists of field names, one small function `keepKnownFields`, and two lines in `pickFourParts` that use it. Its imports did not change.
+  - `work/build-notes.md`: this entry. `work/tasks.md`: the Status line of Task 26.
+  - Nothing in `tests/`, `data/`, any page file, `proxy.ts`, `next.config.ts` or any settings file was changed. No button and no page change was built (Task 27).
+
+- **The setup command, for the owner.** Run it from the project folder, in your own terminal:
+
+  ```
+  node --env-file=.env.local scripts/setup-database.mjs
+  ```
+
+  When it worked it prints this one line, the first time and every time after:
+
+  ```
+  The table saved_copies is ready. Nothing was deleted.
+  ```
+
+  When it did not work it prints this one line, and nothing about the reason:
+
+  ```
+  The table could not be set up. Check that DATABASE_URL is in .env.local and that the database can be reached, then run this command again.
+  ```
+
+  The reason is left out on purpose: the database package's own error text can hold the address. (Seen in the package's code: when the address is not a valid address, its error message includes the whole address.)
+
+- **The query texts** (each is one fixed line; values go separately as `$1`, `$2`):
+  - Setup, in `scripts/setup-database.mjs`: `CREATE TABLE IF NOT EXISTS saved_copies (user_id text PRIMARY KEY, data jsonb NOT NULL, saved_at timestamptz NOT NULL DEFAULT now())`
+  - Save, in `lib/database.ts`: `INSERT INTO saved_copies (user_id, data, saved_at) VALUES ($1, $2::jsonb, now()) ON CONFLICT (user_id) DO UPDATE SET data = EXCLUDED.data, saved_at = EXCLUDED.saved_at WHERE saved_copies.user_id = $1`
+  - Load: `SELECT data::text AS data FROM saved_copies WHERE user_id = $1`
+  - Delete: `DELETE FROM saved_copies WHERE user_id = $1 RETURNING user_id`
+  - `$1` is always the user id that Clerk gave. `$2` is the saved copy as text. Delete asks for the deleted row's `user_id` back, so the code knows whether a row was deleted (one row back: true; none: false).
+
+- **The fields kept** (in `lib/savedCopy.ts`; a field not in these lists is not saved):
+  - A child, 4 fields, from `lib/child.ts`: `name`, `grade`, `school`, `color`.
+  - An item, 16 fields. From `lib/item.ts` (13): `id`, `title`, `date`, `endDate`, `startTime`, `endTime`, `kind`, `actionNeeded`, `source`, `forWhom`, `onlyIf`, `onlyIfCondition`, `originalSentence`. From `lib/childTags.ts` (2): `childNames`, `notApplicable`. From `lib/conflicts.ts` (1): `conflictsWith`.
+  - The lists are tied to the item and child shapes: if a field is ever added to an item and not to the list, `npm run build` stops with a type error. A known field that is missing on an item is not added.
+
+- **How the route decides each status code** (the same order for all three methods):
+  1. `auth()` is called, first. No user id (or not text, or only blanks): **401** "not signed in".
+  2. The request comes from another website: **403** "another website". This is so when the `Origin` header names a host that is not the request's own `Host`, when `Origin` is not an address (for example the word `null`), or when the browser's `Sec-Fetch-Site` header says anything but `same-origin` or `none`.
+  3. Save only: the body is over 1,000,000 bytes: **413** "too large". The stated size (`Content-Length`) is checked first; then the bytes are counted as they arrive and reading stops when the limit is passed. `MAX_REQUEST_BYTES = 1_000_000` is written once, in `lib/savedCopyRoute.ts`.
+  4. Save only: the body is not JSON: **400** "not a saved copy".
+  5. Then the Task 25 function runs with the store. Its answers: ok: **200**; "not a saved copy": **400**; "too large" (over 200,000 characters): **413**; "no saved copy": **404**; "database did not answer": **503**.
+  - Every no has the body `{ "ok": false, "reason": "...", "message": "..." }` with a short fixed message. A load that worked has `{ "ok": true, "data": { the four parts } }`. Save and delete that worked have `{ "ok": true }`. Every answer carries `Cache-Control: no-store`.
+  - The code writes nothing to the server's log. No `console` call is in the three new app files.
+
+- **How to try it:**
+  1. Open a terminal in the `backpack-brief` folder.
+  2. Run `npm test`, then `npm run lint`, then `npm run build`. (Four older tests fail in `npm test`; see "Older tests that now fail".)
+  3. Run `npm run start -- -p 3457` and leave it running.
+  4. In a second terminal run `curl -i http://localhost:3457/api/saved-copy`. It answers `401` and `{"ok":false,"reason":"not signed in","message":"Nobody is signed in."}`.
+  5. Run `curl -i -X DELETE http://localhost:3457/api/saved-copy`, and `curl -i -X POST -H "Content-Type: application/json" --data '{}' http://localhost:3457/api/saved-copy`. Each answers `401` the same way.
+  6. Stop the app with Ctrl+C in the first terminal.
+  7. Only the owner: run the setup command above.
+
+- **Output of the checks:**
+
+  My own quick check. It is a throwaway file in the session's scratch folder, not in `tests/`. It uses a made-up query function in place of the database, made-up requests, and the two made-up user ids. It ran with no database address set. Last run: 74 lines starting with "yes", none with "NO", then `ALL YES`:
+
+  ```
+  yes  a copy made from the saved samples, with extra fields planted, is saved
+  yes  the saved text holds none of the planted fields
+  yes  the copy loads back
+  yes  what loads back is the sample copy with nothing missing (27 items, 2 children, 1 district name, 1 checkmark)
+  yes  counts: 27 items, 2 children
+  yes  an item has 16 fields and a child has 4
+  yes  a known field that is not there is not added (the saved item's fields: id,title,source,originalSentence)
+  yes  delete says true when a row was deleted, and false when there was none
+  yes  every query got the user id as its first value
+  yes  the save query names user_id = $1
+  yes  the save query holds no value, only placeholders
+  yes  the load query names user_id = $1
+  yes  the load query holds no value, only placeholders
+  yes  the delete query names user_id = $1
+  yes  the delete query holds no value, only placeholders
+  yes  lib/database.ts builds no query text by joining
+  yes  a load as the other person answers "no saved copy"
+  yes  this check runs with no database address set
+  yes  no address set: load answers "database did not answer"
+  yes  no address set: the route's answer has status 503
+  yes  its body is {"ok":false,"reason":"database did not answer","message":"The database did not answer."}
+  yes  a store that throws: save, load and delete each answer 503
+  yes  none of the answers holds the error's own words
+  yes  nobody signed in: save answers 401
+  yes  nobody signed in: load answers 401
+  yes  nobody signed in: delete answers 401
+  yes  nobody signed in: no query was sent
+  yes  only text that is not blank counts as a user id
+  yes  another website in Origin: save answers 403
+  yes  another website in Origin: load answers 403
+  yes  another website in Origin: delete answers 403
+  yes  Origin "null": 403
+  yes  Sec-Fetch-Site cross-site with no Origin: 403
+  yes  Sec-Fetch-Site same-site: 403
+  yes  same computer, another port: 403
+  yes  another website: no query was sent
+  yes  another website and nobody signed in: 401
+  yes  own page, nothing saved yet: load answers 404
+  yes  own page, nothing saved yet: delete answers 404
+  yes  own page: save answers 200
+  yes  own page: load answers 200 with the sample copy
+  yes  the answer says no-store
+  yes  the other person: load answers 404
+  yes  the other person: delete answers 404
+  yes  the first person's copy is still there
+  yes  own page: delete answers 200
+  yes  after the delete: load answers 404
+  yes  no Origin and no Sec-Fetch-Site: not refused as another website
+  yes  a user id in the address, a header and the body: saved under the signed-in person only
+  yes  the request limit is 1,000,000 bytes
+  yes  a body over the limit: 413 "too large"
+  yes  a body over the limit that states a small size: 413
+  yes  a stated size over the limit: 413 before anything is read
+  yes  too large: no query was sent
+  yes  800,000 bytes of two-byte letters are read
+  yes  1,000,002 bytes of two-byte letters are refused: bytes are counted, not characters
+  yes  exactly 1,000,000 bytes are read
+  yes  a body that is not JSON: 400
+  yes  no body: 400
+  yes  an empty object: 400
+  yes  a copy over 200,000 characters: 413
+  yes  the setup query starts with CREATE TABLE IF NOT EXISTS saved_copies
+  yes  the script's code holds no DROP, TRUNCATE, DELETE, ALTER or UPDATE
+  yes  it worked: one line printed: The table saved_copies is ready. Nothing was deleted.
+  yes  it sent one query, the create-table text
+  yes  no address set: one line printed, the "could not be set up" line
+  yes  no address set: the line holds no address and none of the error's words
+  yes  the connect function throws: one line printed, the "could not be set up" line
+  yes  the connect function throws: the line holds no address and none of the error's words
+  yes  the query fails: one line printed, the "could not be set up" line
+  yes  the query fails: the line holds no address and none of the error's words
+  yes  the route file has no dynamic, revalidate, runtime or fetchCache export
+  yes  no "use cache" in the route file or lib/database.ts
+  yes  in each of the three methods the first line of code is: const { userId } = await auth();
+
+  ALL YES
+  ```
+
+  The setup lines above come from the script's function run with a stand-in in place of the database. The script itself was not run as a command.
+
+  The running route, nobody signed in. I started the built app with `npm run start -- -p 3457` and sent four requests with `curl`, with no cookie:
+
+  ```
+  POST status 401 {"ok":false,"reason":"not signed in","message":"Nobody is signed in."}
+  GET status 401 {"ok":false,"reason":"not signed in","message":"Nobody is signed in."}
+  DELETE status 401 {"ok":false,"reason":"not signed in","message":"Nobody is signed in."}
+  GET with another website's Origin: status 401 {"ok":false,"reason":"not signed in","message":"Nobody is signed in."}
+  HTTP/1.1 401 Unauthorized
+  cache-control: no-store
+  content-type: application/json
+  page / status 200
+  ```
+
+  The server printed nothing for these requests. I stopped the program I started (by its process id) and the port was free afterwards.
+
+  `npm test`, exit 1 (last lines):
+
+  ```
+  ℹ tests 1597
+  ℹ suites 0
+  ℹ pass 1593
+  ℹ fail 4
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 4417.629375
+  ```
+
+  `node --test tests/saved-copy.test.mjs` on its own, after the change to `lib/savedCopy.ts`: `tests 174`, `pass 174`, `fail 0`. No Task 25 test fails because of the known-fields rule.
+
+  `npm run lint`, exit 0:
+
+  ```
+  > backpack-brief@0.1.0 lint
+  > eslint
+
+  ```
+
+  `npm run build`, exit 0, 0 lines with "warn" or "error":
+
+  ```
+  ✓ Compiled successfully in 549ms
+    Running TypeScript ...
+    Finished TypeScript in 858ms ...
+  ✓ Generating static pages using 6 workers (5/5) in 103ms
+    Finalizing page optimization ...
+
+  Route (app)
+  ┌ ○ /
+  ├ ○ /_not-found
+  └ ƒ /api/saved-copy
+
+  ƒ Proxy (Middleware)
+
+  ○  (Static)   prerendered as static content
+  ƒ  (Dynamic)  server-rendered on demand
+  ```
+
+  The route is marked `ƒ`: it is worked out for each request and was not prepared ahead at build time.
+
+  Not run: `scripts/setup-database.mjs` as a command; any command with the database address; any signed-in request; `tests/browser_check.py` (no page file changed).
+
+- **Older tests that now fail** (4, all in `tests/sign-in.test.mjs`, written for Task 24, when nothing but the sign-in buttons used Clerk). By the owner's ruling of December 29, 2026 I list each one and why I believe it is out of date; the Tester decides. I changed no test and made no repair in app code for them, because each one fails on something Task 26's own Done means asks for.
+  1. `only three files use Clerk: app/layout.tsx, app/AccountButtons.tsx and proxy.ts` (line 122). It now also finds `app/api/saved-copy/route.ts`. Task 26 says each method of the route "calls Clerk's `auth()`".
+  2. `no code in lib/ and no other code in app/ names Clerk, so no child, item, checkmark or newsletter text is handed to it by the code` (line 127). It finds `app/api/saved-copy/route.ts`. The route imports `auth` from Clerk and gets a user id back; it hands Clerk no child, item or checkmark. No file in `lib/` names Clerk.
+  3. `nothing in app/ or lib/ asks who is signed in, so signing in changes nothing else yet` (line 138). It finds `app/api/saved-copy/route.ts`. Asking who is signed in is what Task 26 builds.
+  4. `the Clerk package is listed once in package.json, and it is the only new package there` (line 282). It now also finds `@neondatabase/serverless`, the one install the owner approved.
+
+- **Repairs made in this job:** One, in my own throwaway check, not in app code. Its line "a known field that is not there is not added" said NO on the first run. Cause, seen in the check's own text: it compared the saved text with a made-up object whose four parts were typed in another order (`checkedIds` before `items`), so the two texts could not be equal. I changed that one line to look at the saved item's field names, and it said yes on the second run. App code was not changed for it.
+
+- **Seen:**
+  - `package.json`: one line added. `git status --short` shows ` M lib/savedCopy.ts`, ` M package-lock.json`, ` M package.json`, `?? app/api/`, `?? lib/database.ts`, `?? lib/savedCopyRoute.ts`, `?? scripts/setup-database.mjs`.
+  - A search of `app`, `lib`, `scripts`, `proxy.ts`, `next.config.ts` and `package.json` for `DATABASE_URL` finds it in `lib/database.ts` (lines 3 and 82) and `scripts/setup-database.mjs` (lines 32 and 48) only. Line 3 is a comment and line 32 is the "did not work" line; lines 82 and 48 are the two reads.
+  - A search of every file Git tracks, and every new file, for a database address (text starting `postgres://` or `postgresql://`) finds none.
+  - The 401 answer is given before the database is used. Read in the code: `route.ts` calls `auth()`, then `databaseStore()`, which only builds an object (`lib/database.ts`, last function) and reads nothing; then `answerSave`, `answerLoad` or `answerDelete` in `lib/savedCopyRoute.ts` returns the 401 on its first two lines, before any store function is called. The address is read only inside `sendToDatabase`, which runs only when a store function is called. In the quick check, "nobody signed in: no query was sent".
+  - All lines of the quick check, the four signed-out requests, lint and the build, as pasted above.
+- **Assumed** (not checked, because no agent may reach the real database or sign in):
+  - That the four query texts are accepted by the real database. They were never sent to one. The first real proof is the owner's run of the setup command and owner checks 5 to 8.
+  - That the database package gives the rows back as a list of objects named by column, as its README says, so `data` and the row count of the delete are read correctly.
+  - That the 10 second wait (`DATABASE_WAIT_MS`, passed as `fetchOptions` with a signal, the way the package's `CONFIG.md` shows) works. Not seen against a silent database.
+  - That for a signed-in person Clerk's `auth()` gives the user id as `userId`. Read in the package's type files; seen only for nobody signed in (it gave no user id, and the route answered 401).
+  - That a browser on the app's own page sends an `Origin` whose host equals the `Host` header the route sees. True by how browsers work on this computer; not seen for a signed-in request, and not checked on the live site, where another server sits in front. If it were not so there, every save would answer 403.
+- **Open** (for the team lead and the Tester; none of these was decided by me beyond what is built):
+  1. **A new answer, "another website" (403).** Task 27's list has no message for it. The page's own buttons should never cause it. It needs a decision before Task 27: its own words, or one of the approved messages.
+  2. **The short fixed messages in the route's answers are my words:** "Nobody is signed in.", "This request came from another website.", "This is too large to save.", "This is not a saved copy.", "There is no saved copy.", "The database did not answer." The task asks for "a short fixed message" and gives no words. They are not shown on the page; Task 27 shows the owner's approved words by the `reason`.
+  3. **A request with no `Origin` and no `Sec-Fetch-Site` header is not refused as another website.** A page in a current browser cannot send such a save or delete; a command-line tool can. It still needs a signed-in person. The Done means says "whose `Origin` names another website".
+  4. **`Sec-Fetch-Site` is checked on top of `Origin`.** The Done means names `Origin` only. I added it because a browser leaves `Origin` out of some loads (a plain `GET`), and the owner's ruling says "comes from another website". If the Tester reads this as more than the task, it is one `if` line in `isFromAnotherWebsite`.
+  5. **Known fields are picked by name, but what is inside a known field is not checked.** For example `forWhom` or `conflictsWith` could hold any value in a hand-made request. The same shape checks as before apply (four text fields per item). The 200,000 character limit still holds.
+  6. **Load also keeps known fields only,** because save and load share `pickFourParts`. A row that held extra fields would come back without them.
+  7. **Sign-in is checked before the other-website check,** because the task says `auth()` comes "before anything else". So a signed-out request from another website answers 401, not 403.
+  8. **If `auth()` itself fails** (for example Clerk's keys are missing), the route does not catch it and Next.js answers with its own 500 page. I left it uncaught on purpose: the Next.js guide says a `GET` route can be prepared ahead at build time until it reads the request, and catching there could have turned that stop into a saved 401. The build shows the route as `ƒ`. What Next.js writes to its log in that case: not checked.
+  9. **A saved copy that holds a character the database cannot keep** (the "null" character) would answer "database did not answer". Not seen; the page cannot type one.
+  10. **The column `data` is `jsonb`.** The task says only "`data` (the saved copy)". The load reads it back as text (`data::text`) and the app turns it into the four parts.
+- **Left unfinished:** Nothing in Task 26. The buttons and the page (Task 27) are not started.
+- **Hook notes:** No command was refused. One warning, to pass on to the owner: when I printed the first part of the database package's `README.md` (in `node_modules`), a hook reported that a database address with a password was in the output, and said to treat it as exposed and tell the owner to change it. What was on screen was the README's own example line for the setting, part of the published package, not a line from any file of the owner's. I did not open, list or name any settings file in a command, and I do not repeat the line here. After that I read the package's other guide with lines holding an address left out. Whether anything needs changing is the owner's call.
+- **Other things I did:** read `node_modules/next/dist/docs/app/api-reference/file-conventions/route.md` and the Cache Components part of the route handlers guide before writing the route; read the database package's `README.md`, `CONFIG.md` and type file after installing it. `npm run build` and `npm run start` let Next.js load the local settings by itself, as it always does; its build output names the settings file in one line, which I left out above. I removed my throwaway files from the scratch folder at the end. No commit, no upload, no install besides the one package.
+
+- **Handoff:** READY FOR TESTING. One Done means is not true on my run and I cannot make it true: "The free tests, lint and the build all pass." Lint and the build pass; `npm test` ends with 4 failures, all four in older tests that Task 26 itself makes out of date (listed above). The Tester decides.
+
+## Task 27, try 1
+
+December 30, 2026, on the branch `neon-save`. Read from disk first: `CLAUDE.md`, `SPEC.md`, `TEAM.md`, `work/status.md` ("Approved by the owner", December 30, 2026, and the rule on true sentences of December 29, 2026), `work/tasks.md` (the rules of the branch and Task 27), and the code named by the team lead. The item rules were not needed: this task changes no rule for items; a loaded copy goes through the existing `workOutAgain`.
+
+- **Success was meant to look like:** A signed-in person sees a new section "Your saved copy" at the bottom of the app, with three buttons and the note under the Save button. A click on Save sends the four parts to `/api/saved-copy`; Load and Delete each ask first. Every answer of the route is turned into the owner's exact words by one plain function in `lib/`. Signed out, the page is as before. Files: one new file in `lib/`, one new file in `app/`, and small additions to `app/BackpackApp.tsx` and `app/AccountButtons.tsx`. The proof: a check of the plain function against every answer the route's own code gives, `npm test`, lint, the build, and the browser check as it stands (signed out).
+
+- **The words checked against the code, before building** (the owner's rule: true for every state the app itself can save):
+
+  | Words | True? | Where it is seen |
+  |---|---|---|
+  | "Saved to your account." | true | Shown only for status 200 with `ok: true`. The route gives that only after `store.save` finished without an error: `lib/savedCopy.ts` lines 181 to 182. (That the real database then holds the row is assumed; see Assumed.) |
+  | "Load your saved copy? It replaces the family list, the items and the checkmarks on this device." | true | After a yes and a good answer, `handleCopyLoaded` in `app/BackpackApp.tsx` (line 124) calls `keep`, which replaces all four parts on screen and saves them (lines 82 to 84). Two notes: the district names are replaced too and the sentence does not name them (it is not wrong, it says less); the week on screen is not changed (`setSavedWeek` is called only in `showWeek`, line 90). When the browser cannot save, the copy is on screen only; the approved "could not be saved on this device" words say so. The sample question on the page has the same shape and was approved. |
+  | "Your saved copy is loaded on this device." | true | Shown only when the route said yes, the shape check passed, and `saveData` returned true: `app/SavedCopySection.tsx` lines 154 to 155. |
+  | "You have no saved copy yet." | true | Shown only for the reason "no saved copy" on a load: `lib/savedCopy.ts` line 200. Note: it also shows after the person deleted their copy; "yet" reads a little oddly then, but the sentence is still true. |
+  | "Delete your saved copy? It is removed from your account. What is on this device stays." | true | `handleYesDelete` (`app/SavedCopySection.tsx` line 160) calls no function that changes what the page holds or what the browser stores; it only sets the message. The row is removed by `DELETE_QUERY` in `lib/database.ts`. |
+  | "Your saved copy is deleted from your account." | true | Shown only for status 200 on a delete, which the route gives only when a row was deleted: `lib/savedCopy.ts` lines 224 to 226. |
+  | "You have no saved copy to delete." | true | Reason "no saved copy" on a delete: `lib/savedCopy.ts` line 225. |
+  | "The saved copy could not be reached. Nothing was changed. Please try again in a minute." for a **load** | true | A load changes nothing in the account, and the page changes nothing unless the answer is a yes (`app/SavedCopySection.tsx` lines 140 to 151). |
+  | The same words for **"another website"** (save, load, delete) | true | The refusal is given before the store is used: `refusalBeforeTheStore` in `lib/savedCopyRoute.ts` (lines 111 to 115), called first in all three answers. |
+  | The same words for **"database did not answer" on a save or a delete** | **not true** | "Nothing was changed." cannot be shown true. `lib/database.ts` line 90 stops waiting after 10 seconds, and line 94 turns every failure into the same error; `lib/savedCopy.ts` lines 183 to 185 and 227 to 229 turn that into "database did not answer". The code cannot tell "the database never got the query" from "the database did the save or the delete and its answer was lost or came too late". In the second case something was changed. This is not hand-changed storage and not data from an uncommitted version, so the owner's rule does not excuse it. Whether the real database ever does this was not seen: no agent may reach it. |
+  | "This is too much to save to your account. Nothing was saved." | true | "too large" is given before the store is used: `lib/savedCopyRoute.ts` line 166 and `lib/savedCopy.ts` line 178. |
+  | "This could not be saved to your account. Nothing was saved." | true | "not a saved copy" is given before the store is used: `lib/savedCopy.ts` lines 168 and 176, `lib/savedCopyRoute.ts` lines 166 and 172. |
+  | "You are signed out. Sign in again to use your saved copy." | true | Reason "not signed in": the sign-in service gave the server no user id (`lib/savedCopy.ts` line 164, `lib/savedCopyRoute.ts` line 112). The buttons are shown only to a signed-in person, so "again" fits. |
+  | "Your saved copy is on screen, but it could not be saved on this device. It may be gone when you reload the page. This can happen when the browser's storage is full or turned off." | true | Shown only when `keep` returned false after `setData`: `app/BackpackApp.tsx` lines 82 to 84 and 124 to 130. As with messages 3 and 14 of Task 23, it stays on screen until the next click on one of the three buttons, even if a later change is saved; "may be gone" still holds. |
+  | "Use made-up names only. Do not save a real child or school." | not a claim | It is a request to the person. The code does not check names (the owner's choice (a)). |
+  | Heading "Your saved copy" | not a claim | A heading. It also shows to a signed-in person who has no saved copy. |
+
+- **BLOCKED: the words for "the database did not answer" on a save and on a delete.** The sentence "Nothing was changed." is not true in every case there (see the table). I did not build it for those two cases. So that the person still sees something, those two cases show the other two approved sentences only: "The saved copy could not be reached. Please try again in a minute." This is a stand-in, not a decision: it is one named text, `NOT_REACHED_UNSURE_WORDS` in `lib/savedCopyPage.ts` (line 50), and the owner's words go there. The same stand-in shows for a save or a delete with no answer at all (no network, or an answer that cannot be read), for the same reason: the request may have reached the server. Choices for the owner: (A) keep the stand-in; (B) other words, for example "The saved copy could not be reached. It may or may not have been changed. Please try again in a minute."; (C) the approved words as they are, knowing this case. Because of this, one Done means is not true: for "database did not answer" on a save and a delete the page does not show the listed words exactly.
+
+- **Files created or changed:**
+  - `lib/savedCopyPage.ts` (new): the words on screen, each as one named text; `outcomeOf(status, body)`, which reads the route's answer; `messageFor(action, outcome)` and `messageForAnswer(action, status, body)`, which give the exact words; `partsToSave(data)`, which picks the four parts; `copyFromAnswer(body)`, which checks a loaded copy with the shape checks of `lib/storage.ts` and runs `workOutAgain`. Plain code: no screen code, no sign-in service, no network.
+  - `app/SavedCopySection.tsx` (new): the heading, the three buttons, the note, the two questions and the message. The three requests are sent in `handleSave` (line 99), `handleYesLoad` (line 130) and `handleYesDelete` (line 160), and nowhere else.
+  - `app/BackpackApp.tsx` (changed): imports; a new function `handleCopyLoaded` (puts the loaded copy on screen, saves it on the device, and makes the family section start fresh, as the sample button does); and the new section at the end, inside `Suspense` and inside the signed-in part. Nothing that was there was changed.
+  - `app/AccountButtons.tsx` (changed): one new small part, `SignedInOnly`, which is the sign-in service's `<Show when="signed-in">` around whatever is put inside it. The account buttons themselves were not changed.
+  - `work/build-notes.md`: this entry. `work/tasks.md`: not changed (see Handoff).
+
+- **Where the buttons sit:** at the end of the app part of the page, under the Family section and above "Signing in and your privacy". "Save to my account" is first, with the note right under it; "Load my saved copy" and "Delete my saved copy" are in a row under the note; a question opens under them; the message shows last. The buttons use the same look as the other buttons (`min-h-11`, 44 pixels tall) and turn pale while they cannot be clicked.
+
+- **Choices I made** (each is small; the Tester and the owner may see them differently):
+  1. The signed-in part is used through `SignedInOnly` in `app/AccountButtons.tsx`, not by a new file that imports the sign-in package. Reason: the sign-in service stays in the same four files as before, which the older tests check.
+  2. No answer, or an answer that cannot be read, gives the "could not be reached" words (the full words for a load, the stand-in for a save or a delete). A status code alone never decides: a 404 page with no data is not "You have no saved copy yet."
+  3. A loaded copy that fails the shape check in the browser gives the full "could not be reached" words and changes nothing. The app's own saves cannot cause it, because the server runs the same checks.
+  4. Pairs that the route cannot give (a save answered "no saved copy"; a load or delete answered "too large" or "not a saved copy") get the "could not be reached" words.
+  5. The yes and no buttons under the two questions need labels, and the approved list has none. I used "Yes, load" and "No, keep mine", "Yes, delete" and "No, keep it", in the style of "Yes, replace" and "No, keep mine". They are open for the owner.
+  6. The request for a load is sent by the click on "Yes, load", and for a delete by the click on "Yes, delete", because each must ask first. The click on "Load my saved copy" or "Delete my saved copy" only opens the question.
+  7. Two guards stop a second click: the buttons are turned off while one is working, and a marker that a second click sees at once (`workingNow`) makes it do nothing even before the screen is drawn again.
+
+- **How to try it:**
+  1. In a terminal, in the `backpack-brief` folder, run `npm test`. It should end with `fail 0`.
+  2. Run `npm run lint`, then `npm run build`. Both should end with no error.
+  3. Run `npm run dev` and open `http://localhost:3000`. Signed out, there is no heading "Your saved copy" and none of the three buttons.
+  4. Only the owner: sign in with a made-up account. The section "Your saved copy" shows under the Family section. Then do owner checks 4 to 8 in `work/tasks.md`.
+  5. Stop the app with Ctrl and C.
+
+- **Output of the checks:**
+
+  A throwaway check, run from the scratch folder and removed afterwards. It hands every answer the route's own `refuse()` gives to `messageForAnswer`, for each of the three buttons. Real output:
+
+  ```
+  save | 401 not signed in | You are signed out. Sign in again to use your saved copy.
+  save | 403 another website | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  save | 413 too large | This is too much to save to your account. Nothing was saved.
+  save | 400 not a saved copy | This could not be saved to your account. Nothing was saved.
+  save | 404 no saved copy | The saved copy could not be reached. Please try again in a minute.
+  save | 503 database did not answer | The saved copy could not be reached. Please try again in a minute.
+  save | 200 ok | Saved to your account.
+  save | no answer | The saved copy could not be reached. Please try again in a minute.
+  load | 401 not signed in | You are signed out. Sign in again to use your saved copy.
+  load | 403 another website | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  load | 413 too large | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  load | 400 not a saved copy | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  load | 404 no saved copy | You have no saved copy yet.
+  load | 503 database did not answer | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  load | 200 ok | Your saved copy is loaded on this device.
+  load | no answer | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  delete | 401 not signed in | You are signed out. Sign in again to use your saved copy.
+  delete | 403 another website | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  delete | 413 too large | The saved copy could not be reached. Please try again in a minute.
+  delete | 400 not a saved copy | The saved copy could not be reached. Please try again in a minute.
+  delete | 404 no saved copy | You have no saved copy to delete.
+  delete | 503 database did not answer | The saved copy could not be reached. Please try again in a minute.
+  delete | 200 ok | Your saved copy is deleted from your account.
+  delete | no answer | The saved copy could not be reached. Please try again in a minute.
+  yes a 404 page with no data is "not reached", not "no saved copy"
+  yes an unknown reason is "not reached"
+  yes status 200 without ok is "not reached"
+  yes the words hold nothing from the answer
+  yes partsToSave keeps four parts only: children,districtSources,items,checkedIds
+  yes stand-in save answered 200
+  yes loaded copy equals what was saved (tags and conflicts worked out again)
+  yes wrong tags in a copy are replaced by worked-out ones
+  yes a copy with a missing part is refused
+  yes a copy with a wrong item is refused
+  yes an answer with no data is refused
+  ```
+
+  The lines "stand-in save" to "wrong tags" used the saved samples with one checkmark, a store kept in memory, the made-up user id `user_test_lily_parent`, and the route's own `answerSave` and `answerLoad`. The two lines for a save and a delete with "503 database did not answer" show the stand-in, not the listed words: that is the BLOCKED point.
+
+  `npm test`:
+
+  ```
+  ℹ tests 1784
+  ℹ suites 0
+  ℹ pass 1784
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ```
+
+  `npm run lint`: exit 0, nothing printed after the command's own two lines.
+
+  `npm run build`, started with the database setting made empty for that one program, exit 0:
+
+  ```
+  ✓ Compiled successfully in 327ms
+    Running TypeScript ...
+    Finished TypeScript in 670ms ...
+  ✓ Generating static pages using 6 workers (5/5) in 104ms
+    Finalizing page optimization ...
+
+  Route (app)
+  ┌ ○ /
+  ├ ○ /_not-found
+  └ ƒ /api/saved-copy
+
+  ƒ Proxy (Middleware)
+  ```
+
+  `.venv/bin/python tests/browser_check.py`, as it stands (I changed nothing in it), signed out, started with the database setting made empty for that one program: exit 0, 174 lines starting with PASS, 0 lines starting with FAIL. Its last two lines: "Screenshot saved: tmp/browser_check.png" and "The app was stopped." Its output holds no line with `saved-copy`. Afterwards nothing was listening on port 3000.
+
+  Not run: any click on the three buttons, any signed-in page, any request to the real database, `scripts/setup-database.mjs`. No agent may sign in or reach the database, so the buttons were never clicked for real.
+
+- **Older tests that now fail:** None. All 1784 pass.
+
+- **Repairs made in this job:** None. No check failed.
+
+- **Seen:**
+  - `git status --short`: ` M app/AccountButtons.tsx`, ` M app/BackpackApp.tsx`, `?? app/SavedCopySection.tsx`, `?? lib/savedCopyPage.ts`.
+  - A search of `app/` and `lib/` for `fetch(` and `/api/saved-copy`, leaving out `lib/extract.ts` (the AI code, not used by the page) and note lines: one line that names the address (`app/SavedCopySection.tsx` line 44) and three `fetch` lines (103, 134, 164), each inside one of the three handlers.
+  - The save's body is `JSON.stringify(partsToSave(data))` (line 106), and `partsToSave` gave exactly four parts when handed a passcode, a week and a user id as well.
+  - All output pasted above.
+- **Assumed** (not checked):
+  - That signed out the new section is not on screen. Read in the code, not looked at on a screen by me: the installed sign-in package's `Show` gives back nothing when there is no user id and while it is loading (`node_modules/@clerk/react/dist/ClerkProvider-DOZc0bO2.mjs`, lines 60 to 69). The browser check as it stands passes, but it has no check yet that looks for the heading.
+  - That signed in the section shows and the three buttons work against the real route and database. Never run.
+  - That the browser sends the sign-in cookies with these requests, so the route sees who is signed in. They are requests to the app's own address, where a browser does this by itself.
+  - That a 200 answer to a save means the row is in the real database.
+  - That turning the buttons off (`disabled`) looks clear enough on a phone. Not looked at.
+- **Open:**
+  1. The BLOCKED point above: the words for "database did not answer" (and for no answer) on a save and a delete.
+  2. The four labels of the yes and no buttons are my words (choice 5).
+  3. If the request never ends (the server has a 10 second wait, the browser has none of its own), the three buttons stay turned off until the page is reloaded. Not seen.
+  4. While a save, load or delete is waiting, the rest of the page can still be used. A load that comes back then replaces what was changed in the meantime, as the question says it will.
+  5. A message stays on screen until the next click on one of the three buttons.
+- **Left unfinished:** The exact words for "database did not answer" on a save and a delete (BLOCKED). The privacy text in `app/page.tsx` still says signing in "changes nothing in the app"; that is Task 28 and was not touched.
+- **Hook notes:** No command was refused. No settings file was opened, listed or named in any command. The build and the browser check were started with the database setting made empty. Throwaway files were kept in the scratch folder and the check script was removed. No commit, no install, no upload.
+- **Handoff:** BLOCKED: the sentence "Nothing was changed." is not true in every case when the database does not answer during a save or a delete, so those words were not built for those two cases; the owner decides the words. Everything else in Task 27 is built and ran as shown above. The Status line of Task 27 in `work/tasks.md` keeps "todo", because a blocked task keeps the status it had.
+
+## Task 27, try 2
+
+December 30, 2026, on the branch `neon-save`. Words only. Read from disk first: `CLAUDE.md`, `SPEC.md`, `TEAM.md`, `work/status.md` ("Approved by the owner", the entries of December 30, 2026 for Task 27: choice (B), the four labels, and choice (a) for the "yet" fix), Task 27 in `work/tasks.md` ("The words on screen" as changed after try 1), my try 1 entry above, `lib/savedCopyPage.ts`, `app/SavedCopySection.tsx`, and the server code that decides each answer (`lib/savedCopy.ts`, `lib/savedCopyRoute.ts`, `lib/database.ts`, `app/api/saved-copy/route.ts`). There is no test report for try 1: it stopped at my BLOCKED and was not sent to the Tester. The item rules were not needed: no rule for items is touched.
+
+- **Success was meant to look like:** Two texts in `lib/savedCopyPage.ts` hold the owner's new words, and nothing else changes. A save or a delete that the database does not answer, or that gets no answer at all, shows "The saved copy could not be reached. It may or may not have been changed. Please try again in a minute." A load with no saved copy shows "You have no saved copy." The old sentence with "yet" and my stand-in from try 1 are nowhere in `app/` or `lib/`. The proof: the same throwaway check as in try 1 (every answer of the route's own `refuse()` turned into words), two searches, `npm test`, lint and the build.
+
+- **Files created or changed:**
+  - `lib/savedCopyPage.ts` (changed, two texts and one note):
+    - Line 37: `NOTHING_TO_LOAD_WORDS` is now "You have no saved copy." (was "You have no saved copy yet.").
+    - Lines 50 to 51: `NOT_REACHED_UNSURE_WORDS` is now "The saved copy could not be reached. It may or may not have been changed. Please try again in a minute." (was the stand-in "The saved copy could not be reached. Please try again in a minute.").
+    - Lines 48 to 49: the note above that text no longer calls it a stand-in. It now reads: these words do not say "Nothing was changed."; they say that it is not known.
+  - `work/build-notes.md`: this entry. `work/tasks.md`: the Status line of Task 27 only.
+  - Not changed in this try: `app/SavedCopySection.tsx` (the four labels stay as built, lines 214, 217, 238 and 241), `app/BackpackApp.tsx`, `app/AccountButtons.tsx`, the list that picks the words for each answer (`WORDS_FOR`, lines 115 to 146), `app/page.tsx`, and everything in `tests/` and `data/`.
+
+- **The new sentences checked against the code:**
+
+  | Words | Shown when | True? | Where it is seen |
+  |---|---|---|---|
+  | "You have no saved copy." | A load answered "no saved copy" | true | The route gives that reason on a load only when the store found no row for the signed-in person: `lib/savedCopy.ts` line 200, from `lib/database.ts` line 62 (no row came back for that user id). It is true for a person who never saved and for one who deleted; the sentence does not say which. |
+  | "The saved copy could not be reached." (first sentence, save or delete) | "database did not answer", or no usable answer | true from the page's side, with one note | The page got no usable answer about the saved copy. Note: in the case where the database did the change and only its answer was lost (`lib/database.ts` lines 88 to 95), the database was in fact reached. The owner approved the whole sentence after try 1 described this case. |
+  | "It may or may not have been changed." for a save or delete answered **"database did not answer"** | `lib/savedCopy.ts` lines 183 to 185 and 227 to 229 | true | The sentence covers both ends. Not changed: the address is not set (`lib/database.ts` line 83), or the query never arrived. Changed: the database did it and the answer was lost or came after the 10 second wait (line 90). The code cannot tell these apart (line 94 makes one error of all of them). |
+  | The same sentence for a save that got **no answer at all** | `handleSave` in `app/SavedCopySection.tsx`, lines 101 to 112: the request failed (`catch`, line 109) or the answer could not be read (`readAnswer`, lines 52 to 59) | true | Not changed: the request never left, or never reached the server. Changed: the server saved and answered 200 (`lib/savedCopy.ts` lines 181 to 182), and that answer did not arrive or could not be read. The page cannot tell which, so "may or may not" is the true thing to say. |
+  | The same sentence for a delete that got no answer at all | `handleYesDelete`, lines 162 to 169 | true | Same reasoning; the row may have been deleted (`lib/savedCopy.ts` lines 224 to 226) before the answer was lost. |
+  | The same sentence for answers the route cannot give (a save answered "no saved copy"; a delete answered "too large" or "not a saved copy") and for an answer with an unknown reason | `lib/savedCopyPage.ts` lines 122, 140, 141, and `outcomeOf` line 106 | true | These cannot come from the route's own code. If one ever came, the page would not know what happened, and the sentence claims neither. |
+  | "Please try again in a minute." | all of the above | not a claim | A request to the person. A second save replaces the first, and a second delete of a deleted copy answers "You have no saved copy to delete.", so trying again does no harm (`lib/savedCopy.ts` lines 181 and 225). |
+
+  The sentences that did not change were checked in try 1 and are not checked again here.
+
+- **How to try it:**
+  1. In a terminal, in the `backpack-brief` folder, run `npm test`. It should end with `fail 0`.
+  2. Run `npm run lint`, then `npm run build`. Both should end with no error.
+  3. Open `lib/savedCopyPage.ts` and read lines 37 and 51. They hold the two new sentences.
+  4. Only the owner, signed in with a made-up account: owner check 7 in `work/tasks.md` (after a delete, "Load my saved copy" says "You have no saved copy.").
+
+- **Output of the checks:**
+
+  The throwaway check, run from the scratch folder and removed afterwards. It hands every answer the route's own `refuse()` gives to `messageForAnswer`, for each of the three buttons. Real output, exit 0:
+
+  ```
+  save | 401 not signed in | You are signed out. Sign in again to use your saved copy.
+  save | 403 another website | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  save | 413 too large | This is too much to save to your account. Nothing was saved.
+  save | 400 not a saved copy | This could not be saved to your account. Nothing was saved.
+  save | 404 no saved copy | The saved copy could not be reached. It may or may not have been changed. Please try again in a minute.
+  save | 503 database did not answer | The saved copy could not be reached. It may or may not have been changed. Please try again in a minute.
+  save | 200 ok | Saved to your account.
+  save | no answer | The saved copy could not be reached. It may or may not have been changed. Please try again in a minute.
+  load | 401 not signed in | You are signed out. Sign in again to use your saved copy.
+  load | 403 another website | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  load | 413 too large | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  load | 400 not a saved copy | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  load | 404 no saved copy | You have no saved copy.
+  load | 503 database did not answer | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  load | 200 ok | Your saved copy is loaded on this device.
+  load | no answer | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  delete | 401 not signed in | You are signed out. Sign in again to use your saved copy.
+  delete | 403 another website | The saved copy could not be reached. Nothing was changed. Please try again in a minute.
+  delete | 413 too large | The saved copy could not be reached. It may or may not have been changed. Please try again in a minute.
+  delete | 400 not a saved copy | The saved copy could not be reached. It may or may not have been changed. Please try again in a minute.
+  delete | 404 no saved copy | You have no saved copy to delete.
+  delete | 503 database did not answer | The saved copy could not be reached. It may or may not have been changed. Please try again in a minute.
+  delete | 200 ok | Your saved copy is deleted from your account.
+  delete | no answer | The saved copy could not be reached. It may or may not have been changed. Please try again in a minute.
+  ```
+
+  Three searches of `app/` and `lib/`:
+
+  ```
+  --- search 1: grep -rn "You have no saved copy yet" app lib
+  exit 1          (nothing found)
+  --- search 2: grep -rn "could not be reached. Please try again in a minute" app lib
+  exit 1          (nothing found)
+  --- search 3: grep -rn "may or may not\|You have no saved copy\." app lib
+  lib/savedCopyPage.ts:37:export const NOTHING_TO_LOAD_WORDS = "You have no saved copy.";
+  lib/savedCopyPage.ts:51:  "The saved copy could not be reached. It may or may not have been changed. Please try again in a minute.";
+  ```
+
+  Search 2 looks for the stand-in as one piece of text. Its two sentences are still in the approved texts, but never next to each other.
+
+  `npm test`, exit 0:
+
+  ```
+  ℹ tests 1784
+  ℹ suites 0
+  ℹ pass 1784
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ```
+
+  `npm run lint`: exit 0, nothing printed after the command's own two lines.
+
+  `npm run build`, started with the database setting made empty for that one program, exit 0:
+
+  ```
+  ✓ Compiled successfully in 275ms
+    Running TypeScript ...
+    Finished TypeScript in 641ms ...
+  ✓ Generating static pages using 6 workers (5/5) in 105ms
+    Finalizing page optimization ...
+
+  Route (app)
+  ┌ ○ /
+  ├ ○ /_not-found
+  └ ƒ /api/saved-copy
+
+  ƒ Proxy (Middleware)
+  ```
+
+  Not run in this try: the browser check (`tests/browser_check.py`); the app itself (`npm run dev`) was not started; any click on the three buttons; any signed-in page; any request to the real database; `scripts/setup-database.mjs`. The browser check last ran in try 1, before these two word changes; the two changed texts show only to a signed-in person after a click.
+
+- **Older tests that now fail:** None. All 1784 pass. No test in `tests/` names the two changed texts (a search of `tests/` for them found nothing), so no test checks the new words yet. That is the Tester's part.
+
+- **Repairs made in this job:** None. No check failed.
+
+- **Seen:**
+  - The two texts on lines 37 and 51 of `lib/savedCopyPage.ts`, and the output above.
+  - `git status --short` after the change: ` M app/AccountButtons.tsx`, ` M app/BackpackApp.tsx`, ` M work/build-notes.md`, ` M work/status.md`, ` M work/tasks.md`, `?? app/SavedCopySection.tsx`, `?? lib/savedCopyPage.ts`. Nothing in `tests/` or `data/` is changed.
+  - Nothing was listening on port 3000 at the end. I started no program that keeps running.
+- **Assumed** (not checked):
+  - Everything listed under Assumed in try 1 still stands; none of it was checked in this try.
+  - That the real database can do a save or a delete and lose the answer. It was not seen: no agent may reach it. The new words are true whether it can or not.
+- **Open:**
+  1. The first sentence, "The saved copy could not be reached.", is not exactly right in the one case where the database did the change and its answer was lost (see the table). The owner chose these words after try 1 described that case, so I built them. Nothing to decide unless the owner wants it looked at again.
+  2. "It may or may not have been changed." also shows in cases where nothing can have changed (for example when the database address is not set). It is true there, and says less than could be known. The route gives one reason for all of these, so the page cannot do better without a change to the route, which is outside this task.
+  3. Points 3 to 5 under Open in try 1 are unchanged (a request that never ends; the page can be used while waiting; a message stays until the next click).
+- **Left unfinished:** Nothing in Task 27. The privacy text in `app/page.tsx` is Task 28 and was not touched.
+- **Hook notes:** No command was refused. No settings file was opened, listed or named in any command. The build was started with the database setting made empty. The throwaway check script was kept in the scratch folder and removed. No commit, no install, no upload.
+- **Handoff:** READY FOR TESTING
+
+## Task 28, try 1
+
+- **Success was meant to look like:** In `app/page.tsx`, the one paragraph under the heading "Signing in and your privacy" is replaced by the two paragraphs the owner approved, exactly, and the second one looks like the first. Nothing else in that file and no other app file changes. Before that, every sentence of the two paragraphs is checked against the code and marked "true" or "not true" with the file and line. The proof would be: the words on the page are the approved ones, the two old sentences are gone from `app/` and `lib/`, and `npm test`, `npm run lint` and `npm run build` are run and their output kept. A sentence that is not true in every state the app can reach is not built.
+
+- **Gate:** The owner's yes to the words is written in `work/status.md` under "Approved by the owner" (December 30, 2026: "Task 28: the words for the page are approved, as two paragraphs", and "Run Task 28 and stop at the commit gate. No upload."). The gate is open.
+
+- **Result in one line:** `BLOCKED`. One sentence is not true as written in a case the app can reach, and the owner has not been shown that case. Nothing was built. `app/page.tsx` is unchanged.
+
+- **The sentences, one by one.** "Code" means I read the line in this job. "Task 24 run" means: shown by the Task 24 run, not by code; I did not check it again.
+
+  First paragraph:
+
+  | # | Sentence | Answer | Where |
+  |---|---|---|---|
+  | 1 | Signing in is optional. | true | `proxy.ts:5` (`clerkMiddleware()` protects no page); `app/AccountButtons.tsx:19-33` |
+  | 2 | Every part of the app works without an account. | true for every part a signed-out person is shown; see Open 2 | `app/BackpackApp.tsx:141-201` needs no account. The saved copy section, `app/BackpackApp.tsx:206-210`, is shown only to a signed-in person |
+  | 3 | A service called Clerk runs the sign-in. | true | `app/layout.tsx:2,18`; `app/AccountButtons.tsx:8`; `proxy.ts:1` |
+  | 4 | Opening this page contacts Clerk, even if you never sign in. | shown by the Task 24 run, not by code | |
+  | 5 | Clerk gets details about your browser and device, such as the browser type, the operating system and your language. | shown by the Task 24 run, not by code | |
+  | 6 | On a first visit, your browser is sent to Clerk's address for a moment and then back to this page. | shown by the Task 24 run, not by code | |
+  | 7 | Clerk sets cookies and saves a few small entries in your browser's storage. | shown by the Task 24 run, not by code | |
+  | 8 | One of the cookies marks this browser and can stay for about a year. | shown by the Task 24 run, not by code | |
+  | 9 | Clerk's code also runs on this app's server each time a page is opened. | true | `proxy.ts:5` and the matcher at `proxy.ts:8-15` |
+  | 10 | If you sign up, Clerk's window asks for an email address and a password, and what you type there goes to Clerk. | shown by the Task 24 run, not by code | `app/AccountButtons.tsx:25` opens Clerk's own window; the app has no form of its own for this |
+
+  Second paragraph:
+
+  | # | Sentence | Answer | Where |
+  |---|---|---|---|
+  | 11 | If you do not sign in, your children, your items and your checkmarks stay on this device. | true | The only requests in `app/` and `lib/` are at `app/SavedCopySection.tsx:103, 134, 164`. That section is inside the "signed in" part: `app/BackpackApp.tsx:206-210`, `app/AccountButtons.tsx:43-45` |
+  | 12 | If you sign in, three buttons appear under "Your saved copy". | true by code; on screen it was seen by the owner only (owner check 4) | Heading `app/SavedCopySection.tsx:178`; buttons at lines 183, 192, 200 |
+  | 13 | Nothing is sent until you click "Save to my account". | **not true as written** | See "The blocked sentence" below: `app/SavedCopySection.tsx:134` and `164`, `lib/database.ts:37, 41, 60, 72` |
+  | 14 | That click sends your family list, your district names, your items and your checkmarks to this app's server, which keeps one copy for you in a database run by a service called Neon. | true | Sends the four parts: `lib/savedCopyPage.ts:167-174`, `app/SavedCopySection.tsx:103-107`. One copy per person: `scripts/setup-database.mjs:25` (`user_id text PRIMARY KEY`), `lib/database.ts:34`. Neon: `lib/database.ts:26, 86` |
+  | 15 | The copy is kept under the id Clerk gives your account, with the time of the save. | true | The id: `app/api/saved-copy/route.ts:26-27`. The time: `saved_at` set to `now()` in `lib/database.ts:34`, on a first save and on a replace |
+  | 16 | A new save replaces the old copy. | true | `lib/database.ts:34` (`ON CONFLICT (user_id) DO UPDATE SET data = ..., saved_at = ...`), with the key at `scripts/setup-database.mjs:25` |
+  | 17 | "Load my saved copy" brings that copy back to this device. | true | `app/SavedCopySection.tsx:130-156`; `app/BackpackApp.tsx:124-130` and `82-85` |
+  | 18 | "Delete my saved copy" removes it from the database; what is on this device stays. | true | `lib/database.ts:41, 71-75`; `app/SavedCopySection.tsx:160-170` changes nothing on the device |
+  | 19 | Signing out does not delete the saved copy. | true | The delete query is used in one place, `lib/database.ts:72`. It is reached only through `lib/savedCopy.ts:224`, `lib/savedCopyRoute.ts:201`, `app/api/saved-copy/route.ts:41` and the click at `app/SavedCopySection.tsx:164`. A search of `app`, `lib` and `proxy.ts` for sign-out code or a webhook found nothing |
+  | 20 | Your children, your items and your checkmarks never go to Clerk. | true for the app's own code; see Assumed | The four Clerk imports (`app/layout.tsx:2`, `app/AccountButtons.tsx:8`, `app/api/saved-copy/route.ts:19`, `proxy.ts:1`) are handed none of this data. `app/layout.tsx:19` turns Clerk's telemetry off |
+  | 21 | Use made-up names only. | an instruction, not a statement of fact | It matches the note at `app/SavedCopySection.tsx:186` |
+
+  Small notes on sentences marked true, none of which I block on:
+  - 14: the server keeps the copy only when the save works. A save that is refused (too large, wrong shape, the database does not answer) keeps nothing, and the page says so.
+  - 14: the code proves that Neon's package is used (`lib/database.ts:26`). That the address in the settings is a Neon database is the owner's own setup. I did not check it and may not.
+  - 17 and 18: each needs a second click, on "Yes, load" or "Yes, delete". When the browser's storage is full or turned off, the loaded copy is on screen but not kept on the device, and the page says so (`lib/savedCopyPage.ts:61-62`). Under the owner's rule of December 29 this does not block the sentence.
+  - 17: the child tags and the conflicts of the loaded copy are worked out again in the browser (`lib/savedCopyPage.ts:201`).
+
+- **The blocked sentence.** `BLOCKED: "Nothing is sent until you click "Save to my account"." is not true as written, and the owner has not been shown the case.`
+
+  The case: a person signs in and has never clicked "Save to my account". They click "Load my saved copy" and then "Yes, load". Or they click "Delete my saved copy" and then "Yes, delete". This is a normal use of the page, with no storage changed by hand.
+
+  What the code does then:
+  1. The page sends a request to this app's server: `app/SavedCopySection.tsx:134` (load) or `:164` (delete). The request has no body, so none of the family list, district names, items or checkmarks is in it.
+  2. The server then sends a query to the Neon database, and the query carries the id Clerk gives the account: `lib/database.ts:60` with the query on line 37 (load), or `lib/database.ts:72` with the query on line 41 (delete).
+
+  So before any click on "Save to my account", something is sent: a request to the app's server, and the account's Clerk id to the database. Read word for word, "Nothing is sent" is not true here.
+
+  The team lead's reading for this sentence was "nothing of the person's data to the app's server or database". By that reading, point 1 is fine: no family data leaves the device before a save. Point 2 is the part I could not mark true even by that reading, because the account's id does go to the database. Whether that id counts as "the person's data" is the owner's call, not mine.
+
+  What is true, from the code: none of the family list, the district names, the items or the checkmarks is sent anywhere until a click on "Save to my account" (`app/SavedCopySection.tsx:99-113` is the only code that sends them).
+
+  The one fix: the owner either changes the sentence so it says what is not sent (the four parts), or says in writing that the sentence stays as approved knowing this case. I wrote no new words into the app. This is the same kind of case as Task 27, try 1, where "Nothing was changed." was blocked and the owner chose new words.
+
+- **Files created or changed:**
+  - `work/build-notes.md`: this entry.
+  - Nothing else. `app/page.tsx` was not changed. `work/tasks.md` was not changed: a blocked task keeps the status it had ("todo"). `README.md`, `tests/` and `data/` were not touched.
+
+- **How to try it:**
+  1. Open `app/SavedCopySection.tsx` and go to line 130. Read `handleYesLoad`: line 134 sends a request to `/api/saved-copy`. It runs after a click on "Yes, load", whether or not a save came first.
+  2. Open `lib/database.ts`. Line 37 is the load query, and line 60 sends it with the user id.
+  3. Open `app/page.tsx`, lines 33 to 44. The old paragraph is still there, unchanged.
+
+- **Output of the checks.** All three ran on the unchanged code, so they show where things stood before any change. They say nothing about the new words.
+
+  `npm test`, exit 0:
+
+  ```
+  ℹ tests 2019
+  ℹ suites 0
+  ℹ pass 2019
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ```
+
+  `npm run lint`: exit 0, nothing printed after the command's own two lines.
+
+  `npm run build`, started with the database setting made empty for that one program, exit 0:
+
+  ```
+  ✓ Generating static pages using 6 workers (5/5) in 103ms
+    Finalizing page optimization ...
+
+  Route (app)
+  ┌ ○ /
+  ├ ○ /_not-found
+  └ ƒ /api/saved-copy
+
+  ƒ Proxy (Middleware)
+  ```
+
+  Search of `app` and `lib` for the two old sentences (`grep -rn "for now it changes nothing\|stay on this device\|stay on$" app lib`):
+
+  ```
+  app/page.tsx:34:          Signing in is optional, and for now it changes nothing in the app. A service called
+  app/page.tsx:42:          you type there goes to Clerk. Your children, your items and your checkmarks stay on
+  ```
+
+  Both old sentences are still there, because nothing was built.
+
+  Not run: the browser check (`tests/browser_check.py`); the app itself (`npm run dev`) was not started; no signed-in page; no request to the real database; `scripts/setup-database.mjs`.
+
+- **Older tests that now fail:** None, because no words changed. For the Tester, once the words are built: a search of `tests/` for the old words ("for now it changes nothing", "They never go to Clerk", "stay on this device") finds them in one file only, `tests/sign-in.test.mjs`, on 3 lines. I did not open or change that file. `tests/family.test.mjs` and `tests/app-data.test.mjs` were changed in Task 24 to take one exact approved sentence out of `app/page.tsx` before a search for "password" (see the approval of December 29); whether they fail with the new words is not checked.
+
+- **Repairs made in this job:** None. No check failed.
+
+- **Seen:**
+  - Every file and line named in the two tables, read in this job.
+  - The three requests at `app/SavedCopySection.tsx:103, 134, 164` are the only ones in `app/` and `lib/` (a search for `fetch(`).
+  - `app/api/saved-copy/route.ts` is the only route file (a search for route files under `app/`). There is no paste route on this branch.
+  - The command output above.
+  - `git status --short` before this entry was written: ` M work/status.md`, ` M work/tasks.md`. Both were changed before this job started, not by me.
+- **Assumed** (not checked):
+  - Sentence 20, for a signed-in person: that Clerk's own code, in the browser and on the server, sends none of the children, items or checkmarks to Clerk. The app's code hands Clerk nothing. The save request does pass through Clerk's code on the server (`proxy.ts:14`). I searched two of Clerk's server files for code that reads a request's body and found none, which is not a full check. The Task 24 run looked at a signed-out browser only. No agent has seen what a signed-in browser sends to Clerk.
+  - Sentences 4 to 8 and 10 are as the Task 24 run showed. Not checked again.
+  - Sentence 15: `now()` is the database's own clock at the moment of the save.
+- **Open:**
+  1. The blocked sentence, number 13. Needs the owner.
+  2. Sentence 2, "Every part of the app works without an account." The saved copy section is a part of the app on this branch, and it is not shown without an account. The second paragraph says so itself ("If you sign in, three buttons appear"), so a reader is not misled, and I did not block on this one. Since the owner is being asked about sentence 13 anyway, the team lead may want to ask about this one at the same time.
+  3. The note on sentence 20 under Assumed.
+- **Left unfinished:** All of the building: the two paragraphs are not in `app/page.tsx`. Once sentence 13 is settled, the change is small: lines 33 to 44 of `app/page.tsx` become two `<p className="mt-2 text-sm">` paragraphs.
+- **Hook notes:** No command was refused. No settings file was opened, listed or named in any command. The build was started with the database setting made empty. Nothing was started that keeps running. No commit, no install, no upload, no sign-in.
+- **Handoff:** BLOCKED: the sentence "Nothing is sent until you click "Save to my account"." is not true as written. A signed-in person who clicks "Load my saved copy" or "Delete my saved copy" and says yes, before any save, sends a request to the app's server, and the server sends the account's Clerk id to the database. The owner decides the words.
+
+## Task 28, try 2
+
+- **Success was meant to look like:** In `app/page.tsx`, the one paragraph under the heading "Signing in and your privacy" is replaced by the two paragraphs the owner approved, with the three sentences the owner changed after try 1, exactly as written in Task 28. The second paragraph looks like the first. Nothing else in that file and no other app file changes. Before that, the three changed sentences are checked against the code, with file and line. The proof: the text in the code file and in the built page equals the approved words read from `work/tasks.md`, the old sentences are gone from `app/` and `lib/`, and `npm test`, `npm run lint` and `npm run build` are run and their output kept. `README.md` and `tests/` are not touched.
+
+- **Gate:** The owner's yes is in `work/status.md` under "Approved by the owner": "December 30, 2026. Task 28, after the Builder's `BLOCKED`: three sentences change, on the page and in `README.md`. ... Limit: those sentences; built as try 2; then the Tester; stop at the commit gate; no upload." The gate is open. There is no test report for try 1 (it was not sent to the Tester), so there was none to read.
+
+- **The three changed sentences.** The table of try 1 stands for all the other sentences; it was not done again. "Code" means I read the line in this job.
+
+  | # | Sentence | Answer | Where |
+  |---|---|---|---|
+  | 2 | Everything except the saved copy works without an account. | true | `proxy.ts:5` (`clerkMiddleware()` with nothing in its brackets protects no page). `app/BackpackApp.tsx:141-201`: the sample button, the week, the to-do list, the reminders and the family need no account. The only part inside the "signed in" wrapper is the saved copy: `app/BackpackApp.tsx:206-210`, `app/AccountButtons.tsx:43-45`. Note: Clerk's round profile button (`app/AccountButtons.tsx:31-33`) is also shown only when signed in. It is the account itself, so I did not count it as a part that "works without an account" |
+  | 13 | Your family list, your district names, your items and your checkmarks are not sent anywhere until you click "Save to my account". | true for the code of this app; see Open 1 for Clerk's own script in a signed-in browser, which no agent has seen | See "Sentence 13, path by path" below |
+  | 14 | That click sends them to this app's server, which keeps one copy for you in a database run by a service called Neon. | true, with the same small notes as in try 1 | Sends the four parts: `lib/savedCopyPage.ts:167-174`, `app/SavedCopySection.tsx:103-107`, reached only from the button on line 182. One copy per person and Neon: `lib/database.ts:26, 34, 86`, as in try 1 |
+  | 20 | This app never hands your children, your items or your checkmarks to Clerk. | true: no code of the app sends them to Clerk's service; two places where they pass by Clerk's code are named under "Sentence 20" below | See "Sentence 20" below |
+
+- **Sentence 13, path by path.** I looked for every way one of the four parts could leave the browser before a click on "Save to my account".
+  1. Requests written in the app. A search of `app`, `lib` and `proxy.ts` for `fetch(`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, `EventSource`, links, pictures, scripts, `router`, `location` and `document.cookie` found three requests and nothing else: `app/SavedCopySection.tsx:103` (save), `:134` (load), `:164` (delete).
+  2. The save request (line 103) is the only one with a body. It is inside `handleSave`, which is used in one place: the `onClick` of the "Save to my account" button, line 182.
+  3. The load request (line 134) and the delete request (line 164) have no body and no address fields. They carry none of the four parts. (They do send a request, and the server sends the account's id to the database. The new sentence no longer says "nothing is sent", so this case, the one that blocked try 1, is now covered by the words.)
+  4. The two forms in the family section (`app/FamilySection.tsx:197` and `:273`). A form with no handler would send its fields to the server in the address. These two cannot: each handler starts with `event.preventDefault()` (lines 114 and 143), and the forms are drawn only in the browser, after the page's code is running (`app/FamilySection.tsx:67, 74-78`; `app/BackpackApp.tsx:55-57`), so there is no moment where a form is on screen without its handler.
+  5. The to-do checkbox (`app/TodoSection.tsx:64`) is in no form.
+  6. The paste form does not exist on this branch: there is no `textarea` and no route but `app/api/saved-copy/route.ts`.
+  7. Where the four parts are kept: the browser's storage only, `lib/storage.ts:60`. The app writes no cookie, so nothing of them rides along with a request.
+  8. Other packages that could send data: `package.json` lists `@clerk/nextjs`, `@neondatabase/serverless`, `next`, `react`, `react-dom`. No analytics package. `@neondatabase/serverless` is used on the server only (`lib/database.ts`).
+  9. Clerk's own script in the browser. It runs on the same page, so it could read the browser's storage. The app's code hands it nothing (see sentence 20). What the script itself sends: signed out, the Tester's Task 24 run found "none of the family's words is in any of the 581 requests to Clerk" (`work/test-report.md`, Task 24, try 2). Signed in: no agent has seen it. The script is downloaded from Clerk when the page opens, so it is not a file in this folder that I can read. This is Open 1.
+
+- **Sentence 20, does any code of the app hand them to Clerk?** No call in the app gives any of the four parts to Clerk.
+  - `app/layout.tsx:18-21`: Clerk's frame gets `telemetry={false}`, colors and a font. No data.
+  - `app/AccountButtons.tsx:19-33`: Clerk's buttons get their mode and a plain button. No data.
+  - `app/api/saved-copy/route.ts:26, 33, 40`: `auth()` is called with empty brackets.
+  - `proxy.ts:5`: `clerkMiddleware()` with empty brackets.
+  - Two places where the data passes by Clerk's code, without the app sending it to Clerk's service:
+    1. In the browser: `app/AccountButtons.tsx:44` puts the saved copy section inside Clerk's "signed in" part (`<Show when="signed-in">`), and that section holds the data it would save (`app/BackpackApp.tsx:207-209`). Clerk's part decides whether to draw it.
+    2. On the server: the save request, which holds the four parts, goes through Clerk's middleware before it reaches the route (`proxy.ts:5` and the matcher on line 14). I searched the installed Clerk server packages (`@clerk/nextjs` 7.15.3 `dist/esm/server`, `@clerk/backend` 3.41.0 `dist`, `@clerk/shared` 4.55.0 `dist`; 407 files) for code that reads or forwards a request's body. The only code that forwards one is `node_modules/@clerk/backend/dist/proxy.mjs:172-181`, and the middleware calls it only for an address that starts with `/__clerk` (`node_modules/@clerk/nextjs/dist/esm/server/clerkMiddleware.js:69-74`). The save route's address is `/api/saved-copy`. This is a word search of the installed version, not a full reading of Clerk's code.
+  - Both are named for the owner under Open 2. I did not block on them: the app's code gives nothing to Clerk's service in either place.
+
+- **Files created or changed:**
+  - `app/page.tsx`: the one paragraph under "Signing in and your privacy" (old lines 33 to 44) became two paragraphs (new lines 33 to 56). Both use the same look, `<p className="mt-2 text-sm">`. Apostrophes are written `&apos;`, as the file already did. Quotation marks are written `&quot;`; the file had none before, and this is the same way of writing as `&apos;`. Nothing else in the file changed: `git diff -U0 -- app/page.tsx` shows one block, `@@ -34,10 +34,22 @@`.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: the Status line of Task 28 only, from "todo" to "ready for testing".
+  - Not touched: `README.md`, `tests/`, `data/`, every other file in `app/` and `lib/`.
+
+- **How to try it:**
+  1. Open `app/page.tsx` and go to line 33. Two paragraphs follow the heading "Signing in and your privacy".
+  2. In a terminal, in the `backpack-brief` folder, run `npm run build`. Then open the file `.next/server/app/index.html` in a text editor and search for "Everything except the saved copy". The two paragraphs are there.
+  3. To see it in a browser, run `npm run dev`, open the address it prints, and scroll to the bottom of the page. Stop it with Ctrl+C. (I did not do this step; see "Not run".)
+
+- **Output of the checks.**
+
+  The words compared with the approved ones. A small script, kept outside the project, read the two approved paragraphs from Task 28 in `work/tasks.md` (not typed again), then compared them with the two paragraphs in `app/page.tsx` and with the two paragraphs in the page the build made (`.next/server/app/index.html`), a line break read as one space and `&apos;`, `&#x27;` and `&quot;` read as the marks themselves:
+
+  ```
+  == app/page.tsx: paragraphs found under the heading: 2
+     paragraph 1: 728 characters, approved 728, equal: true, first difference at: none
+     paragraph 2: 801 characters, approved 801, equal: true, first difference at: none
+  == built page .next/server/app/index.html: paragraphs found under the heading: 2
+     paragraph 1: 728 characters, approved 728, equal: true, first difference at: none
+     paragraph 2: 801 characters, approved 801, equal: true, first difference at: none
+  ```
+
+  The old words. A second small script read every file under `app/` and `lib/` (the icon left out), with a line break read as one space:
+
+  ```
+  files read: 29
+  "for now it changes nothing in the app": nowhere
+  "Nothing is sent until you click": nowhere
+  "never go to Clerk": nowhere
+  "Every part of the app works without an account": nowhere
+  "...stay on this device." in app/page.tsx: "If you do not sign in, your children, your items and your checkmarks stay on this device."
+  ```
+
+  So "Your children, your items and your checkmarks stay on this device." is no longer a sentence of its own. Its words are there once, as the end of the approved sentence that starts "If you do not sign in,".
+
+  `npm test`, exit 1:
+
+  ```
+  ℹ tests 2019
+  ℹ pass 2014
+  ℹ fail 5
+  ℹ cancelled 0
+  ℹ skipped 0
+  ```
+
+  The five are listed under "Older tests that now fail".
+
+  `npm run lint`: exit 0, nothing printed after the command's own two lines.
+
+  `npm run build`, started with the database setting made empty for that one program, exit 0:
+
+  ```
+  ✓ Generating static pages using 6 workers (5/5) in 102ms
+    Finalizing page optimization ...
+
+  Route (app)
+  ┌ ○ /
+  ├ ○ /_not-found
+  └ ƒ /api/saved-copy
+
+  ƒ Proxy (Middleware)
+  ```
+
+  What changed, `git diff --stat -- app lib proxy.ts package.json package-lock.json README.md tests data SPEC.md TEAM.md CLAUDE.md`:
+
+  ```
+   app/page.tsx | 32 ++++++++++++++++++++++----------
+   1 file changed, 22 insertions(+), 10 deletions(-)
+  ```
+
+  Not run: the browser check (`tests/browser_check.py`); the app itself (`npm run dev`), so the words were not looked at in a real browser window, only in the built page; no signed-in page; no request to the real database; `scripts/setup-database.mjs`.
+
+- **Older tests that now fail** (5, all because of the approved words; I did not change them). For the Tester:
+  1. `tests/saved-copy-page.test.mjs:1363`, "the three buttons, the heading and the note are written in the section file only, so they are on the page only through that one place". It fails at line 1368 with `app/page.tsx holds "Save to my account"`. The approved second paragraph names the three buttons.
+  2. `tests/saved-copy-page.test.mjs:1952`, "app/page.tsx does not name the saved copy: its privacy text is for Task 28". It fails at line 1954: the page now holds the words "saved copy". The test's own name says the text was left for this task.
+  3. `tests/sign-in.test.mjs:142`, "no code in lib/ and no other code in app/ but the saved-copy route names Clerk, ...". Its last two lines take one paragraph out of `app/page.tsx` and then want no "Clerk" in what is left. There are two paragraphs now, and the second names Clerk in its words. The code of the page still does not name Clerk: the file's imports and tags are unchanged.
+  4. `tests/sign-in.test.mjs:211`, "the privacy text names Clerk and says the children, items and checkmarks never go to it". It fails at line 219: it wants the old words "Your children, your items and your checkmarks stay on this device. They never go to Clerk."
+  5. `tests/sign-in.test.mjs:248`, "Task 24: the paragraph under "Signing in and your privacy" is exactly the approved words". It fails at line 249: it compares the first paragraph with the words of Task 24.
+
+  Still passing, for the record: the "password" guards in `tests/family.test.mjs:713` and `tests/app-data.test.mjs` (the one approved sentence with "password" is unchanged), and `tests/sign-in.test.mjs:241`, which reads the Task 24 words from `work/tasks.md` only.
+
+- **Repairs made in this job:** None. The five failing tests are not mine to change, and each one fails on the approved words, not on a fault in the code.
+
+- **Seen:**
+  - Every file and line named above, read in this job.
+  - The two comparisons, the old-words search, and the output of the three commands.
+  - `git status --short` after the change: ` M app/page.tsx`, ` M work/build-notes.md`, ` M work/status.md`, ` M work/tasks.md`. `work/status.md` was changed before this job, not by me.
+- **Assumed** (not checked):
+  - That a browser shows the built page's two paragraphs the way the built file holds them. The Tester's browser check is the real proof.
+  - Sentences 4 to 8 and 10 are as the Task 24 run showed. Not checked again.
+  - That the search of Clerk's server packages found every place that reads a request's body.
+- **Open:**
+  1. Sentence 13 says "not sent anywhere". For the app's own code that is true in every case I could find. For Clerk's script in a signed-in browser, no agent has seen what it sends, and no agent may sign in. The owner softened sentence 20 for this same reason; sentence 13 still makes the wider claim for the time before a save. I found nothing that makes it untrue, so I built it. The owner may want to know.
+  2. Sentence 20: the two places where the data passes by Clerk's code (the "signed in" wrapper in the browser, and the middleware on the server). Whether "hands to Clerk" should cover Clerk's code running inside this app, and not only Clerk's service, is the owner's call.
+  3. Sentence 2: the profile button note in the table.
+- **Left unfinished:** Nothing of the page part. `README.md` is the team lead's part, after the Tester's pass.
+- **Hook notes:** No command was refused. No settings file was opened, listed or named in any command. The build was started with the database setting made empty. Nothing was started that keeps running. No commit, no install, no upload, no sign-in. I read four test files to see why tests failed; I changed none. The two small scripts are in a temporary folder outside the project.
+- **Handoff:** READY FOR TESTING
+
+## Task 28, try 3
+
+- **Success was meant to look like:** In `app/page.tsx`, one sentence of the second paragraph under "Signing in and your privacy" has the owner's new words: "This app does not send your family list, your district names, your items or your checkmarks anywhere until you click "Save to my account"." Nothing else in that file and no other app file changes. The proof: both paragraphs in the code file and in the built page equal the approved words read from Task 28 in `work/tasks.md`, "are not sent anywhere until you click" is nowhere in `app/` or `lib/`, and `npm test`, `npm run lint` and `npm run build` are run and their output kept. `README.md` and `tests/` are not touched.
+
+- **Gate:** The owner's yes is in `work/status.md` under "Approved by the owner": "December 30, 2026. Task 28, after the escalate of try 2: one more sentence changes, on the page and in `README.md`. ... The Builder changes the page as try 3; the team lead changes `README.md` and the words in Task 28. Limit: that one sentence." The gate is open. I read the Tester's entry "Task 28, try 2" first. Its answer was ESCALATE and it named no change for the Builder; the one change here is the owner's, from its point (2).
+
+- **The changed sentence against the code.** "Code" means I read the line in this job. The try 2 findings on the three requests stand; I looked at the same lines again and they are as written there.
+
+  | # | Sentence | Answer | Where |
+  |---|---|---|---|
+  | 13 | This app does not send your family list, your district names, your items or your checkmarks anywhere until you click "Save to my account". | true | The app's code makes three requests and no others: `app/SavedCopySection.tsx:103` (save), `:134` (load), `:164` (delete). A search of `app`, `lib` and `proxy.ts` for `fetch(`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, `EventSource` and `document.cookie` found only those three. Only the save has a body: `app/SavedCopySection.tsx:106`, `body: JSON.stringify(partsToSave(data))`, and `partsToSave` picks the four parts (`lib/savedCopyPage.ts:167-174`). That request is inside `handleSave` (line 99), which is used in one place: the `onClick` of the "Save to my account" button, line 182. The load (line 134) and the delete (line 164) send no body, so they carry none of the four parts. The two family forms stop the browser's own sending (`event.preventDefault()`, `app/FamilySection.tsx:114` and `:143`). The four parts are kept in the browser's storage only (`lib/storage.ts:60`, `:112`), and the app writes no cookie. The app hands Clerk no data: `auth()` with empty brackets (`app/api/saved-copy/route.ts:26, 33, 40`), `clerkMiddleware()` with empty brackets (`proxy.ts:5`), `telemetry={false}` (`app/layout.tsx:19`) |
+
+  The sentence now speaks of this app only. What Clerk's own script sends in a signed-in browser is no longer claimed by it. That was Open 1 of try 2, and the new words close it.
+
+- **Files created or changed:**
+  - `app/page.tsx`, lines 46 to 48: the one sentence. The words before and after it on those three lines are the same as before, wrapped again to fit the lines. Quotation marks are written `&quot;`, as the file already does. No other line changed.
+  - `work/build-notes.md`: this entry.
+  - `work/tasks.md`: the Status line of Task 28 was already "ready for testing" from try 2. It is the right status now, so the line is as it was. I changed nothing in that file.
+  - Not touched: `README.md`, `tests/`, `data/`, every other file in `app/` and `lib/`.
+
+- **How to try it:**
+  1. Open `app/page.tsx` and go to line 46. The sentence starts with "This" at the end of that line and ends on line 48.
+  2. In a terminal, in the `backpack-brief` folder, run `npm run build`. Then open the file `.next/server/app/index.html` in a text editor and search for "This app does not send". The sentence is there once.
+  3. To see it in a browser, run `npm run dev`, open the address it prints, and scroll to the bottom of the page. Stop it with Ctrl+C. (I did not do this step; see "Not run".)
+
+- **Output of the checks.**
+
+  The words compared with the approved ones, and how. A small script, kept in the scratchpad outside the project, read the two approved paragraphs from Task 28 in `work/tasks.md` (the lines "First paragraph" and "Second paragraph"; the words are not typed in the script). It then took every `<p className="mt-2 text-sm">` after the heading in `app/page.tsx`, read a line break as one space and `&apos;` and `&quot;` as the marks themselves, and compared each paragraph with the approved one as one whole text: the same length, and the same character at every place. It did the same with the page the build made. Run after the build:
+
+  ```
+  == app/page.tsx: paragraphs found under the heading: 2
+     paragraph 1: 728 characters, approved 728, equal: true, first difference at: none
+     paragraph 2: 810 characters, approved 810, equal: true, first difference at: none
+  == built page .next/server/app/index.html: paragraphs found under the heading: 2
+     paragraph 1: 728 characters, approved 728, equal: true, first difference at: none
+     paragraph 2: 810 characters, approved 810, equal: true, first difference at: none
+  ```
+
+  The second paragraph was 801 characters in try 2 and is 810 now. The new sentence is 9 characters longer than the old one.
+
+  The old words. The same script read every file under `app/` and `lib/` (the icon left out), with a line break read as one space:
+
+  ```
+  files read: 29
+  "are not sent anywhere until you click": nowhere
+  "Nothing is sent until you click": nowhere
+  "never go to Clerk": nowhere
+  "Every part of the app works without an account": nowhere
+  "for now it changes nothing in the app": nowhere
+  the new sentence is in the approved second paragraph: true
+  the new sentence is in app/page.tsx: 1 time(s)
+  ```
+
+  `npm test`, exit 1:
+
+  ```
+  ℹ tests 2056
+  ℹ pass 2052
+  ℹ fail 4
+  ℹ cancelled 0
+  ℹ skipped 0
+  ```
+
+  The four are listed under "Tests that now fail".
+
+  `npm run lint`, exit 0:
+
+  ```
+  > backpack-brief@0.1.0 lint
+  > eslint
+  ```
+
+  `npm run build`, started with the database setting made empty for that one program, exit 0, 0 lines with "warn" or "error":
+
+  ```
+  ✓ Generating static pages using 6 workers (5/5) in 153ms
+    Finalizing page optimization ...
+
+  Route (app)
+  ┌ ○ /
+  ├ ○ /_not-found
+  └ ƒ /api/saved-copy
+
+  ƒ Proxy (Middleware)
+  ```
+
+  What changed in the app since the last commit, `git diff --stat -- app lib proxy.ts package.json package-lock.json scripts data SPEC.md TEAM.md CLAUDE.md`:
+
+  ```
+   app/page.tsx | 32 ++++++++++++++++++++++----------
+   1 file changed, 22 insertions(+), 10 deletions(-)
+  ```
+
+  `git diff -U0 -- app/page.tsx` still shows one block, `@@ -34,10 +34,22 @@`. The numbers are the same as in try 2, because the sentence changed inside the same three lines.
+
+  Not run: the browser check (`tests/browser_check.py`); the app itself (`npm run dev`), so the words were not looked at in a real browser window, only in the built page; no signed-in page; no request to the real database; `scripts/setup-database.mjs`.
+
+- **Tests that now fail** (4, all in `tests/privacy-words.test.mjs`, the Tester's file from try 2; I did not change it). For the Tester:
+  1. Line 101, "Task 28: the approved words hold the three sentences the owner changed after try 1, as written under "Approved by the owner"". It fails at line 108. It wants the try 2 sentence "Your family list, your district names, your items and your checkmarks are not sent anywhere until you click "Save to my account". That click sends them ..." in the approved words. The approved words in Task 28 now hold the try 3 sentence.
+  2. Line 184, "Task 28: the words say what is saved: the four parts". It fails at line 185. It looks for "Your family list, your district names, your items and your checkmarks". The new sentence says "your family list, ... your items or your checkmarks": a small "y" and "or".
+  3. Line 188, "Task 28: the words say the four parts are not sent anywhere before a click on "Save to my account"". It fails at line 189. It names the old sentence in full.
+  4. Line 323, "README change 3: the line about the children, items and checkmarks starts with "On the branch `clerk-sign-in`,"". It fails at line 324. It wants the README line to end "stay on your device and never go to Clerk." This one is not caused by my change. It reads `README.md`, which the team lead changed by the owner's ruling (the older line now ends "This app never hands your children, your items or your checkmarks to Clerk."). I did not open `README.md`; I say this from the test's own message and from the ruling in `work/status.md`.
+
+  Tests 1 and 2 read the approved words from `work/tasks.md`, so they failed as soon as the team lead put the new words into Task 28, with or without my change. Test 3 is the only one of the four that names the old sentence in full. A search of `tests/` for "are not sent anywhere" found lines 188 and 189 of that file and nothing else; `tests/browser_check.py` does not hold the old sentence.
+
+- **Repairs made in this job:** None. The four failing tests are not mine to change, and each fails on the owner's new words, not on a fault in the code.
+
+- **Seen:**
+  - Every file and line named in the table, read in this job.
+  - The comparison, the old-words search, and the output of the three commands.
+  - `git status --short` at the end: ` M README.md`, ` M app/page.tsx`, ` M tests/browser_check.py`, ` M tests/saved-copy-page.test.mjs`, ` M tests/sign-in.test.mjs`, ` M work/build-notes.md`, ` M work/status.md`, ` M work/tasks.md`, ` M work/test-report.md`, `?? tests/privacy-words.test.mjs`. Of these I changed `app/page.tsx` and `work/build-notes.md` only.
+  - Port 3000. Before `npm test`, `lsof` showed one program listening on port 3000, id 68832, the id the Tester reported. After the build, `lsof` showed nothing listening on port 3000, and `ps` no longer listed ids 68816, 68831 and 68832. See Open 1.
+- **Assumed** (not checked):
+  - That a browser shows the built page's two paragraphs the way the built file holds them. The Tester's browser check is the real proof.
+  - The other sentences are as the try 1 and try 2 tables say. Not checked again, by the order for this try.
+- **Open:**
+  1. The program on port 3000 ended while I worked. I sent it no stop signal and I did not use it. Why it ended is not known: I did not see the cause. Two things happened in that time that I know of: my `npm test` and my `npm run build`, run in the same folder. The owner may also have stopped it. In try 2 the Tester ran a build in the same folder and the program was still there afterwards. The port is free now, so the browser check can start. If the program was the owner's own `npm run dev`, the owner may want to know it is no longer running.
+  2. Sentence 20 and sentence 2: the notes from try 2 (Open 2 and 3 there) are unchanged.
+- **Left unfinished:** Nothing.
+- **Hook notes:** No command was refused. No settings file was opened, listed or named in any command. The build was started with the database setting made empty. I started nothing that keeps running and stopped nothing. No commit, no install, no upload, no sign-in, no database. I read lines of `tests/privacy-words.test.mjs` only through the test output and one search; I changed nothing in `tests/`. The one small script and two output files are in the scratchpad, outside the project.
+- **Handoff:** READY FOR TESTING

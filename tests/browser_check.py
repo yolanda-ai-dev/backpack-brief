@@ -10,6 +10,59 @@ What it does, in order:
   4. Saves one screenshot in tmp/browser_check.png.
   5. Stops the app, even if something went wrong on the way.
 
+Task 28, try 2: one earlier line was brought up to date, with a note
+beside it that says what it was before. The Task 24 line "the paragraph
+under "Signing in and your privacy" shows exactly the approved words"
+is now a Task 28 line: signed out, the two paragraphs under that
+heading are read from the real page and compared with the two approved
+paragraphs of Task 28 in work/tasks.md, character for character. No
+other check changed.
+
+Task 28, try 3: the first full run on this branch showed that two
+Task 27 lines ("signed out, the page shows no heading "Your saved
+copy" ..." and "... the page still shows nothing of the saved copy")
+searched the whole page for the names of the three buttons. The
+owner's privacy text now names them for every visitor. Those two lines
+now take the two privacy paragraphs out first, each only when it is
+exactly the approved words of Task 28; the rest of the page is
+searched as before (see on_page_now). The Task 28 line also looks for
+the try 2 sentence "are not sent anywhere until you click".
+
+Task 27, try 2: a block of checks, saved_copy_checks, for the three
+buttons of the saved copy. It runs signed out, after the Task 23 block
+and before the sign-in block, and never signs up or signs in, so it
+never sees or clicks the three buttons. It shows that signed out the
+heading "Your saved copy", the three buttons and the note are not on
+the page, and that opening the page, loading the samples, changing the
+family, checking a box and changing the week send no request to the
+saved-copy route. Its last line makes one made-up request for the
+route's address that the browser answers itself, to show that the list
+of requests would hold one. No earlier check changed.
+
+Sign-in branch check (December 29, 2026; not a task and not a try): a
+ninth block of checks, sign_in_checks, for the optional sign-in with
+Clerk on the branch clerk-sign-in. It never signs up and never signs
+in, and types nothing into Clerk's window: it clicks "Sign up", reads
+what opened, and closes it. It writes down every request that leaves
+this computer, as names only (host, path, method, the names of headers,
+cookies and fields), and prints them as a table after the PASS and FAIL
+lines. The name of the owner's Clerk account and anything that could be
+a key or a token are never printed.
+Earlier checks changed in this check, by the owner's order, each with a
+note beside it that says what it was before:
+  - "No request goes to any address other than this computer" is now
+    "Requests go only to this computer and Clerk's addresses";
+  - on_request and on_websocket in run_checks, and watch(tab) in the
+    Task 16 check, leave requests to Clerk's addresses out of
+    requests_seen, so the task checks that say "sends nothing to a
+    server" still speak about what the app itself does. Clerk's
+    requests are counted and searched in sign_in_checks instead.
+NOTE (December 29, 2026, browser run): the new block sign_in_checks was
+run on its own and passed. The whole file could not run on this branch:
+the wait for a quiet network after the first load never ends, because
+Clerk leaves four requests open. That wait is from before this branch
+and was not changed. See work/test-report.md.
+
 Task 23, try 3: an eighth block of checks, for the new words of eight
 messages. It starts from an empty browser storage and uses "Load sample
 newsletters", the checkboxes and the family section. For message 8 it
@@ -233,6 +286,214 @@ def is_other_address(url):
 
 
 # ---------------------------------------------------------------------
+# Sign-in branch check (December 29, 2026): Clerk's addresses.
+# ---------------------------------------------------------------------
+
+# How a host is taken to be Clerk's: by its name only. The names come
+# from the installed Clerk package, which names them in its own code:
+#   - <name>.clerk.accounts.dev and <name>.accounts.dev: the address
+#     Clerk gives to one test account (the owner's is never written here);
+#   - clerk.com and names under it (for example img.clerk.com);
+#   - clerk-telemetry.com: Clerk's usage reports. The app turns these
+#     off, so a request there is still a finding of its own.
+# Any other host is not Clerk's, whoever loads it.
+CLERK_HOST = re.compile(
+    r"(^|\.)accounts\.dev$|(^|\.)clerk\.com$|(^|\.)clerk-telemetry\.com$"
+)
+CLERK_TELEMETRY_HOST = re.compile(r"(^|\.)clerk-telemetry\.com$")
+# The shape of a Clerk publishable key. A pattern, not a key.
+PUBLISHABLE_SHAPE = re.compile(r"pk_(test|live)_[A-Za-z0-9+=_-]+")
+# A long run of letters and digits: an id, a token or a key. Never printed.
+LONG_VALUE = re.compile(r"[A-Za-z0-9_+=-]{24,}")
+# Values that are plain enough to print: a short number, a date, a
+# version, yes or no.
+PLAIN_VALUE = re.compile(r"^(\d{1,6}|\d{4}-\d{2}-\d{2}|\d+(\.\d+){1,3}|true|false)$")
+
+# The table of what was sent away from this computer. main() prints it
+# after the PASS and FAIL lines. It holds names only, never a value
+# that could be a key, a token or the name of the owner's Clerk account.
+SENT_TABLE = []
+
+
+def is_clerk_address(url):
+    """True if this address is on a host that is Clerk's, judged by its name."""
+    parts = urlsplit(url)
+    if parts.scheme in NOT_A_REQUEST or not parts.hostname:
+        return False
+    return bool(CLERK_HOST.search(parts.hostname))
+
+
+def masked_host(host):
+    """The host with the name of the owner's Clerk account left out."""
+    host = host or "(no host)"
+    if host.endswith(".clerk.accounts.dev"):
+        return "[instance].clerk.accounts.dev"
+    # Clerk's "protect" service puts a long label in front of its name.
+    # It may point to one account or one visit, so it is left out too.
+    if host.endswith(".client.protect.clerk.com"):
+        return "[label].client.protect.clerk.com"
+    if host.endswith(".accounts.dev"):
+        return "[instance].accounts.dev"
+    return host
+
+
+def masked_cookie(name):
+    """A cookie's name. Clerk adds a short ending made from the account's
+    publishable key to some names; that ending is left out."""
+    return re.sub(r"^(__clerk_db_jwt|__client_uat|__session|__refresh)_[A-Za-z0-9_-]{6,}$",
+                  r"\1_[ending]", name)
+
+
+def masked_path(path):
+    """The path with anything that could be a key, a token or an id left out."""
+    path = PUBLISHABLE_SHAPE.sub("[publishable key]", path or "/")
+    return LONG_VALUE.sub("[long value]", path)
+
+
+def value_shape(value):
+    """What kind of value this is, without printing one that could be private."""
+    if PLAIN_VALUE.match(value):
+        return value
+    if PUBLISHABLE_SHAPE.search(value):
+        return "[publishable key]"
+    if "localhost" in value or "127.0.0.1" in value:
+        return "[an address of this app]"
+    return f"[value, {len(value)} characters]"
+
+
+def field_names(text):
+    """The names of the fields in a request body. Never the values."""
+    if not text:
+        return []
+    try:
+        data = json.loads(text)
+        if isinstance(data, dict):
+            return sorted(str(name) for name in data)
+        return [f"[a list of {len(data)}]"] if isinstance(data, list) else ["[one value]"]
+    except ValueError:
+        pass
+    from urllib.parse import parse_qsl
+    pairs = parse_qsl(text, keep_blank_values=True)
+    if pairs and all(re.match(r"^[A-Za-z0-9_.\[\]-]{1,60}$", name) for name, _ in pairs):
+        return sorted({name for name, _ in pairs})
+    return [f"[a body of {len(text)} characters that is not a list of fields]"]
+
+
+def sent_record(stage, method, url, kind, headers=None, body=None):
+    """One request that left this computer, as names only, plus the text to search."""
+    from urllib.parse import parse_qsl, unquote_plus
+    parts = urlsplit(url)
+    headers = headers or {}
+    cookie_names = sorted({
+        masked_cookie(piece.split("=", 1)[0].strip())
+        for piece in headers.get("cookie", "").split(";") if piece.strip()
+    })
+    query = sorted({
+        f"{name}={value_shape(value)}"
+        for name, value in parse_qsl(parts.query, keep_blank_values=True)
+    })
+    body = body or ""
+    return {
+        "stage": stage,
+        "host": masked_host(parts.hostname),
+        "clerk": is_clerk_address(url),
+        "telemetry": bool(CLERK_TELEMETRY_HOST.search(parts.hostname or "")),
+        "method": method,
+        "kind": kind,
+        "path": masked_path(parts.path),
+        "query": query,
+        "headers": sorted(name for name in headers if not name.startswith(":")),
+        "cookies": cookie_names,
+        "body": field_names(body),
+        # Kept in memory for the search only. Never printed.
+        "text": "\n".join(
+            [url, unquote_plus(url), body, unquote_plus(body)]
+            + [str(value) for value in headers.values()]
+            + [unquote_plus(str(value)) for value in headers.values()]
+        ),
+    }
+
+
+def words_found_in(text, long_words, names):
+    """Which of the app's own words are in this text. Returns the words found."""
+    found = []
+    lower = text.lower()
+    for words in long_words:
+        if words.lower() in lower:
+            found.append(words)
+    for name in names:
+        # A name counts only as a whole word, with its capital letter, so
+        # three letters in the middle of a long token do not count.
+        if re.search(rf"(?<![A-Za-z0-9]){re.escape(name)}(?![A-Za-z0-9])", text):
+            found.append(name)
+    return found
+
+
+# ---------------------------------------------------------------------
+# The wait for a quiet network. Changed in Task 24, try 1 (December 29,
+# 2026), with the owner's written yes: "it leaves out requests to
+# Clerk's addresses only".
+# Before, every place below wrote page.wait_for_load_state("networkidle"),
+# the browser's own wait: it ends when no request at all has been open
+# for half a second. On the branch clerk-sign-in that never happens,
+# because Clerk leaves four of its own requests open. Now every such
+# place calls wait_for_quiet_network. It ends when no request to this
+# computer, or to any host that is not Clerk's, has been open for half
+# a second. A request to any other host still counts, and the wait
+# still fails after the same time as before (5 seconds, or 30 where the
+# browser's own limit was still 30).
+# ---------------------------------------------------------------------
+
+QUIET_SECONDS = 0.5
+NETWORK_WATCH = {}  # One entry for each browser tab that is watched.
+
+
+def watch_network(page):
+    """Start writing down which requests of this tab are still open."""
+    if page in NETWORK_WATCH:
+        return
+    state = {"open": {}, "last": time.time()}
+    NETWORK_WATCH[page] = state
+
+    def started(request):
+        if urlsplit(request.url).scheme in NOT_A_REQUEST:
+            return
+        if is_clerk_address(request.url):
+            return  # The one thing this wait leaves out.
+        state["open"][request] = request.url
+        state["last"] = time.time()
+
+    def ended(request):
+        if request in state["open"]:
+            del state["open"][request]
+            state["last"] = time.time()
+
+    page.on("request", started)
+    page.on("requestfinished", ended)
+    page.on("requestfailed", ended)
+
+
+def wait_for_quiet_network(page, timeout_ms=5000):
+    """Wait until no request, Clerk's left out, has been open for half a second."""
+    watch_network(page)
+    state = NETWORK_WATCH[page]
+    deadline = time.time() + timeout_ms / 1000
+    while True:
+        if not state["open"] and time.time() - state["last"] >= QUIET_SECONDS:
+            return
+        if time.time() > deadline:
+            still = sorted({
+                f"{masked_host(urlsplit(url).hostname)}{masked_path(urlsplit(url).path)}"
+                for url in state["open"].values()
+            })
+            raise TimeoutError(
+                f"Timeout {timeout_ms}ms exceeded while waiting for a quiet network; "
+                f"still open: {still or 'none (requests kept starting)'}"
+            )
+        page.wait_for_timeout(100)
+
+
+# ---------------------------------------------------------------------
 # Task 10: the family section. Made-up children only.
 # ---------------------------------------------------------------------
 
@@ -312,7 +573,7 @@ def family_checks(page):
 
     def reload():
         page.reload(wait_until="load")
-        page.wait_for_load_state("networkidle")
+        wait_for_quiet_network(page)
         page.get_by_role("form", name="Add a child").wait_for()
 
     colors = {}
@@ -1163,7 +1424,7 @@ def sample_checks(page, requests_seen):
 
     def reload():
         page.reload(wait_until="load")
-        page.wait_for_load_state("networkidle")
+        wait_for_quiet_network(page)
         page.get_by_role("form", name="Add a child").wait_for()
 
     def sample_button():
@@ -1277,7 +1538,7 @@ def sample_checks(page, requests_seen):
         kept["requests_before_click"] = len(requests_seen)
         sample_button().click()
         page.get_by_role("list", name="Days of the week").wait_for()
-        page.wait_for_load_state("networkidle")
+        wait_for_quiet_network(page)
         kept["requests_after_click"] = len(requests_seen)
         kept["after_one_click"] = saved_text()
         kept["lines_after_one_click"] = all_lines()
@@ -1827,7 +2088,7 @@ def week_arrow_checks(page, requests_seen):
 
     def reload():
         page.reload(wait_until="load")
-        page.wait_for_load_state("networkidle")
+        wait_for_quiet_network(page)
         page.get_by_role("form", name="Add a child").wait_for()
 
     def sample_button():
@@ -2097,7 +2358,16 @@ def week_arrow_checks(page, requests_seen):
             and week_line() == NEXT_WEEK_LINE
             and lines == kept["next_week_lines"]
             and saved_text() == kept["data"]
-            and saved_names() == sorted([STORAGE_KEY, WEEK_KEY])
+            # Changed in Task 24, try 2 (December 29, 2026), with the
+            # owner's written yes. Before, this line was
+            #   and saved_names() == sorted([STORAGE_KEY, WEEK_KEY])
+            # On the branch clerk-sign-in Clerk's script saves names of
+            # its own in the same storage. Names that start with
+            # "__clerk_" are now left out of this one comparison. The
+            # app's own two names must still be there, and any other
+            # name still fails.
+            and [name for name in saved_names() if not name.startswith("__clerk_")]
+            == sorted([STORAGE_KEY, WEEK_KEY])
         )
         return ok, (
             f"after the reload: week line: {week_line()}; the same item lines as before: "
@@ -2445,7 +2715,7 @@ def tag_and_sentence_checks(page, requests_seen):
 
     def reload():
         page.reload(wait_until="load")
-        page.wait_for_load_state("networkidle")
+        wait_for_quiet_network(page)
         page.get_by_role("form", name="Add a child").wait_for()
 
     def sample_button():
@@ -3224,7 +3494,7 @@ def conflict_flag_checks(page, requests_seen):
 
     def reload():
         page.reload(wait_until="load")
-        page.wait_for_load_state("networkidle")
+        wait_for_quiet_network(page)
         page.get_by_role("form", name="Add a child").wait_for()
 
     def sample_button():
@@ -3913,7 +4183,7 @@ def reminders_and_labels_checks(page, requests_seen):
 
     def reload():
         page.reload(wait_until="load")
-        page.wait_for_load_state("networkidle")
+        wait_for_quiet_network(page)
         page.get_by_role("form", name="Add a child").wait_for()
 
     def sample_button():
@@ -4830,7 +5100,7 @@ def todo_checks(page, requests_seen):
 
     def reload():
         page.reload(wait_until="load")
-        page.wait_for_load_state("networkidle")
+        wait_for_quiet_network(page)
         page.get_by_role("form", name="Add a child").wait_for()
 
     def sample_button():
@@ -5342,15 +5612,25 @@ def todo_checks(page, requests_seen):
         tab_errors = []
 
         def watch(tab):
-            tab.on("request", lambda request: requests_seen.append((request.method, request.url)))
-            tab.on("websocket", lambda ws: requests_seen.append(("WEBSOCKET", ws.url)))
+            watch_network(tab)  # Task 24, try 1: for wait_for_quiet_network.
+            # Changed in the sign-in branch check (December 29, 2026).
+            # Before, every request of these tabs was written into
+            # requests_seen. Now a request to one of Clerk's addresses is
+            # left out here, the same way run_checks leaves it out for
+            # the first page; it is counted and searched in
+            # sign_in_checks instead. Everything else is as before.
+            tab.on("request", lambda request: requests_seen.append((request.method, request.url))
+                   if not is_clerk_address(request.url) else None)
+            tab.on("websocket", lambda ws: requests_seen.append(("WEBSOCKET", ws.url))
+                   if not is_clerk_address(ws.url) else None)
             tab.on("pageerror", lambda error: tab_errors.append(f"page error: {error}"))
             tab.on("console", lambda message: tab_errors.append(f"console error: {message.text}")
                    if message.type == "error" else None)
 
         def open_app(tab):
             tab.goto(URL, wait_until="load")
-            tab.wait_for_load_state("networkidle")
+            # Task 24, try 1: was tab.wait_for_load_state("networkidle").
+            wait_for_quiet_network(tab, 30000)
             tab.get_by_role("form", name="Add a child").wait_for()
             tab.get_by_role("list", name=TODO_HEADING, exact=True).wait_for()
 
@@ -5400,7 +5680,7 @@ def todo_checks(page, requests_seen):
         third.close()
         # The first tab comes back to the app for the checks that follow.
         page.goto(URL, wait_until="load")
-        page.wait_for_load_state("networkidle")
+        wait_for_quiet_network(page)
         page.get_by_role("form", name="Add a child").wait_for()
         return ok, detail
 
@@ -5837,7 +6117,7 @@ def message_words_checks(page, requests_seen):
 
     def reload():
         page.reload(wait_until="load")
-        page.wait_for_load_state("networkidle")
+        wait_for_quiet_network(page)
         page.get_by_role("form", name="Add a child").wait_for()
 
     def empty_start():
@@ -6303,12 +6583,837 @@ def message_words_checks(page, requests_seen):
     return results
 
 
+# ---------------------------------------------------------------------
+# Task 27: the three buttons for the saved copy. Signed out only.
+# This check never signs up and never signs in, so it never sees or
+# clicks the three buttons. It shows two things:
+#   - signed out, the heading "Your saved copy", the three buttons and
+#     the note are not on the page;
+#   - nothing leaves early: while the page is opened, the samples are
+#     loaded, the family is changed, a box is checked and the week is
+#     changed, no request goes to the saved-copy route.
+# It writes down every request of every tab of this browser, Clerk's
+# included, and looks at the address of each one.
+# Its last line shows that the list would hold such a request: the
+# check itself asks for the route's address once, and the browser is
+# told to answer that one request itself, so it never reaches the
+# app's server and no database is used.
+# ---------------------------------------------------------------------
+
+SAVED_COPY_HEADING = "Your saved copy"
+SAVED_COPY_BUTTONS = ["Save to my account", "Load my saved copy", "Delete my saved copy"]
+SAVED_COPY_NOTE = "Use made-up names only. Do not save a real child or school."
+SAVED_COPY_ROUTE = "/api/saved-copy"
+SAVED_COPY_STEPS = ["opening the page", "loading the samples", "changing the family",
+                    "checking a box", "changing the week"]
+
+
+def saved_copy_checks(context, page):
+    """The on-screen checks for Task 27. Returns a list of (name, passed, detail)."""
+    results = []
+    seen = []                  # Every request: (step, method, address).
+    now = {"step": "before"}
+
+    def step(name, check):
+        """Run one check. A crash in a check is a FAIL, not the end of the run."""
+        try:
+            passed, detail = check()
+        except Exception as error:
+            first_line = str(error).strip().splitlines()[0] if str(error).strip() else repr(error)
+            passed, detail = False, f"could not finish: {first_line}"
+        results.append((f"Task 27: {name}", bool(passed), detail))
+
+    def on_request(request):
+        seen.append((now["step"], request.method, request.url))
+
+    def on_socket(ws):
+        seen.append((now["step"], "WEBSOCKET", ws.url))
+
+    def is_to_route(url):
+        return "saved-copy" in url
+
+    def in_step(name):
+        return [entry for entry in seen if entry[0] == name]
+
+    def counted(name):
+        entries = in_step(name)
+        clerk = len([e for e in entries if is_clerk_address(e[2])])
+        here = len([e for e in entries if not is_other_address(e[2])])
+        route = len([e for e in entries if is_to_route(e[2])])
+        return f"{name}: {len(entries)} requests ({here} to this computer, {clerk} to Clerk), " \
+               f"{route} to the saved-copy route"
+
+    def quiet():
+        try:
+            wait_for_quiet_network(page)
+        except Exception:
+            pass
+        page.wait_for_timeout(1000)
+
+    def saved():
+        text = page.evaluate("key => window.localStorage.getItem(key)", STORAGE_KEY)
+        return json.loads(text) if text else None
+
+    def saved_week():
+        return page.evaluate("key => window.localStorage.getItem(key)", WEEK_KEY)
+
+    def week_section():
+        return page.locator('section[aria-labelledby="week-heading"]')
+
+    # Changed in Task 28, try 3. Before, the whole page was searched for
+    # the heading, the three button names and the note of the saved copy.
+    # The owner's privacy text of Task 28 now names the heading and the
+    # three buttons in its second paragraph, for every visitor. So the
+    # two privacy paragraphs are taken out before the search, each one
+    # only when it is exactly the approved words of Task 28 in
+    # work/tasks.md, and only once. A paragraph with other words stays in
+    # and is searched. Everything else on the page is searched as before.
+    def approved_privacy_paragraphs():
+        tasks = (PROJECT / "work" / "tasks.md").read_text(encoding="utf-8")
+        task = tasks[tasks.index("### Task 28:"):]
+        task = task[:task.index("\n### ", 1)]
+        return [
+            re.search(rf'^  - {which} paragraph: "(.*)"$', task, re.MULTILINE).group(1)
+            for which in ("First", "Second")
+        ]
+
+    def without_privacy_words(text, in_markup=False):
+        for words in approved_privacy_paragraphs():
+            text = text.replace(words, " ", 1)
+            if in_markup:
+                # The page's markup holds each paragraph a second time:
+                # Next.js sends the page's words to the browser as data
+                # inside a script, with every quotation mark written
+                # with backslashes. That copy is taken out too, only
+                # when it is the whole approved paragraph, and only once.
+                as_data = json.dumps(json.dumps(words, ensure_ascii=False)[1:-1],
+                                     ensure_ascii=False)[1:-1]
+                if as_data != words:
+                    text = text.replace(as_data, " ", 1)
+                else:
+                    text = text.replace(words, " ", 1)
+        return text
+
+    def on_page_now():
+        """What of the saved copy is on the page, seen or not."""
+        body = without_privacy_words(" ".join(page.inner_text("body").split()))
+        markup = without_privacy_words(" ".join(page.locator("body").inner_html().split()),
+                                       in_markup=True)
+        every = [SAVED_COPY_HEADING] + SAVED_COPY_BUTTONS + [SAVED_COPY_NOTE]
+        return {
+            "headings": page.get_by_role("heading", name=SAVED_COPY_HEADING, exact=True).count(),
+            "buttons": {
+                name: page.get_by_role("button", name=name, exact=True).count()
+                for name in SAVED_COPY_BUTTONS
+            },
+            "sections": page.locator('section[aria-labelledby="saved-copy-heading"]').count(),
+            "words_seen": [words for words in every if words in body],
+            "words_in_markup": [words for words in every if words in markup],
+        }
+
+    def nothing_of_it(found):
+        return (
+            found["headings"] == 0 and found["sections"] == 0
+            and all(count == 0 for count in found["buttons"].values())
+            and not found["words_seen"] and not found["words_in_markup"]
+        )
+
+    def told(found):
+        return (
+            f"headings that read \"{SAVED_COPY_HEADING}\": {found['headings']}; buttons: "
+            f"{found['buttons']}; saved-copy sections: {found['sections']}; of its words "
+            f"seen on the page: {found['words_seen'] or 'none'}; of its words anywhere in "
+            f"the page's markup: {found['words_in_markup'] or 'none'}"
+        )
+
+    context.on("request", on_request)
+    page.on("websocket", on_socket)
+    try:
+        # ----- Opening the page, signed out -----
+
+        def signed_out_nothing_shown():
+            page.set_viewport_size({"width": PHONE_WIDTH, "height": PHONE_HEIGHT})
+            page.evaluate("() => window.localStorage.clear()")
+            now["step"] = "opening the page"
+            page.reload(wait_until="load")
+            page.get_by_role("form", name="Add a child").wait_for()
+            # The "Sign up" button is drawn by the sign-in service once it
+            # has decided that nobody is signed in.
+            page.get_by_role("button", name=SIGN_UP_WORDS, exact=True).wait_for(timeout=20000)
+            quiet()
+            sessions = sorted(c["name"] for c in context.cookies()
+                              if c["name"].startswith("__session"))
+            sign_in = page.get_by_role("button", name=SIGN_IN_WORDS, exact=True).count()
+            sign_up = page.get_by_role("button", name=SIGN_UP_WORDS, exact=True).count()
+            privacy = page.get_by_role("heading", name="Signing in and your privacy",
+                                       exact=True).count()
+            found = on_page_now()
+            ok = sign_in == 1 and sign_up == 1 and not sessions and privacy == 1 \
+                and nothing_of_it(found)
+            return ok, (
+                f"the sign-in service has answered and nobody is signed in (buttons \"Sign in\": "
+                f"{sign_in}, \"Sign up\": {sign_up}; session cookies: {sessions or 'none'}); "
+                f"the rest of the page is there (heading \"Signing in and your privacy\": "
+                f"{privacy}); {told(found)}"
+            )
+
+        step("signed out, the page shows no heading \"Your saved copy\", none of the three "
+             "buttons and not the note (Done means 1)", signed_out_nothing_shown)
+
+        # ----- The four things a visitor does -----
+
+        def the_four_actions():
+            now["step"] = "loading the samples"
+            page.get_by_role("button", name=BUTTON_WORDS, exact=True).click()
+            page.get_by_role("list", name="Days of the week").wait_for()
+            quiet()
+            after_samples = saved()
+
+            now["step"] = "changing the family"
+            page.get_by_role("button", name="Change Ava", exact=True).click()
+            form = page.get_by_role("form", name="Change Ava")
+            form.get_by_label("Grade").select_option(label="8th grade")
+            form.get_by_role("button", name="Save changes").click()
+            page.get_by_role("list", name="Children").get_by_role("listitem") \
+                .filter(has_text="Ava").get_by_text("8th grade").wait_for()
+            quiet()
+            after_family = saved()
+
+            now["step"] = "checking a box"
+            box = page.locator('section[aria-labelledby="todo-heading"]') \
+                .get_by_role("checkbox", name=PERMISSION_SLIP)
+            box.check()
+            quiet()
+            after_box = saved()
+
+            now["step"] = "changing the week"
+            page.get_by_role("button", name=NEXT_WORDS, exact=True).click()
+            week_section().locator("p").first.filter(has_text=NEXT_WEEK_LINE).wait_for()
+            quiet()
+            week_after_next = saved_week()
+            page.get_by_role("button", name=PREVIOUS_WORDS, exact=True).click()
+            week_section().locator("p").first.filter(has_text=WEEK_LINE).wait_for()
+            quiet()
+            week_after_previous = saved_week()
+            now["step"] = "after the four actions"
+
+            done = (
+                after_samples is not None and len(after_samples["items"]) == 27
+                and [c["grade"] for c in after_samples["children"]] == ["3", "7"]
+                and [c["grade"] for c in after_family["children"]] == ["3", "8"]
+                and after_family["checkedIds"] == [] and len(after_box["checkedIds"]) == 1
+                and week_after_next == "2027-01-18" and week_after_previous == "2027-01-11"
+            )
+            to_route = [entry for entry in seen if is_to_route(entry[2])]
+            # The list is not blind: opening the page alone makes requests.
+            ok = done and not to_route and len(in_step("opening the page")) > 0
+            return ok, (
+                f"each action really happened (items saved after the samples: "
+                f"{len(after_samples['items']) if after_samples else 'none'}; Ava's saved grade "
+                f"after the change: {after_family['children'][1]['grade']}; checkmarks saved "
+                f"after the click: {len(after_box['checkedIds'])}; saved week after \"Next "
+                f"week\": {week_after_next}, after \"Previous week\": {week_after_previous}); "
+                f"requests written down, Clerk's included: "
+                + "; ".join(counted(name) for name in SAVED_COPY_STEPS)
+                + f"; requests to the saved-copy route in all of it: {len(to_route)}"
+                + (f" ({[(e[0], e[1]) for e in to_route]})" if to_route else "")
+            )
+
+        step("nothing leaves early: opening the page, loading the samples, changing the "
+             "family, checking a box and changing the week send no request to the "
+             "saved-copy route (Done means 3, extra job 3)", the_four_actions)
+
+        def still_nothing_shown():
+            found = on_page_now()
+            return nothing_of_it(found), "after the four actions, still signed out: " + told(found)
+
+        step("signed out, with the samples on screen, the page still shows nothing of the "
+             "saved copy", still_nothing_shown)
+
+        # ----- The list would hold a request to the route -----
+
+        def the_list_sees_the_route():
+            now["step"] = "the check's own request"
+            answered_by_browser = []
+
+            def answer_here(route):
+                answered_by_browser.append(route.request.method)
+                route.fulfill(status=200, content_type="application/json",
+                              body='{"made-up": true}')
+
+            page.route("**" + SAVED_COPY_ROUTE, answer_here)
+            try:
+                status = page.evaluate(
+                    "address => fetch(address, {method: 'GET'}).then(r => r.status)",
+                    SAVED_COPY_ROUTE,
+                )
+            finally:
+                page.unroute("**" + SAVED_COPY_ROUTE, answer_here)
+            mine = [entry for entry in in_step("the check's own request") if is_to_route(entry[2])]
+            earlier = [entry for entry in seen
+                       if is_to_route(entry[2]) and entry[0] != "the check's own request"]
+            ok = len(mine) == 1 and mine[0][1] == "GET" and not earlier \
+                and answered_by_browser == ["GET"] and status == 200
+            return ok, (
+                f"one made-up GET for {SAVED_COPY_ROUTE}, sent by this check and answered by "
+                f"the browser itself, not by the app (answered here: {answered_by_browser}, "
+                f"status {status}); the list wrote it down {len(mine)} time(s); requests to "
+                f"the route written down before it: {len(earlier)}"
+            )
+
+        step("the list of requests does see a request to the saved-copy route when one is "
+             "made: the check's own made-up request is written down", the_list_sees_the_route)
+    finally:
+        context.remove_listener("request", on_request)
+        page.remove_listener("websocket", on_socket)
+    return results
+
+
+# ---------------------------------------------------------------------
+# Sign-in branch check (December 29, 2026). Not a task and not a try:
+# the owner ordered it for the branch clerk-sign-in, where optional
+# sign-in with Clerk was added.
+# It never signs up and never signs in. It types nothing into Clerk's
+# window: it clicks "Sign up", reads what opened, and closes it. It
+# opens no address itself other than this computer; what the page and
+# Clerk's window load by themselves is written down, with names only.
+# ---------------------------------------------------------------------
+
+WIDE_WIDTH = 1280
+SIGN_IN_WORDS = "Sign in"
+SIGN_UP_WORDS = "Sign up"
+# Names the earlier blocks of this file give to made-up children.
+MADE_UP_NAMES = ["Juno", "Milo", "Zed", "Wren", "Lily", "Ava"]
+
+
+def resolve_sent(sent_away):
+    """Turn every request that left this computer into a record of names."""
+    records = []
+    for entry in sent_away:
+        if "socket" in entry:
+            records.append(sent_record(entry["stage"], "WEBSOCKET", entry["socket"], "websocket"))
+            continue
+        request = entry["request"]
+        try:
+            headers = request.all_headers()  # What the browser really sent, cookies too.
+        except Exception:
+            headers = dict(request.headers)
+        try:
+            body = request.post_data
+        except Exception:
+            body = "[a body that could not be read as text]"
+        records.append(sent_record(entry["stage"], request.method, request.url,
+                                   request.resource_type, headers, body))
+    return records
+
+
+def sent_table(records):
+    """The lines of the table of what left this computer. Names only."""
+    groups = {}
+    for record in records:
+        key = (record["stage"], record["host"], record["method"], record["path"], record["kind"])
+        group = groups.setdefault(key, {"count": 0, "query": set(), "headers": set(),
+                                        "cookies": set(), "body": set()})
+        group["count"] += 1
+        for part in ("query", "headers", "cookies", "body"):
+            group[part].update(record[part])
+    lines = ["What left this computer in this run (names only; a value that could be "
+             "a key, a token or an account name is never printed):"]
+    if not groups:
+        lines.append("  nothing")
+    for key in sorted(groups):
+        stage_name, host, method, path, kind = key
+        group = groups[key]
+        lines.append(f"  [{stage_name}] {method} {host}{path} ({kind}) x {group['count']}")
+        for part, words in (("query", "fields in the address"), ("headers", "headers"),
+                            ("cookies", "cookies"), ("body", "fields in the body")):
+            if group[part]:
+                lines.append(f"      {words}: {', '.join(sorted(group[part]))}")
+    return lines
+
+
+def sign_in_checks(context, page, sent_away, stage, first_cookies=None, responses_seen=None):
+    """The on-screen checks for the sign-in branch.
+
+    Returns (results, records): the list of (name, passed, detail), and
+    one record for every request of the whole run that left this computer.
+    """
+    results = []
+    kept = {}
+
+    def step(name, check):
+        """Run one check. A crash in a check is a FAIL, not the end of the run."""
+        try:
+            passed, detail = check()
+        except Exception as error:
+            first_line = str(error).strip().splitlines()[0] if str(error).strip() else repr(error)
+            passed, detail = False, f"could not finish: {first_line}"
+        results.append((f"Sign-in check: {name}", bool(passed), detail))
+
+    def quiet():
+        """Wait until the page has stopped sending, then a little longer."""
+        try:
+            wait_for_quiet_network(page)
+        except Exception:
+            pass
+        page.wait_for_timeout(1500)
+
+    def saved():
+        text = page.evaluate("key => window.localStorage.getItem(key)", STORAGE_KEY)
+        return json.loads(text) if text else None
+
+    def sign_in_button():
+        return page.get_by_role("button", name=SIGN_IN_WORDS, exact=True)
+
+    def sign_up_button():
+        return page.get_by_role("button", name=SIGN_UP_WORDS, exact=True)
+
+    def clerk_window():
+        return page.locator('[class*="cl-modalContent"], [class*="cl-signUp-root"]').first
+
+    def session_cookies():
+        return sorted(c["name"] for c in context.cookies() if c["name"].startswith("__session"))
+
+    def left_in(stage_name):
+        """How many requests left this computer in one step, by host."""
+        counts = {}
+        for entry in sent_away:
+            if entry["stage"] != stage_name:
+                continue
+            url = entry.get("socket") or entry["request"].url
+            host = masked_host(urlsplit(url).hostname)
+            counts[host] = counts.get(host, 0) + 1
+        return counts or "none"
+
+    def widths():
+        return page.evaluate(
+            """() => ({
+                page: Math.max(
+                    document.documentElement.scrollWidth,
+                    document.body.scrollWidth
+                ),
+                screen: document.documentElement.clientWidth,
+            })"""
+        )
+
+    # ----- A load with nothing saved, signed out -----
+
+    def empty_start():
+        page.set_viewport_size({"width": PHONE_WIDTH, "height": PHONE_HEIGHT})
+        page.evaluate("() => window.localStorage.clear()")
+        stage["name"] = "1. a load with nothing saved, signed out"
+        page.reload(wait_until="load")
+        page.get_by_role("form", name="Add a child").wait_for()
+        sign_up_button().wait_for(timeout=20000)
+        quiet()
+        sessions = session_cookies()
+        ok = sign_in_button().count() == 1 and sign_up_button().count() == 1 and not sessions
+        return ok, (
+            f'buttons named "Sign in": {sign_in_button().count()}; named "Sign up": '
+            f"{sign_up_button().count()}; session cookies in the browser: {sessions or 'none'}; "
+            f"requests that left this computer during this load: "
+            f"{left_in(stage['name'])}"
+        )
+
+    step("the page loads signed out, with nothing saved, and shows both account buttons",
+         empty_start)
+
+    # ----- Task 28: the two paragraphs of the privacy text, on screen -----
+    #
+    # Changed in Task 28, try 2. Before, this was the Task 24 line "the
+    # paragraph under "Signing in and your privacy" shows exactly the
+    # approved words (Done means 1)". It read the approved words from
+    # Task 24 in work/tasks.md, wanted exactly one paragraph under the
+    # heading, compared that one paragraph with them, and looked for the
+    # four old pieces of Task 24 on the page. The owner replaced those
+    # words with the two paragraphs of Task 28. The line is as strict as
+    # before: it now reads the two approved paragraphs from Task 28,
+    # wants exactly two paragraphs under the heading, compares each one
+    # character for character, and looks for the old pieces of Task 24
+    # and of Task 28 on the page. Signed out, as every line of this check.
+
+    def privacy_words_on_screen():
+        # The approved words are read from Task 28 in work/tasks.md, not
+        # typed again here. Each paragraph is one line of the task. The
+        # words hold quotation marks of their own, so a line is read from
+        # its first quotation mark to its last.
+        tasks = (PROJECT / "work" / "tasks.md").read_text(encoding="utf-8")
+        task = tasks[tasks.index("### Task 28:"):]
+        task = task[:task.index("\n### ", 1)]
+        approved = [
+            re.search(rf'^  - {which} paragraph: "(.*)"$', task, re.MULTILINE).group(1)
+            for which in ("First", "Second")
+        ]
+        section = page.locator('section[aria-labelledby="privacy-heading"]')
+        heading = section.locator("h2").inner_text().strip()
+        paragraphs = section.locator("p")
+        count = paragraphs.count()
+        shown = [" ".join(paragraphs.nth(i).inner_text().split()) for i in range(count)]
+        visible = [paragraphs.nth(i).is_visible() for i in range(count)]
+        looks = [paragraphs.nth(i).get_attribute("class") for i in range(count)]
+        body = " ".join(page.inner_text("body").split())
+        old = [words for words in (
+            # Task 24: the pieces the owner replaced then.
+            "the service that runs the sign-in",
+            "Clerk also gets some details",
+            "Clerk sets cookies in your browser.",
+            "One of them marks this browser",
+            # Task 28: the sentences the owner replaced now. The old
+            # sentence about the device began with a capital letter; in
+            # the approved words it follows "If you do not sign in, ".
+            "for now it changes nothing in the app",
+            "Nothing is sent until you click",
+            # Added in Task 28, try 3: the try 2 sentence the owner replaced.
+            "are not sent anywhere until you click",
+            "never go to Clerk",
+            "Every part of the app works without an account",
+            "Your children, your items and your checkmarks stay on this device.",
+        ) if words in body]
+
+        def compared(i):
+            if i >= count:
+                return f"paragraph {i + 1}: not on the page"
+            a, b = shown[i], approved[i]
+            first_difference = next(
+                (n for n, (x, y) in enumerate(zip(a, b)) if x != y),
+                None if len(a) == len(b) else min(len(a), len(b)),
+            )
+            return (
+                f"paragraph {i + 1} equals the approved words: {a == b} ({len(a)} characters "
+                f"on screen, {len(b)} approved; first difference at: {first_difference}); it "
+                f"starts \"{a[:58]}\" and ends \"{a[-60:]}\""
+            )
+
+        size = widths()
+        ok = (heading == "Signing in and your privacy" and count == 2
+              and shown == approved and all(visible) and len(set(looks)) == 1
+              and not old and size["page"] <= size["screen"])
+        return ok, (
+            f"heading: \"{heading}\"; paragraphs under it: {count}; {compared(0)}; "
+            f"{compared(1)}; both can be seen: {all(visible) if visible else False}; both "
+            f"have the same look: {len(set(looks)) == 1} ({sorted(set(str(x) for x in looks))}); "
+            f"old sentences on the page: {old or 'none'}; page is "
+            f"{size['page']} pixels wide, screen is {size['screen']}"
+        )
+
+    results_before = len(results)
+    step("signed out, the two paragraphs under \"Signing in and your privacy\" show exactly "
+         "the approved words of Task 28 in work/tasks.md, character for character "
+         "(Done means 1)", privacy_words_on_screen)
+    # This one line belongs to Task 28, not to the sign-in branch check.
+    name, passed, detail = results[results_before]
+    results[results_before] = (name.replace("Sign-in check: ", "Task 28: ", 1), passed, detail)
+
+    def buttons_at(width):
+        page.set_viewport_size({"width": width, "height": PHONE_HEIGHT})
+        page.evaluate("() => window.scrollTo(0, 0)")
+        page.wait_for_timeout(300)
+        seen = {}
+        ok = True
+        for words, button in ((SIGN_IN_WORDS, sign_in_button()), (SIGN_UP_WORDS, sign_up_button())):
+            count = button.count()
+            visible = count == 1 and button.is_visible()
+            box = button.bounding_box() if visible else None
+            in_header = page.locator("header").get_by_role("button", name=words, exact=True).count()
+            fits = bool(box) and box["x"] >= 0 and box["x"] + box["width"] <= width \
+                and box["y"] >= 0 and box["y"] + box["height"] <= PHONE_HEIGHT
+            tall = bool(box) and box["height"] >= 44
+            ok = ok and count == 1 and visible and in_header == 1 and fits and tall
+            seen[words] = (
+                f"{count} on the page, {in_header} in the header, "
+                + (f"visible, left edge {round(box['x'])}, right edge "
+                   f"{round(box['x'] + box['width'])}, top {round(box['y'])}, "
+                   f"{round(box['height'])} tall" if box else "not visible")
+            )
+        size = widths()
+        ok = ok and size["page"] <= size["screen"]
+        return ok, (
+            f"at {width} pixels wide: \"Sign in\": {seen[SIGN_IN_WORDS]}; \"Sign up\": "
+            f"{seen[SIGN_UP_WORDS]}; page is {size['page']} pixels wide, screen is "
+            f"{size['screen']}"
+        )
+
+    step(f'"Sign in" and "Sign up" both show at phone width ({PHONE_WIDTH} pixels), inside '
+         "the screen, each at least 44 pixels tall", lambda: buttons_at(PHONE_WIDTH))
+    step(f'"Sign in" and "Sign up" both show at a wide width ({WIDE_WIDTH} pixels), inside '
+         "the screen, each at least 44 pixels tall", lambda: buttons_at(WIDE_WIDTH))
+
+    # ----- The app, used signed out, while the requests are written down -----
+
+    def load_samples():
+        page.set_viewport_size({"width": PHONE_WIDTH, "height": PHONE_HEIGHT})
+        stage["name"] = '2. after "Load sample newsletters"'
+        page.get_by_role("button", name=BUTTON_WORDS, exact=True).click()
+        page.get_by_role("list", name="Days of the week").wait_for()
+        quiet()
+        data = saved()
+        ok = data is not None and len(data["items"]) > 0 and len(data["children"]) == 2
+        return ok, (
+            f"saved after the click: {len(data['items']) if data else 0} items, children "
+            f"{[c['name'] for c in data['children']] if data else []}; requests that left "
+            f"this computer in this step: {left_in(stage['name'])}"
+        )
+
+    step('signed out, "Load sample newsletters" works', load_samples)
+
+    def check_a_todo():
+        stage["name"] = "3. after checking a to-do"
+        box = page.locator('section[aria-labelledby="todo-heading"] input[type="checkbox"]').first
+        box.check()
+        quiet()
+        data = saved()
+        ok = box.is_checked() and len(data["checkedIds"]) == 1
+        return ok, (
+            f"the first to-do is checked on screen: {box.is_checked()}; saved checkmarks: "
+            f"{len(data['checkedIds'])}; requests that left this computer in this step: "
+            f"{left_in(stage['name'])}"
+        )
+
+    step("signed out, checking a to-do works and is saved", check_a_todo)
+
+    def change_the_family():
+        stage["name"] = "4. after changing the family"
+        page.get_by_role("button", name="Change Ava", exact=True).click()
+        form = page.get_by_role("form", name="Change Ava")
+        form.get_by_label("Grade").select_option(label="8th grade")
+        form.get_by_role("button", name="Save changes").click()
+        form.wait_for(state="detached")
+        quiet()
+        data = saved()
+        grades = {c["name"]: c["grade"] for c in data["children"]}
+        kept["saved"] = data
+        ok = str(grades.get("Ava")) == "8"
+        return ok, (
+            f"saved grades after Ava was changed to 8th grade: {grades}; requests that left "
+            f"this computer in this step: {left_in(stage['name'])}"
+        )
+
+    step("signed out, changing the family works and is saved", change_the_family)
+
+    # ----- "Sign up" opens Clerk's window; nothing is typed; it is closed -----
+
+    def sign_up_opens():
+        page.evaluate("() => window.scrollTo(0, 0)")
+        kept["before_window"] = saved()
+        stage["name"] = '5. after "Sign up" was clicked, with Clerk\'s window open'
+        sign_up_button().click()
+        window = clerk_window()
+        window.wait_for(state="visible", timeout=20000)
+        quiet()
+        classes = page.evaluate(
+            """() => {
+                const found = new Set();
+                for (const el of document.querySelectorAll('[class*="cl-"]')) {
+                    for (const name of el.classList) {
+                        if (/^cl-(modal|signUp|signIn)/.test(name)) found.add(name);
+                    }
+                }
+                return [...found].sort().slice(0, 12);
+            }"""
+        )
+        title = page.locator('[class*="cl-headerTitle"]')
+        heading = title.first.inner_text().strip() if title.count() else "(no title found)"
+        inputs = page.locator('[class*="cl-"] input').evaluate_all(
+            "els => els.map(e => ({name: e.name, type: e.type, filled: e.value.length > 0}))"
+        )
+        kept["inputs"] = inputs
+        frames = sorted({
+            masked_host(urlsplit(frame.url).hostname)
+            for frame in page.frames if frame.url and is_other_address(frame.url)
+        })
+        is_sign_up = any(name.startswith("cl-signUp") for name in classes)
+        on_this_page = urlsplit(page.url).hostname in THIS_COMPUTER
+        ok = window.is_visible() and is_sign_up and on_this_page
+        return ok, (
+            f"a window opened on the page itself: {window.is_visible()}; the page is still "
+            f"this computer's app (path {urlsplit(page.url).path}): {on_this_page}; Clerk's "
+            f"marks on it: {classes}; its title: \"{heading}\"; its boxes to type in: "
+            f"{[(i['name'], i['type']) for i in inputs]}; frames from another address inside "
+            f"the page: {frames or 'none'}; requests that left this computer in this step: "
+            f"{left_in(stage['name'])}"
+        )
+
+    step('"Sign up" opens Clerk\'s window on the page', sign_up_opens)
+
+    def close_window():
+        typed = [i["name"] for i in kept.get("inputs", []) if i["filled"]]
+        stage["name"] = "6. after Clerk's window was closed"
+        close = page.locator('[class*="cl-modalCloseButton"]')
+        if close.count():
+            close.first.click()
+            way = "its own close button"
+        else:
+            page.reload(wait_until="load")
+            way = "a reload of the page, because no close button was found"
+        page.locator('[class*="cl-modalContent"]').first.wait_for(state="detached")
+        page.get_by_role("form", name="Add a child").wait_for()
+        sign_up_button().wait_for(timeout=20000)
+        quiet()
+        same = saved() == kept.get("before_window")
+        sessions = session_cookies()
+        days = page.get_by_role("list", name="Days of the week").count()
+        ok = not typed and same and not sessions and days == 1 \
+            and sign_in_button().is_visible() and sign_up_button().is_visible()
+        return ok, (
+            f"closed with {way}; boxes with something typed in them: {typed or 'none'}; "
+            f"what is saved on the device is the same as before the window: {same}; the "
+            f"week is still on screen: {days == 1}; both account buttons show again: "
+            f"{sign_in_button().is_visible() and sign_up_button().is_visible()}; session "
+            f"cookies in the browser: {sessions or 'none'}; requests that left this "
+            f"computer in this step: {left_in(stage['name'])}"
+        )
+
+    step("Clerk's window closes with nothing typed, nobody is signed in, and the app is "
+         "as it was", close_window)
+
+    # ----- What left this computer, in the whole run -----
+
+    stage["name"] = "7. the end of the run"
+    records = []
+    try:
+        records = resolve_sent(sent_away)
+    except Exception as error:
+        results.append(("Sign-in check: the requests that left this computer could be read",
+                        False, f"could not finish: {error}"))
+
+    def cookies_kept():
+        found = sorted({
+            f"{masked_cookie(c['name'])} (for {masked_host(c['domain'].lstrip('.'))})"
+            for c in context.cookies()
+        })
+        return True, f"cookies the browser holds at the end, names only: {found or 'none'}"
+
+    def cookies_after_first_load():
+        # Which cookie names any answer of the whole run set with a
+        # "set-cookie" header, and from which host. Names only.
+        by_header = {}
+        for response in responses_seen or []:
+            try:
+                lines = response.header_values("set-cookie")
+            except Exception:
+                continue
+            host = urlsplit(response.url).hostname
+            place = "this computer" if host in THIS_COMPUTER else masked_host(host)
+            for line in lines:
+                by_header.setdefault(line.split("=", 1)[0].strip(), set()).add(place)
+        told = []
+        for cookie in sorted(first_cookies or [], key=lambda c: c["name"]):
+            domain = cookie["domain"].lstrip(".")
+            place = "this computer" if domain in THIS_COMPUTER else masked_host(domain)
+            setter = by_header.get(cookie["name"])
+            how = (f"set by a response header from {sorted(setter)}" if setter
+                   else "set by script on the page (no response header in this run set it)")
+            lasts = ("until the browser closes" if cookie.get("expires", -1) in (-1, 0)
+                     else f"about {round((cookie['expires'] - time.time()) / 86400)} days")
+            told.append(f"{masked_cookie(cookie['name'])}: kept for {place}; {how}; script can read it: "
+                        f"{not cookie.get('httpOnly')}; lasts {lasts}")
+        first = "0. the first load of the run, signed out"
+        return True, (
+            f"cookies in the browser after the first load, before any click, names only: "
+            f"{told or 'none'}; requests that left this computer during that first load: "
+            f"{left_in(first)}; answers read for set-cookie headers: {len(responses_seen or [])}"
+        )
+
+    step("for the record: the cookies in the browser after the first load, signed out, "
+         "and who set each", cookies_after_first_load)
+
+    def storage_names():
+        # Names only, never a value. One of Clerk's names ends with the
+        # address of the owner's Clerk account; that ending is left out.
+        def masked(name):
+            return re.sub(r"^(__clerk_protect_st:).*$", r"\g<1>[instance]...", name)
+
+        page.evaluate("() => window.localStorage.clear()")
+        page.reload(wait_until="load")
+        page.get_by_role("form", name="Add a child").wait_for()
+        sign_up_button().wait_for(timeout=20000)
+        quiet()
+        local = sorted(masked(n) for n in page.evaluate("() => Object.keys(window.localStorage)"))
+        session = sorted(masked(n) for n in page.evaluate("() => Object.keys(window.sessionStorage)"))
+        clerk = [n for n in local if n.startswith("__clerk_")]
+        other = [n for n in local if not n.startswith("__clerk_")]
+        return True, (
+            f"after the storage was emptied and the page loaded again, with no click: names "
+            f"in the browser's storage that start with __clerk_: {clerk or 'none'}; other "
+            f"names there: {other or 'none'}; names in the storage that ends with the tab: "
+            f"{session or 'none'}"
+        )
+
+    step("for the record: the names Clerk's script saves in the browser's storage, with "
+         "no click", storage_names)
+
+    step("for the record: the cookies in the browser at the end of the run", cookies_kept)
+
+    def no_app_words():
+        data = kept.get("saved") or saved() or {"children": [], "items": [], "checkedIds": []}
+        long_words = set()
+        names = set(MADE_UP_NAMES)
+
+        def gather(value):
+            if isinstance(value, dict):
+                for inner in value.values():
+                    gather(inner)
+            elif isinstance(value, list):
+                for inner in value:
+                    gather(inner)
+            elif isinstance(value, str) and " " in value.strip() and len(value.strip()) >= 8:
+                long_words.add(value.strip())
+
+        gather(data)
+        for child in data.get("children", []):
+            names.add(child["name"])
+        for some_id in list(data.get("checkedIds", [])) + [i.get("id", "") for i in data.get("items", [])]:
+            if len(some_id) >= 8:
+                names.add(some_id)
+        hits = []
+        for record in records:
+            for words in words_found_in(record["text"], sorted(long_words), sorted(names)):
+                hits.append(f"\"{words}\" in a {record['method']} to {record['host']}"
+                            f"{record['path']} ({record['stage']})")
+        clerk = [r for r in records if r["clerk"]]
+        ok = bool(records) and not hits
+        return ok, (
+            f"requests searched: {len(records)} that left this computer in the whole run, "
+            f"{len(clerk)} of them to Clerk; searched in the address, the headers, the "
+            f"cookies and the body of each for {len(long_words)} titles, sentences and "
+            f"school names and {len(names)} child names and item ids taken from what is "
+            f"saved on the device; found: {sorted(set(hits)) or 'none'}"
+        )
+
+    step("no child name, item title, checkmark or newsletter text is in anything sent "
+         "to Clerk or to any other address", no_app_words)
+
+    def telemetry_off():
+        sent = sorted({f"{r['method']} {r['host']}{r['path']}" for r in records if r["telemetry"]})
+        return not sent, f"requests to Clerk's telemetry address: {sent or 'none'}"
+
+    step("Clerk's telemetry is off: no request goes to its telemetry address", telemetry_off)
+
+    SENT_TABLE[:] = sent_table(records)
+
+    # Leave the browser storage empty and the screen at phone size.
+    try:
+        page.set_viewport_size({"width": PHONE_WIDTH, "height": PHONE_HEIGHT})
+        page.evaluate("() => window.localStorage.clear()")
+    except Exception:
+        pass
+
+    return results, records
+
+
 def run_checks():
     """Open the app in Chrome and return a list of (name, passed, detail)."""
     errors = []           # Errors the browser showed.
-    other_addresses = []  # Requests that went somewhere other than this computer.
+    other_addresses = []  # Requests that went somewhere other than this computer or Clerk.
     popups = []           # Browser pop-ups ("OK" and "Cancel" boxes) the page opened.
-    requests_seen = []    # Every request the browser sent: (method, address).
+    requests_seen = []    # Every request the browser sent, Clerk's left out: (method, address).
+    # Sign-in branch check: every request, of every tab, that left this
+    # computer, with the step it was sent in.
+    sent_away = []
+    stage = {"name": "0. the first load of the run, signed out"}
+    records = []
+    responses_seen = []   # Answers kept so their set-cookie header names can be read.
+    first_cookies = []    # The cookies in the browser after the first load.
 
     def on_dialog(dialog):
         # The question before a removal is on the page itself. If the page
@@ -6320,15 +7425,39 @@ def run_checks():
         if message.type == "error":
             errors.append(f"console error: {message.text}")
 
+    # Changed in the sign-in branch check (December 29, 2026), by the
+    # owner's order. Before, on_request and on_websocket wrote every
+    # request into requests_seen, and every request to a host other than
+    # this computer into other_addresses. Now a request to one of Clerk's
+    # addresses goes into neither list: the task checks further up keep
+    # their meaning ("what the app itself does sends nothing to a
+    # server"), and Clerk's requests are counted, listed and searched
+    # for the app's own words in sign_in_checks. A request to any host
+    # that is neither this computer nor Clerk's is treated as before.
     def on_request(request):
+        if is_clerk_address(request.url):
+            return
         requests_seen.append((request.method, request.url))
         if is_other_address(request.url):
             other_addresses.append(request.url)
 
     def on_websocket(ws):
+        if is_other_address(ws.url):
+            sent_away.append({"stage": stage["name"], "socket": ws.url})
+        if is_clerk_address(ws.url):
+            return
         requests_seen.append(("WEBSOCKET", ws.url))
         if is_other_address(ws.url):
             other_addresses.append(ws.url)
+
+    def on_any_response(response):
+        if is_other_address(response.url) or not urlsplit(response.url).path.startswith("/_next/"):
+            responses_seen.append(response)
+
+    def on_any_request(request):
+        # Every tab of this browser, so the tabs of the Task 16 check too.
+        if is_other_address(request.url):
+            sent_away.append({"stage": stage["name"], "request": request})
 
     with sync_playwright() as p:
         # The Chrome already installed on this computer. Nothing is downloaded.
@@ -6344,7 +7473,10 @@ def run_checks():
             context = browser.new_context(
                 viewport={"width": PHONE_WIDTH, "height": PHONE_HEIGHT}
             )
+            context.on("request", on_any_request)
+            context.on("response", on_any_response)
             page = context.new_page()
+            watch_network(page)  # Task 24, try 1: for wait_for_quiet_network.
             page.on("console", on_console)
             page.on("pageerror", lambda error: errors.append(f"page error: {error}"))
             page.on("request", on_request)
@@ -6353,7 +7485,8 @@ def run_checks():
 
             response = page.goto(URL, wait_until="load")
             # Wait until the page has finished loading its scripts and data.
-            page.wait_for_load_state("networkidle")
+            # Task 24, try 1: was page.wait_for_load_state("networkidle").
+            wait_for_quiet_network(page, 30000)
             if response is not None and response.status >= 400:
                 errors.append(f"the page answered with status {response.status}")
 
@@ -6368,8 +7501,19 @@ def run_checks():
                 })"""
             )
 
+            # Sign-in branch check: give Clerk's script time to finish its
+            # first work, then write down the cookies, before any click.
+            try:
+                page.get_by_role("button", name=SIGN_UP_WORDS, exact=True).wait_for(timeout=20000)
+                wait_for_quiet_network(page)
+            except Exception:
+                pass
+            page.wait_for_timeout(2000)
+            first_cookies = context.cookies()
+
             # A check that waits for something on screen gives up after 5 seconds.
             page.set_default_timeout(5000)
+            stage["name"] = "0b. the earlier checks (family, samples, week, to-dos, messages)"
             task_results = family_checks(page)
             # The screenshot is one of the family steps. If that step did not
             # work, take the picture now, of whatever is on screen.
@@ -6392,11 +7536,33 @@ def run_checks():
             task_results += todo_checks(page, requests_seen)
             # Task 23 comes after Task 16, and also starts by emptying the storage.
             task_results += message_words_checks(page, requests_seen)
+            # Task 27 comes after Task 23, and also starts by emptying the
+            # storage. Signed out; it clicks none of the three buttons.
+            task_results += saved_copy_checks(context, page)
+            # The sign-in branch check comes last, and also starts by
+            # emptying the storage. Every block above ran signed out.
+            sign_in_results, records = sign_in_checks(
+                context, page, sent_away, stage, first_cookies, responses_seen)
+            task_results += sign_in_results
         finally:
             browser.close()
 
     has_words = "Backpack Brief" in visible_text
     fits = widths["page"] <= widths["screen"]
+    # Sign-in branch check: where the requests of the whole run went.
+    clerk_hosts = {}
+    not_clerk = {}
+    for record in records:
+        if record["clerk"]:
+            clerk_hosts[record["host"]] = clerk_hosts.get(record["host"], 0) + 1
+        else:
+            place = f"{record['host']}{record['path']}"
+            not_clerk[place] = not_clerk.get(place, 0) + 1
+    # A request the page-level list caught but the records missed still counts.
+    missed = sorted({
+        f"{masked_host(urlsplit(url).hostname)}{masked_path(urlsplit(url).path)}"
+        for url in other_addresses
+    } - set(not_clerk))
     return [
         (
             'The page shows the words "Backpack Brief"',
@@ -6413,10 +7579,19 @@ def run_checks():
             not errors,
             "none" if not errors else "; ".join(errors),
         ),
+        # Changed in the sign-in branch check (December 29, 2026), by the
+        # owner's order. Before, this check was named "No request goes to
+        # any address other than this computer", passed only when
+        # other_addresses was empty, and printed each such address in
+        # full. Now it allows Clerk's addresses, fails for any other host
+        # that is not this computer, and prints hosts and paths only,
+        # with the name of the owner's Clerk account left out.
         (
-            "No request goes to any address other than this computer",
-            not other_addresses,
-            "none" if not other_addresses else "; ".join(sorted(set(other_addresses))),
+            "Requests go only to this computer and Clerk's addresses",
+            not not_clerk and not missed,
+            f"to Clerk's addresses: {clerk_hosts or 'none'}; to any other address that is "
+            f"not this computer: {dict(sorted(not_clerk.items())) or 'none'}"
+            + (f"; also seen: {missed}" if missed else ""),
         ),
     ] + task_results + [
         (
@@ -6460,6 +7635,9 @@ def main():
 
     for name, passed, detail in results:
         print(f"{'PASS' if passed else 'FAIL'}  {name} ({detail})")
+    # Sign-in branch check: the table of what left this computer.
+    for line in SENT_TABLE:
+        print(line)
     print(f"Screenshot saved: {SCREENSHOT.relative_to(PROJECT)}")
     print("The app was stopped.")
     return 0 if all(passed for _, passed, _ in results) else 1
