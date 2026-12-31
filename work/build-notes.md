@@ -4191,3 +4191,254 @@ On the branch `clerk-sign-in`. Words only. The last try.
 - **Hook refusals:** None in this job.
 
 - **Handoff:** READY FOR TESTING.
+
+## Task 26, try 1
+
+- **Success was meant to look like:** The one approved package is in `package.json` at 1.2.2 exactly. A new file `lib/database.ts` gives the real store, made of three fixed queries that each name the signed-in person's `user_id`, and it reads the database address only at the moment a query is sent. A new route `app/api/saved-copy/route.ts` has `POST`, `GET` and `DELETE`; each calls Clerk's `auth()` first and hands the rest to plain functions in a new file `lib/savedCopyRoute.ts` (the other-website check, the 1,000,000 byte limit, the status codes). A new script `scripts/setup-database.mjs` creates the table only if it is not there. `lib/savedCopy.ts` gets one change: only the known fields of each child and each item are kept. The proof is a quick check with stand-ins, signed-out requests to the running route that answer 401, and `npm test`, `npm run lint` and `npm run build`.
+
+- **Gate:** Under "Approved by the owner" in `work/status.md` (December 30, 2026): the install of `@neondatabase/serverless` 1.2.2 exactly, the check against another website, known fields only (choice (b)), and the 1,000,000 byte request limit. All four are there. I did not run the setup command and did not run anything that needs the database address. I did not sign in or sign up.
+
+- **Files created or changed:**
+  - `package.json` (changed, 1 line added): `"@neondatabase/serverless": "1.2.2",` under `dependencies`. Installed with `npm install --save-exact @neondatabase/serverless@1.2.2`. npm printed `added 1 package`. The package has no dependencies of its own, so nothing else came with it.
+  - `package-lock.json` (changed by npm, 10 lines added): the same one package.
+  - `lib/database.ts` (new): the real store. The only app file that reads `DATABASE_URL`.
+  - `lib/savedCopyRoute.ts` (new): the plain steps of the route, so they can be tested without Clerk and without the database. It imports only `./savedCopy.ts`.
+  - `app/api/saved-copy/route.ts` (new): the route. 42 lines; three methods, each two lines of code.
+  - `scripts/setup-database.mjs` (new): the setup command.
+  - `lib/savedCopy.ts` (changed, for the known-fields rule only): two lists of field names, one small function `keepKnownFields`, and two lines in `pickFourParts` that use it. Its imports did not change.
+  - `work/build-notes.md`: this entry. `work/tasks.md`: the Status line of Task 26.
+  - Nothing in `tests/`, `data/`, any page file, `proxy.ts`, `next.config.ts` or any settings file was changed. No button and no page change was built (Task 27).
+
+- **The setup command, for the owner.** Run it from the project folder, in your own terminal:
+
+  ```
+  node --env-file=.env.local scripts/setup-database.mjs
+  ```
+
+  When it worked it prints this one line, the first time and every time after:
+
+  ```
+  The table saved_copies is ready. Nothing was deleted.
+  ```
+
+  When it did not work it prints this one line, and nothing about the reason:
+
+  ```
+  The table could not be set up. Check that DATABASE_URL is in .env.local and that the database can be reached, then run this command again.
+  ```
+
+  The reason is left out on purpose: the database package's own error text can hold the address. (Seen in the package's code: when the address is not a valid address, its error message includes the whole address.)
+
+- **The query texts** (each is one fixed line; values go separately as `$1`, `$2`):
+  - Setup, in `scripts/setup-database.mjs`: `CREATE TABLE IF NOT EXISTS saved_copies (user_id text PRIMARY KEY, data jsonb NOT NULL, saved_at timestamptz NOT NULL DEFAULT now())`
+  - Save, in `lib/database.ts`: `INSERT INTO saved_copies (user_id, data, saved_at) VALUES ($1, $2::jsonb, now()) ON CONFLICT (user_id) DO UPDATE SET data = EXCLUDED.data, saved_at = EXCLUDED.saved_at WHERE saved_copies.user_id = $1`
+  - Load: `SELECT data::text AS data FROM saved_copies WHERE user_id = $1`
+  - Delete: `DELETE FROM saved_copies WHERE user_id = $1 RETURNING user_id`
+  - `$1` is always the user id that Clerk gave. `$2` is the saved copy as text. Delete asks for the deleted row's `user_id` back, so the code knows whether a row was deleted (one row back: true; none: false).
+
+- **The fields kept** (in `lib/savedCopy.ts`; a field not in these lists is not saved):
+  - A child, 4 fields, from `lib/child.ts`: `name`, `grade`, `school`, `color`.
+  - An item, 16 fields. From `lib/item.ts` (13): `id`, `title`, `date`, `endDate`, `startTime`, `endTime`, `kind`, `actionNeeded`, `source`, `forWhom`, `onlyIf`, `onlyIfCondition`, `originalSentence`. From `lib/childTags.ts` (2): `childNames`, `notApplicable`. From `lib/conflicts.ts` (1): `conflictsWith`.
+  - The lists are tied to the item and child shapes: if a field is ever added to an item and not to the list, `npm run build` stops with a type error. A known field that is missing on an item is not added.
+
+- **How the route decides each status code** (the same order for all three methods):
+  1. `auth()` is called, first. No user id (or not text, or only blanks): **401** "not signed in".
+  2. The request comes from another website: **403** "another website". This is so when the `Origin` header names a host that is not the request's own `Host`, when `Origin` is not an address (for example the word `null`), or when the browser's `Sec-Fetch-Site` header says anything but `same-origin` or `none`.
+  3. Save only: the body is over 1,000,000 bytes: **413** "too large". The stated size (`Content-Length`) is checked first; then the bytes are counted as they arrive and reading stops when the limit is passed. `MAX_REQUEST_BYTES = 1_000_000` is written once, in `lib/savedCopyRoute.ts`.
+  4. Save only: the body is not JSON: **400** "not a saved copy".
+  5. Then the Task 25 function runs with the store. Its answers: ok: **200**; "not a saved copy": **400**; "too large" (over 200,000 characters): **413**; "no saved copy": **404**; "database did not answer": **503**.
+  - Every no has the body `{ "ok": false, "reason": "...", "message": "..." }` with a short fixed message. A load that worked has `{ "ok": true, "data": { the four parts } }`. Save and delete that worked have `{ "ok": true }`. Every answer carries `Cache-Control: no-store`.
+  - The code writes nothing to the server's log. No `console` call is in the three new app files.
+
+- **How to try it:**
+  1. Open a terminal in the `backpack-brief` folder.
+  2. Run `npm test`, then `npm run lint`, then `npm run build`. (Four older tests fail in `npm test`; see "Older tests that now fail".)
+  3. Run `npm run start -- -p 3457` and leave it running.
+  4. In a second terminal run `curl -i http://localhost:3457/api/saved-copy`. It answers `401` and `{"ok":false,"reason":"not signed in","message":"Nobody is signed in."}`.
+  5. Run `curl -i -X DELETE http://localhost:3457/api/saved-copy`, and `curl -i -X POST -H "Content-Type: application/json" --data '{}' http://localhost:3457/api/saved-copy`. Each answers `401` the same way.
+  6. Stop the app with Ctrl+C in the first terminal.
+  7. Only the owner: run the setup command above.
+
+- **Output of the checks:**
+
+  My own quick check. It is a throwaway file in the session's scratch folder, not in `tests/`. It uses a made-up query function in place of the database, made-up requests, and the two made-up user ids. It ran with no database address set. Last run: 74 lines starting with "yes", none with "NO", then `ALL YES`:
+
+  ```
+  yes  a copy made from the saved samples, with extra fields planted, is saved
+  yes  the saved text holds none of the planted fields
+  yes  the copy loads back
+  yes  what loads back is the sample copy with nothing missing (27 items, 2 children, 1 district name, 1 checkmark)
+  yes  counts: 27 items, 2 children
+  yes  an item has 16 fields and a child has 4
+  yes  a known field that is not there is not added (the saved item's fields: id,title,source,originalSentence)
+  yes  delete says true when a row was deleted, and false when there was none
+  yes  every query got the user id as its first value
+  yes  the save query names user_id = $1
+  yes  the save query holds no value, only placeholders
+  yes  the load query names user_id = $1
+  yes  the load query holds no value, only placeholders
+  yes  the delete query names user_id = $1
+  yes  the delete query holds no value, only placeholders
+  yes  lib/database.ts builds no query text by joining
+  yes  a load as the other person answers "no saved copy"
+  yes  this check runs with no database address set
+  yes  no address set: load answers "database did not answer"
+  yes  no address set: the route's answer has status 503
+  yes  its body is {"ok":false,"reason":"database did not answer","message":"The database did not answer."}
+  yes  a store that throws: save, load and delete each answer 503
+  yes  none of the answers holds the error's own words
+  yes  nobody signed in: save answers 401
+  yes  nobody signed in: load answers 401
+  yes  nobody signed in: delete answers 401
+  yes  nobody signed in: no query was sent
+  yes  only text that is not blank counts as a user id
+  yes  another website in Origin: save answers 403
+  yes  another website in Origin: load answers 403
+  yes  another website in Origin: delete answers 403
+  yes  Origin "null": 403
+  yes  Sec-Fetch-Site cross-site with no Origin: 403
+  yes  Sec-Fetch-Site same-site: 403
+  yes  same computer, another port: 403
+  yes  another website: no query was sent
+  yes  another website and nobody signed in: 401
+  yes  own page, nothing saved yet: load answers 404
+  yes  own page, nothing saved yet: delete answers 404
+  yes  own page: save answers 200
+  yes  own page: load answers 200 with the sample copy
+  yes  the answer says no-store
+  yes  the other person: load answers 404
+  yes  the other person: delete answers 404
+  yes  the first person's copy is still there
+  yes  own page: delete answers 200
+  yes  after the delete: load answers 404
+  yes  no Origin and no Sec-Fetch-Site: not refused as another website
+  yes  a user id in the address, a header and the body: saved under the signed-in person only
+  yes  the request limit is 1,000,000 bytes
+  yes  a body over the limit: 413 "too large"
+  yes  a body over the limit that states a small size: 413
+  yes  a stated size over the limit: 413 before anything is read
+  yes  too large: no query was sent
+  yes  800,000 bytes of two-byte letters are read
+  yes  1,000,002 bytes of two-byte letters are refused: bytes are counted, not characters
+  yes  exactly 1,000,000 bytes are read
+  yes  a body that is not JSON: 400
+  yes  no body: 400
+  yes  an empty object: 400
+  yes  a copy over 200,000 characters: 413
+  yes  the setup query starts with CREATE TABLE IF NOT EXISTS saved_copies
+  yes  the script's code holds no DROP, TRUNCATE, DELETE, ALTER or UPDATE
+  yes  it worked: one line printed: The table saved_copies is ready. Nothing was deleted.
+  yes  it sent one query, the create-table text
+  yes  no address set: one line printed, the "could not be set up" line
+  yes  no address set: the line holds no address and none of the error's words
+  yes  the connect function throws: one line printed, the "could not be set up" line
+  yes  the connect function throws: the line holds no address and none of the error's words
+  yes  the query fails: one line printed, the "could not be set up" line
+  yes  the query fails: the line holds no address and none of the error's words
+  yes  the route file has no dynamic, revalidate, runtime or fetchCache export
+  yes  no "use cache" in the route file or lib/database.ts
+  yes  in each of the three methods the first line of code is: const { userId } = await auth();
+
+  ALL YES
+  ```
+
+  The setup lines above come from the script's function run with a stand-in in place of the database. The script itself was not run as a command.
+
+  The running route, nobody signed in. I started the built app with `npm run start -- -p 3457` and sent four requests with `curl`, with no cookie:
+
+  ```
+  POST status 401 {"ok":false,"reason":"not signed in","message":"Nobody is signed in."}
+  GET status 401 {"ok":false,"reason":"not signed in","message":"Nobody is signed in."}
+  DELETE status 401 {"ok":false,"reason":"not signed in","message":"Nobody is signed in."}
+  GET with another website's Origin: status 401 {"ok":false,"reason":"not signed in","message":"Nobody is signed in."}
+  HTTP/1.1 401 Unauthorized
+  cache-control: no-store
+  content-type: application/json
+  page / status 200
+  ```
+
+  The server printed nothing for these requests. I stopped the program I started (by its process id) and the port was free afterwards.
+
+  `npm test`, exit 1 (last lines):
+
+  ```
+  ℹ tests 1597
+  ℹ suites 0
+  ℹ pass 1593
+  ℹ fail 4
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 4417.629375
+  ```
+
+  `node --test tests/saved-copy.test.mjs` on its own, after the change to `lib/savedCopy.ts`: `tests 174`, `pass 174`, `fail 0`. No Task 25 test fails because of the known-fields rule.
+
+  `npm run lint`, exit 0:
+
+  ```
+  > backpack-brief@0.1.0 lint
+  > eslint
+
+  ```
+
+  `npm run build`, exit 0, 0 lines with "warn" or "error":
+
+  ```
+  ✓ Compiled successfully in 549ms
+    Running TypeScript ...
+    Finished TypeScript in 858ms ...
+  ✓ Generating static pages using 6 workers (5/5) in 103ms
+    Finalizing page optimization ...
+
+  Route (app)
+  ┌ ○ /
+  ├ ○ /_not-found
+  └ ƒ /api/saved-copy
+
+  ƒ Proxy (Middleware)
+
+  ○  (Static)   prerendered as static content
+  ƒ  (Dynamic)  server-rendered on demand
+  ```
+
+  The route is marked `ƒ`: it is worked out for each request and was not prepared ahead at build time.
+
+  Not run: `scripts/setup-database.mjs` as a command; any command with the database address; any signed-in request; `tests/browser_check.py` (no page file changed).
+
+- **Older tests that now fail** (4, all in `tests/sign-in.test.mjs`, written for Task 24, when nothing but the sign-in buttons used Clerk). By the owner's ruling of December 29, 2026 I list each one and why I believe it is out of date; the Tester decides. I changed no test and made no repair in app code for them, because each one fails on something Task 26's own Done means asks for.
+  1. `only three files use Clerk: app/layout.tsx, app/AccountButtons.tsx and proxy.ts` (line 122). It now also finds `app/api/saved-copy/route.ts`. Task 26 says each method of the route "calls Clerk's `auth()`".
+  2. `no code in lib/ and no other code in app/ names Clerk, so no child, item, checkmark or newsletter text is handed to it by the code` (line 127). It finds `app/api/saved-copy/route.ts`. The route imports `auth` from Clerk and gets a user id back; it hands Clerk no child, item or checkmark. No file in `lib/` names Clerk.
+  3. `nothing in app/ or lib/ asks who is signed in, so signing in changes nothing else yet` (line 138). It finds `app/api/saved-copy/route.ts`. Asking who is signed in is what Task 26 builds.
+  4. `the Clerk package is listed once in package.json, and it is the only new package there` (line 282). It now also finds `@neondatabase/serverless`, the one install the owner approved.
+
+- **Repairs made in this job:** One, in my own throwaway check, not in app code. Its line "a known field that is not there is not added" said NO on the first run. Cause, seen in the check's own text: it compared the saved text with a made-up object whose four parts were typed in another order (`checkedIds` before `items`), so the two texts could not be equal. I changed that one line to look at the saved item's field names, and it said yes on the second run. App code was not changed for it.
+
+- **Seen:**
+  - `package.json`: one line added. `git status --short` shows ` M lib/savedCopy.ts`, ` M package-lock.json`, ` M package.json`, `?? app/api/`, `?? lib/database.ts`, `?? lib/savedCopyRoute.ts`, `?? scripts/setup-database.mjs`.
+  - A search of `app`, `lib`, `scripts`, `proxy.ts`, `next.config.ts` and `package.json` for `DATABASE_URL` finds it in `lib/database.ts` (lines 3 and 82) and `scripts/setup-database.mjs` (lines 32 and 48) only. Line 3 is a comment and line 32 is the "did not work" line; lines 82 and 48 are the two reads.
+  - A search of every file Git tracks, and every new file, for a database address (text starting `postgres://` or `postgresql://`) finds none.
+  - The 401 answer is given before the database is used. Read in the code: `route.ts` calls `auth()`, then `databaseStore()`, which only builds an object (`lib/database.ts`, last function) and reads nothing; then `answerSave`, `answerLoad` or `answerDelete` in `lib/savedCopyRoute.ts` returns the 401 on its first two lines, before any store function is called. The address is read only inside `sendToDatabase`, which runs only when a store function is called. In the quick check, "nobody signed in: no query was sent".
+  - All lines of the quick check, the four signed-out requests, lint and the build, as pasted above.
+- **Assumed** (not checked, because no agent may reach the real database or sign in):
+  - That the four query texts are accepted by the real database. They were never sent to one. The first real proof is the owner's run of the setup command and owner checks 5 to 8.
+  - That the database package gives the rows back as a list of objects named by column, as its README says, so `data` and the row count of the delete are read correctly.
+  - That the 10 second wait (`DATABASE_WAIT_MS`, passed as `fetchOptions` with a signal, the way the package's `CONFIG.md` shows) works. Not seen against a silent database.
+  - That for a signed-in person Clerk's `auth()` gives the user id as `userId`. Read in the package's type files; seen only for nobody signed in (it gave no user id, and the route answered 401).
+  - That a browser on the app's own page sends an `Origin` whose host equals the `Host` header the route sees. True by how browsers work on this computer; not seen for a signed-in request, and not checked on the live site, where another server sits in front. If it were not so there, every save would answer 403.
+- **Open** (for the team lead and the Tester; none of these was decided by me beyond what is built):
+  1. **A new answer, "another website" (403).** Task 27's list has no message for it. The page's own buttons should never cause it. It needs a decision before Task 27: its own words, or one of the approved messages.
+  2. **The short fixed messages in the route's answers are my words:** "Nobody is signed in.", "This request came from another website.", "This is too large to save.", "This is not a saved copy.", "There is no saved copy.", "The database did not answer." The task asks for "a short fixed message" and gives no words. They are not shown on the page; Task 27 shows the owner's approved words by the `reason`.
+  3. **A request with no `Origin` and no `Sec-Fetch-Site` header is not refused as another website.** A page in a current browser cannot send such a save or delete; a command-line tool can. It still needs a signed-in person. The Done means says "whose `Origin` names another website".
+  4. **`Sec-Fetch-Site` is checked on top of `Origin`.** The Done means names `Origin` only. I added it because a browser leaves `Origin` out of some loads (a plain `GET`), and the owner's ruling says "comes from another website". If the Tester reads this as more than the task, it is one `if` line in `isFromAnotherWebsite`.
+  5. **Known fields are picked by name, but what is inside a known field is not checked.** For example `forWhom` or `conflictsWith` could hold any value in a hand-made request. The same shape checks as before apply (four text fields per item). The 200,000 character limit still holds.
+  6. **Load also keeps known fields only,** because save and load share `pickFourParts`. A row that held extra fields would come back without them.
+  7. **Sign-in is checked before the other-website check,** because the task says `auth()` comes "before anything else". So a signed-out request from another website answers 401, not 403.
+  8. **If `auth()` itself fails** (for example Clerk's keys are missing), the route does not catch it and Next.js answers with its own 500 page. I left it uncaught on purpose: the Next.js guide says a `GET` route can be prepared ahead at build time until it reads the request, and catching there could have turned that stop into a saved 401. The build shows the route as `ƒ`. What Next.js writes to its log in that case: not checked.
+  9. **A saved copy that holds a character the database cannot keep** (the "null" character) would answer "database did not answer". Not seen; the page cannot type one.
+  10. **The column `data` is `jsonb`.** The task says only "`data` (the saved copy)". The load reads it back as text (`data::text`) and the app turns it into the four parts.
+- **Left unfinished:** Nothing in Task 26. The buttons and the page (Task 27) are not started.
+- **Hook notes:** No command was refused. One warning, to pass on to the owner: when I printed the first part of the database package's `README.md` (in `node_modules`), a hook reported that a database address with a password was in the output, and said to treat it as exposed and tell the owner to change it. What was on screen was the README's own example line for the setting, part of the published package, not a line from any file of the owner's. I did not open, list or name any settings file in a command, and I do not repeat the line here. After that I read the package's other guide with lines holding an address left out. Whether anything needs changing is the owner's call.
+- **Other things I did:** read `node_modules/next/dist/docs/app/api-reference/file-conventions/route.md` and the Cache Components part of the route handlers guide before writing the route; read the database package's `README.md`, `CONFIG.md` and type file after installing it. `npm run build` and `npm run start` let Next.js load the local settings by itself, as it always does; its build output names the settings file in one line, which I left out above. I removed my throwaway files from the scratch folder at the end. No commit, no upload, no install besides the one package.
+
+- **Handoff:** READY FOR TESTING. One Done means is not true on my run and I cannot make it true: "The free tests, lint and the build all pass." Lint and the build pass; `npm test` ends with 4 failures, all four in older tests that Task 26 itself makes out of date (listed above). The Tester decides.

@@ -602,7 +602,7 @@ Added by the team lead on December 30, 2026, by the owner's order. These tasks e
 - **Trap affected:** None.
 - **Depends on:** Task 25.
 - **Needs the owner's yes first:** Given on December 30, 2026: the install of `@neondatabase/serverless` 1.2.2 exactly, and yes to item 5. The owner, not an agent, runs the setup command.
-- **Status:** todo
+- **Status:** done
 
 ### Task 27: The three buttons on the page
 
@@ -618,6 +618,7 @@ Added by the team lead on December 30, 2026, by the owner's order. These tasks e
   - After a delete: "Your saved copy is deleted from your account."
   - Delete, when there is none: "You have no saved copy to delete."
   - The database did not answer: "The saved copy could not be reached. Nothing was changed. Please try again in a minute."
+  - Another website (added by the owner on December 30, 2026; the page's own buttons should never cause it): the same words as "The database did not answer".
   - Too large: "This is too much to save to your account. Nothing was saved."
   - Not a saved copy (added by the owner on December 30, 2026): "This could not be saved to your account. Nothing was saved."
   - Signed out in the meantime: "You are signed out. Sign in again to use your saved copy."
@@ -631,7 +632,7 @@ Added by the team lead on December 30, 2026, by the owner's order. These tasks e
   - Load asks its question first. Saying no sends nothing and changes nothing. Yes or no.
   - After a yes, load replaces the family list, the district names, the items and the checkmarks on the device with the saved copy, checks its shape again in the browser, and works out the child tags and conflicts again with the plain code (`workOutAgain`). Yes or no.
   - Delete asks its question first. Saying no sends nothing and deletes nothing. After a yes, what is on the device is not changed. Yes or no.
-  - Each answer of the route ("not signed in", "no saved copy", "too large", "not a saved copy", "database did not answer", and each success) shows its own message from the list above, exactly. Yes or no. (Tested on the plain function that turns the route's answer into a message.)
+  - Each answer of the route ("not signed in", "no saved copy", "too large", "not a saved copy", "another website", "database did not answer", and each success) shows its own message from the list above, exactly. Yes or no. (Tested on the plain function that turns the route's answer into a message.)
   - While a button is working it cannot be clicked a second time. Yes or no.
   - No message shows the database address, an error's own text, or a user id. Yes or no.
   - The free tests, lint, the build and the browser check all pass. Yes or no.
@@ -674,7 +675,7 @@ By the owner's ruling of December 30, 2026. The Tester never signs up, never sig
 
 Only the owner can do these, because they need a signed-in person and the real database. They are not part of any task, and no Tester pass covers them. The team lead writes each result in `work/status.md`. A failed check becomes a new task. Use made-up data only.
 
-1. Run the setup command once. It prints the line that says the table is ready.
+1. Run the setup command once. It prints the line that says the table is ready. (Done by the owner on December 30, 2026: it printed "The table saved_copies is ready. Nothing was deleted.")
 2. Run the setup command a second time. It prints the same line, and nothing is lost.
 3. Signed out: the three buttons are not on the page.
 4. Signed in: the three buttons are on the page.
@@ -682,6 +683,7 @@ Only the owner can do these, because they need a signed-in person and the real d
 6. Click "Clear" in the browser's own storage for this site, or use a second browser, sign in, and click "Load my saved copy". The question shows. After yes, the samples and the checked to-do are back.
 7. Click "Delete my saved copy". The question shows. After yes, "Load my saved copy" says "You have no saved copy yet."
 8. With a second made-up account: its "Load my saved copy" never shows the first account's copy.
+9. Before saving goes live (added by the owner on December 30, 2026): a save from the live site is not refused as another website.
 
 ## Coverage
 

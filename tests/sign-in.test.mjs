@@ -119,26 +119,55 @@ test('the app itself (BackpackApp) is on the page for everyone: it is not inside
   assert.doesNotMatch(code, /<Show|<Protect|<SignedIn|<SignedOut|RedirectToSignIn/);
 });
 
-test('only three files use Clerk: app/layout.tsx, app/AccountButtons.tsx and proxy.ts', () => {
+// Changed in Task 26, try 1. Before: the name said "only three files use
+// Clerk: app/layout.tsx, app/AccountButtons.tsx and proxy.ts", and the
+// list held those three. Task 26 adds one route whose three methods call
+// Clerk's auth(). Exactly that one file is added; any other file fails.
+test('only four files use Clerk: app/layout.tsx, app/AccountButtons.tsx, proxy.ts and the saved-copy route', () => {
   const users = codeFiles().filter((name) => /@clerk\//.test(read(name)));
-  assert.deepEqual(users, ['app/AccountButtons.tsx', 'app/layout.tsx', 'proxy.ts']);
+  assert.deepEqual(users, [
+    'app/AccountButtons.tsx',
+    'app/api/saved-copy/route.ts',
+    'app/layout.tsx',
+    'proxy.ts',
+  ]);
 });
 
-test('no code in lib/ and no other code in app/ names Clerk, so no child, item, checkmark or newsletter text is handed to it by the code', () => {
-  const allowed = new Set(['app/AccountButtons.tsx', 'app/layout.tsx', 'proxy.ts', 'app/page.tsx']);
+// Changed in Task 26, try 1. Before: the allowed list did not hold
+// app/api/saved-copy/route.ts, and the name said "no other code in app/".
+// Exactly that one file is added to the list. So that "nothing is handed
+// to Clerk" stays checked for it, the three lines after the list are new:
+// the route names Clerk once, in the import of auth, and calls auth()
+// with empty brackets and in no other way.
+test('no code in lib/ and no other code in app/ but the saved-copy route names Clerk, so no child, item, checkmark or newsletter text is handed to it by the code', () => {
+  const allowed = new Set([
+    'app/AccountButtons.tsx',
+    'app/layout.tsx',
+    'proxy.ts',
+    'app/page.tsx',
+    'app/api/saved-copy/route.ts',
+  ]);
   const named = codeFiles().filter(
     (name) => !allowed.has(name) && /clerk/i.test(withoutNotes(read(name))),
   );
   assert.deepEqual(named, []);
+  const routeCode = withoutNotes(read('app/api/saved-copy/route.ts'));
+  assert.deepEqual(routeCode.match(/.*clerk.*/gi), ['import { auth } from "@clerk/nextjs/server";']);
+  assert.deepEqual(routeCode.match(/\bauth\b\s*\([^)]*\)/g), ['auth()', 'auth()', 'auth()']);
+  assert.equal(routeCode.split(/\bauth\b/).length - 1, 4, 'auth: one import and three calls');
   // app/page.tsx names Clerk only in the privacy text, never in code.
   const pageCode = withoutNotes(page).replace(/<p className="mt-2 text-sm">[\s\S]*?<\/p>/, '');
   assert.doesNotMatch(pageCode, /clerk/i);
 });
 
-test('nothing in app/ or lib/ asks who is signed in, so signing in changes nothing else yet', () => {
+// Changed in Task 26, try 1. Before: the name said "nothing in app/ or
+// lib/ asks who is signed in, so signing in changes nothing else yet",
+// and the list was empty. Task 26 builds the one route that asks.
+// Exactly that one file is expected; any other file fails.
+test('nothing in app/ or lib/ but the saved-copy route asks who is signed in, so signing in changes nothing on the page yet', () => {
   const asks = /\b(useUser|useAuth|useSession|useClerk|useSignIn|useSignUp|currentUser|getAuth)\b|\bauth\(\)/;
   const found = codeFiles().filter((name) => asks.test(withoutNotes(read(name))));
-  assert.deepEqual(found, []);
+  assert.deepEqual(found, ['app/api/saved-copy/route.ts']);
 });
 
 test('nothing in app/ or lib/ writes to a Clerk account (no metadata, no update of the user)', () => {
@@ -279,9 +308,21 @@ test('no file in app/ or lib/, nor proxy.ts or next.config.ts, holds the address
   assert.deepEqual(found, []);
 });
 
-test('the Clerk package is listed once in package.json, and it is the only new package there', () => {
+// Changed in Task 26, try 1. Before: the name said "the Clerk package is
+// listed once in package.json, and it is the only new package there", and
+// the list held four names. The owner approved one install on December
+// 30, 2026: @neondatabase/serverless at 1.2.2 exactly. That one name is
+// added, and its version must be exactly "1.2.2"; any other package fails.
+test('the Clerk package is listed once in package.json; the only other new package there is @neondatabase/serverless at exactly 1.2.2', () => {
   const pack = JSON.parse(read('package.json'));
-  assert.deepEqual(Object.keys(pack.dependencies).sort(), ['@clerk/nextjs', 'next', 'react', 'react-dom']);
+  assert.deepEqual(Object.keys(pack.dependencies).sort(), [
+    '@clerk/nextjs',
+    '@neondatabase/serverless',
+    'next',
+    'react',
+    'react-dom',
+  ]);
+  assert.equal(pack.dependencies['@neondatabase/serverless'], '1.2.2');
 });
 
 // ---------- SPEC.md does not change ----------

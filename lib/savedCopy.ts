@@ -16,6 +16,8 @@
 //   - When nobody is signed in, the store is not used at all.
 //   - Save keeps the four parts only, picked by name, and only when each
 //     one has the right shape and the whole copy is not too large.
+//   - Inside each child and each item, only the known fields are kept,
+//     picked by name.
 //   - When the store fails, the answer is a short fixed one. The error's
 //     own words are never passed on.
 //
@@ -77,10 +79,58 @@ async function askWhoIsSignedIn(whoIsSignedIn: WhoIsSignedIn): Promise<string | 
   }
 }
 
+// One child and one item, as the saved copy holds them.
+type SavedChild = SavedData["children"][number];
+type SavedItem = SavedData["items"][number];
+
+// The fields a child has. This list must name every field of a child
+// and no other: the build stops when one is missing or extra.
+const CHILD_FIELDS: Record<keyof SavedChild, true> = {
+  name: true,
+  grade: true,
+  school: true,
+  color: true,
+};
+
+// The fields an item has: the ones the AI gives, then the child tags,
+// then the conflicts. This list must name every field of an item and no
+// other: the build stops when one is missing or extra.
+const ITEM_FIELDS: Record<keyof SavedItem, true> = {
+  id: true,
+  title: true,
+  date: true,
+  endDate: true,
+  startTime: true,
+  endTime: true,
+  kind: true,
+  actionNeeded: true,
+  source: true,
+  forWhom: true,
+  onlyIf: true,
+  onlyIfCondition: true,
+  originalSentence: true,
+  childNames: true,
+  notApplicable: true,
+  conflictsWith: true,
+};
+
+// Make a new child or item that holds only its known fields, picked by
+// name. Any other field on it, such as a passcode or a user id, is left
+// out. A known field that is not there is not added.
+function keepKnownFields<T>(entry: T, fields: Record<string, true>): T {
+  const from = entry as Record<string, unknown>;
+  const kept: Record<string, unknown> = {};
+  for (const field of Object.keys(fields)) {
+    if (Object.hasOwn(from, field)) kept[field] = from[field];
+  }
+  return kept as T;
+}
+
 // Pick the four parts of a saved copy out of a value, by name. Gives
 // null when the value is not an object, when a part is missing, or when
 // a part has the wrong shape. Anything else on the value, such as a
-// passcode or a user id, is left out.
+// passcode or a user id, is left out. The same goes for each child and
+// each item inside: only its known fields are kept.
 function pickFourParts(value: unknown): SavedData | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
 
@@ -95,9 +145,9 @@ function pickFourParts(value: unknown): SavedData | null {
   }
 
   return {
-    children: parts.children,
+    children: parts.children.map((child) => keepKnownFields(child, CHILD_FIELDS)),
     districtSources: parts.districtSources,
-    items: parts.items,
+    items: parts.items.map((item) => keepKnownFields(item, ITEM_FIELDS)),
     checkedIds: parts.checkedIds,
   };
 }
