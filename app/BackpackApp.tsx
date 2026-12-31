@@ -30,11 +30,11 @@ import WeekView from "./WeekView";
 
 // The look of the buttons. They are tall enough to tap on a phone.
 const buttonLook =
-  "min-h-11 rounded-lg border border-line bg-surface px-4 py-2 text-base font-medium shadow-sm hover:border-accent";
+  "min-h-11 rounded-xl border border-line bg-surface px-4 py-2 text-base font-medium shadow-sm hover:border-accent";
 
 // The look of the main button: one strong color, so it is easy to find.
 const mainButtonLook =
-  "min-h-12 rounded-lg bg-teal-700 px-5 py-3 text-base font-semibold text-white shadow-md hover:bg-teal-800";
+  "min-h-12 w-full rounded-xl bg-button px-5 py-3 text-base font-semibold text-button-text shadow-sm hover:opacity-90 sm:w-auto";
 
 // These three small functions tell React whether the page is running in
 // the browser. While the page is being prepared on the server there is
@@ -125,7 +125,7 @@ function LoadedApp() {
 
   return (
     <>
-      <section aria-label="Sample newsletters" className="mt-6 w-full max-w-2xl">
+      <section aria-label="Sample newsletters" className="mt-8 w-full">
         <button type="button" className={mainButtonLook} onClick={handleLoadClick}>
           Load sample newsletters
         </button>
@@ -138,7 +138,7 @@ function LoadedApp() {
           <div
             role="group"
             aria-label="Replace what is saved with the samples?"
-            className="mt-3 rounded-xl border border-line bg-surface p-4 shadow-sm"
+            className="mt-3 rounded-xl bg-tile p-4"
           >
             <p className="font-medium">Replace what is saved with the samples?</p>
             <p className="mt-1 text-sm">

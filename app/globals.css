@@ -1,31 +1,41 @@
 @import "tailwindcss";
 
+/* The colors of the app: a calm black-and-white look with soft gray tiles. */
 :root {
-  --background: #f4f6fb;
-  --foreground: #1a2233;
+  --background: #f4f4f4;
+  --foreground: #242424;
   --surface: #ffffff;
-  --line: #d5dbe8;
-  --muted: #4f5b73;
-  --accent: #0f766e;
+  --tile: #f3f4f6;
+  --line: #dcdfe4;
+  --muted: #5b6270;
+  --accent: #292929;
+  --button: #292929;
+  --button-text: #ffffff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-surface: var(--surface);
+  --color-tile: var(--tile);
   --color-line: var(--line);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-button: var(--button);
+  --color-button-text: var(--button-text);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0b0f17;
-    --foreground: #e8ecf4;
-    --surface: #151b27;
-    --line: #334155;
-    --muted: #a3adc2;
-    --accent: #14b8a6;
+    --background: #0f0f0f;
+    --foreground: #ededed;
+    --surface: #1a1a1a;
+    --tile: #262626;
+    --line: #3a3a3a;
+    --muted: #a8a8a8;
+    --accent: #ededed;
+    --button: #ededed;
+    --button-text: #171717;
   }
 }
 

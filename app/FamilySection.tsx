@@ -45,7 +45,7 @@ const boxLook =
 
 // The look shared by the buttons. They are tall enough to tap on a phone.
 const buttonLook =
-  "min-h-11 rounded-lg border border-line bg-surface px-4 py-2 text-base font-medium shadow-sm hover:border-accent";
+  "min-h-11 rounded-xl border border-line bg-surface px-4 py-2 text-base font-medium shadow-sm hover:border-accent";
 
 // The color shown when a saved color cannot be read.
 const FALLBACK_COLOR = "#6b7280";
@@ -67,8 +67,8 @@ export default function FamilySection({ family, onFamilyChange }: FamilyProps) {
   const inBrowser = useSyncExternalStore(listenToNothing, yesInBrowser, notOnServer);
 
   return (
-    <section aria-labelledby="family-heading" className="mt-6 w-full max-w-2xl">
-      <h2 id="family-heading" className="border-l-4 border-accent pl-3 text-xl font-semibold tracking-tight">
+    <section aria-labelledby="family-heading" className="mt-10 w-full">
+      <h2 id="family-heading" className="text-2xl font-bold tracking-tight">
         Family
       </h2>
       {inBrowser ? (
@@ -192,7 +192,7 @@ function FamilyEditor({ family, onFamilyChange }: FamilyProps) {
       ) : (
         <ul aria-label="Children" className="mt-4 space-y-3">
           {children.map((child, index) => (
-            <li key={`${index}-${child.name}`} className="rounded-xl border border-line bg-surface p-4 shadow-sm">
+            <li key={`${index}-${child.name}`} className="rounded-xl bg-tile p-4">
               {changingIndex === index && changeForm !== null ? (
                 <form onSubmit={handleChange} aria-label={`Change ${child.name}`} noValidate>
                   <ChildFields form={changeForm} onChange={setChangeForm} />
@@ -274,7 +274,7 @@ function FamilyEditor({ family, onFamilyChange }: FamilyProps) {
         onSubmit={handleAdd}
         aria-label="Add a child"
         noValidate
-        className="mt-6 rounded-xl border border-line bg-surface p-4 shadow-sm"
+        className="mt-6 rounded-xl bg-tile p-4"
       >
         <h3 className="text-lg font-semibold">Add a child</h3>
         <ChildFields form={newForm} onChange={setNewForm} />

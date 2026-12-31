@@ -5,15 +5,23 @@ import BackpackApp from "./BackpackApp";
 
 export default function Home() {
   return (
-    <main className="mx-auto w-full max-w-2xl p-4 sm:p-6">
+    <main className="mx-auto w-full max-w-3xl p-3 sm:p-8">
+      {/* One large white card holds the whole page. */}
+      <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-10">
       {/* The top of the page: the name and one line on what the app does. */}
-      <header className="rounded-2xl bg-linear-to-br from-teal-700 to-violet-700 p-6 text-white shadow-md">
-        <h1 className="text-3xl font-bold tracking-tight">Backpack Brief</h1>
-        <p className="mt-2 text-base">
+      <header>
+        <p className="inline-block rounded-full border border-line px-3 py-1 text-sm font-medium shadow-sm">
+          Version 1.0
+        </p>
+        <h1 className="mt-4 text-5xl leading-none font-extrabold tracking-tighter sm:text-7xl">
+          Backpack Brief
+        </h1>
+        <p className="mt-4 text-lg text-muted">
           School newsletters, turned into one clear week for every child.
         </p>
       </header>
       <BackpackApp />
+      </div>
     </main>
   );
 }

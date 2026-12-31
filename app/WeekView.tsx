@@ -26,7 +26,7 @@ import { dayLabel, daysOfWeek, itemsOnDay, nextWeek, previousWeek, weekLabel } f
 
 // The look of the two arrows. They are tall enough to tap on a phone.
 const arrowLook =
-  "min-h-11 rounded-lg border border-line bg-surface px-3 py-2 text-base font-medium shadow-sm";
+  "min-h-11 rounded-xl border border-line bg-surface px-3 py-2 text-base font-medium shadow-sm";
 
 export default function WeekView({
   items,
@@ -46,8 +46,8 @@ export default function WeekView({
 }) {
 
   return (
-    <section aria-labelledby="week-heading" className="mt-6 w-full max-w-2xl">
-      <h2 id="week-heading" className="border-l-4 border-accent pl-3 text-xl font-semibold tracking-tight">
+    <section aria-labelledby="week-heading" className="mt-10 w-full">
+      <h2 id="week-heading" className="text-2xl font-bold tracking-tight">
         Week
       </h2>
 
@@ -88,7 +88,7 @@ export default function WeekView({
             {daysOfWeek(monday).map((day) => {
               const dayItems = itemsOnDay(items, day);
               return (
-                <li key={day} className="rounded-xl border border-line bg-surface p-4 shadow-sm">
+                <li key={day} className="rounded-xl bg-tile p-4">
                   <h3 className="text-lg font-semibold">{dayLabel(day)}</h3>
                   {dayItems.length === 0 ? (
                     <p className="mt-1 text-sm">Nothing on this day.</p>
