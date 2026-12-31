@@ -10,6 +10,24 @@ What it does, in order:
   4. Saves one screenshot in tmp/browser_check.png.
   5. Stops the app, even if something went wrong on the way.
 
+Task 28, try 2: one earlier line was brought up to date, with a note
+beside it that says what it was before. The Task 24 line "the paragraph
+under "Signing in and your privacy" shows exactly the approved words"
+is now a Task 28 line: signed out, the two paragraphs under that
+heading are read from the real page and compared with the two approved
+paragraphs of Task 28 in work/tasks.md, character for character. No
+other check changed.
+
+Task 28, try 3: the first full run on this branch showed that two
+Task 27 lines ("signed out, the page shows no heading "Your saved
+copy" ..." and "... the page still shows nothing of the saved copy")
+searched the whole page for the names of the three buttons. The
+owner's privacy text now names them for every visitor. Those two lines
+now take the two privacy paragraphs out first, each only when it is
+exactly the approved words of Task 28; the rest of the page is
+searched as before (see on_page_now). The Task 28 line also looks for
+the try 2 sentence "are not sent anywhere until you click".
+
 Task 27, try 2: a block of checks, saved_copy_checks, for the three
 buttons of the saved copy. It runs signed out, after the Task 23 block
 and before the sign-in block, and never signs up or signs in, so it
@@ -6642,10 +6660,45 @@ def saved_copy_checks(context, page):
     def week_section():
         return page.locator('section[aria-labelledby="week-heading"]')
 
+    # Changed in Task 28, try 3. Before, the whole page was searched for
+    # the heading, the three button names and the note of the saved copy.
+    # The owner's privacy text of Task 28 now names the heading and the
+    # three buttons in its second paragraph, for every visitor. So the
+    # two privacy paragraphs are taken out before the search, each one
+    # only when it is exactly the approved words of Task 28 in
+    # work/tasks.md, and only once. A paragraph with other words stays in
+    # and is searched. Everything else on the page is searched as before.
+    def approved_privacy_paragraphs():
+        tasks = (PROJECT / "work" / "tasks.md").read_text(encoding="utf-8")
+        task = tasks[tasks.index("### Task 28:"):]
+        task = task[:task.index("\n### ", 1)]
+        return [
+            re.search(rf'^  - {which} paragraph: "(.*)"$', task, re.MULTILINE).group(1)
+            for which in ("First", "Second")
+        ]
+
+    def without_privacy_words(text, in_markup=False):
+        for words in approved_privacy_paragraphs():
+            text = text.replace(words, " ", 1)
+            if in_markup:
+                # The page's markup holds each paragraph a second time:
+                # Next.js sends the page's words to the browser as data
+                # inside a script, with every quotation mark written
+                # with backslashes. That copy is taken out too, only
+                # when it is the whole approved paragraph, and only once.
+                as_data = json.dumps(json.dumps(words, ensure_ascii=False)[1:-1],
+                                     ensure_ascii=False)[1:-1]
+                if as_data != words:
+                    text = text.replace(as_data, " ", 1)
+                else:
+                    text = text.replace(words, " ", 1)
+        return text
+
     def on_page_now():
         """What of the saved copy is on the page, seen or not."""
-        body = " ".join(page.inner_text("body").split())
-        markup = " ".join(page.locator("body").inner_html().split())
+        body = without_privacy_words(" ".join(page.inner_text("body").split()))
+        markup = without_privacy_words(" ".join(page.locator("body").inner_html().split()),
+                                       in_markup=True)
         every = [SAVED_COPY_HEADING] + SAVED_COPY_BUTTONS + [SAVED_COPY_NOTE]
         return {
             "headings": page.get_by_role("heading", name=SAVED_COPY_HEADING, exact=True).count(),
@@ -6965,48 +7018,91 @@ def sign_in_checks(context, page, sent_away, stage, first_cookies=None, response
     step("the page loads signed out, with nothing saved, and shows both account buttons",
          empty_start)
 
-    # ----- Task 24: the new words of the privacy text, on screen -----
+    # ----- Task 28: the two paragraphs of the privacy text, on screen -----
+    #
+    # Changed in Task 28, try 2. Before, this was the Task 24 line "the
+    # paragraph under "Signing in and your privacy" shows exactly the
+    # approved words (Done means 1)". It read the approved words from
+    # Task 24 in work/tasks.md, wanted exactly one paragraph under the
+    # heading, compared that one paragraph with them, and looked for the
+    # four old pieces of Task 24 on the page. The owner replaced those
+    # words with the two paragraphs of Task 28. The line is as strict as
+    # before: it now reads the two approved paragraphs from Task 28,
+    # wants exactly two paragraphs under the heading, compares each one
+    # character for character, and looks for the old pieces of Task 24
+    # and of Task 28 on the page. Signed out, as every line of this check.
 
     def privacy_words_on_screen():
-        # The approved words are read from Task 24 in work/tasks.md, not
-        # typed again here.
+        # The approved words are read from Task 28 in work/tasks.md, not
+        # typed again here. Each paragraph is one line of the task. The
+        # words hold quotation marks of their own, so a line is read from
+        # its first quotation mark to its last.
         tasks = (PROJECT / "work" / "tasks.md").read_text(encoding="utf-8")
-        task = tasks[tasks.index("### Task 24:"):]
-        approved = re.search(r'- \*\*The new words\*\* \([^)]*\): "([^"]+)"\n', task).group(1)
+        task = tasks[tasks.index("### Task 28:"):]
+        task = task[:task.index("\n### ", 1)]
+        approved = [
+            re.search(rf'^  - {which} paragraph: "(.*)"$', task, re.MULTILINE).group(1)
+            for which in ("First", "Second")
+        ]
         section = page.locator('section[aria-labelledby="privacy-heading"]')
         heading = section.locator("h2").inner_text().strip()
         paragraphs = section.locator("p")
-        shown = " ".join(paragraphs.first.inner_text().split()) if paragraphs.count() else ""
-        # Task 24, try 2: the sentence the owner replaced is looked for too.
-        old = [words for words in ("the service that runs the sign-in",
-                                   "Clerk also gets some details",
-                                   "Clerk sets cookies in your browser.",
-                                   # Task 24, try 3: replaced by the owner after try 2.
-                                   "One of them marks this browser")
-               if words in page.inner_text("body")]
-        first_difference = next(
-            (i for i, (a, b) in enumerate(zip(shown, approved)) if a != b),
-            None if len(shown) == len(approved) else min(len(shown), len(approved)),
-        )
+        count = paragraphs.count()
+        shown = [" ".join(paragraphs.nth(i).inner_text().split()) for i in range(count)]
+        visible = [paragraphs.nth(i).is_visible() for i in range(count)]
+        looks = [paragraphs.nth(i).get_attribute("class") for i in range(count)]
+        body = " ".join(page.inner_text("body").split())
+        old = [words for words in (
+            # Task 24: the pieces the owner replaced then.
+            "the service that runs the sign-in",
+            "Clerk also gets some details",
+            "Clerk sets cookies in your browser.",
+            "One of them marks this browser",
+            # Task 28: the sentences the owner replaced now. The old
+            # sentence about the device began with a capital letter; in
+            # the approved words it follows "If you do not sign in, ".
+            "for now it changes nothing in the app",
+            "Nothing is sent until you click",
+            # Added in Task 28, try 3: the try 2 sentence the owner replaced.
+            "are not sent anywhere until you click",
+            "never go to Clerk",
+            "Every part of the app works without an account",
+            "Your children, your items and your checkmarks stay on this device.",
+        ) if words in body]
+
+        def compared(i):
+            if i >= count:
+                return f"paragraph {i + 1}: not on the page"
+            a, b = shown[i], approved[i]
+            first_difference = next(
+                (n for n, (x, y) in enumerate(zip(a, b)) if x != y),
+                None if len(a) == len(b) else min(len(a), len(b)),
+            )
+            return (
+                f"paragraph {i + 1} equals the approved words: {a == b} ({len(a)} characters "
+                f"on screen, {len(b)} approved; first difference at: {first_difference}); it "
+                f"starts \"{a[:58]}\" and ends \"{a[-60:]}\""
+            )
+
         size = widths()
-        ok = (shown == approved and heading == "Signing in and your privacy"
-              and paragraphs.count() == 1 and paragraphs.first.is_visible() and not old
-              and size["page"] <= size["screen"])
+        ok = (heading == "Signing in and your privacy" and count == 2
+              and shown == approved and all(visible) and len(set(looks)) == 1
+              and not old and size["page"] <= size["screen"])
         return ok, (
-            f"heading: \"{heading}\"; paragraphs under it: {paragraphs.count()}; the paragraph "
-            f"on screen equals the approved words of Task 24 in work/tasks.md: "
-            f"{shown == approved} ({len(shown)} characters on screen, {len(approved)} approved; "
-            f"first difference at: {first_difference}); it starts \"{shown[:66]}\" and ends "
-            f"\"{shown[-88:]}\"; old words on the page: {old or 'none'}; page is "
+            f"heading: \"{heading}\"; paragraphs under it: {count}; {compared(0)}; "
+            f"{compared(1)}; both can be seen: {all(visible) if visible else False}; both "
+            f"have the same look: {len(set(looks)) == 1} ({sorted(set(str(x) for x in looks))}); "
+            f"old sentences on the page: {old or 'none'}; page is "
             f"{size['page']} pixels wide, screen is {size['screen']}"
         )
 
     results_before = len(results)
-    step("the paragraph under \"Signing in and your privacy\" shows exactly the approved "
-         "words (Done means 1)", privacy_words_on_screen)
-    # This one line belongs to Task 24, not to the sign-in branch check.
+    step("signed out, the two paragraphs under \"Signing in and your privacy\" show exactly "
+         "the approved words of Task 28 in work/tasks.md, character for character "
+         "(Done means 1)", privacy_words_on_screen)
+    # This one line belongs to Task 28, not to the sign-in branch check.
     name, passed, detail = results[results_before]
-    results[results_before] = (name.replace("Sign-in check: ", "Task 24: ", 1), passed, detail)
+    results[results_before] = (name.replace("Sign-in check: ", "Task 28: ", 1), passed, detail)
 
     def buttons_at(width):
         page.set_viewport_size({"width": width, "height": PHONE_HEIGHT})

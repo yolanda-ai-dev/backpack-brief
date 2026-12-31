@@ -54,6 +54,27 @@ const withoutNotes = (text) =>
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/^\s*\/\/.*$/gm, '');
 
+// Added in Task 28, try 2. The two paragraphs the owner approved for
+// Task 28, read from work/tasks.md, not typed again. Each is one line
+// of the task; the words hold quotation marks of their own, so a line
+// is read from its first quotation mark to its last.
+function approvedWords28() {
+  const tasks = read('work/tasks.md');
+  const start = tasks.indexOf('### Task 28:');
+  const task = tasks.slice(start, tasks.indexOf('\n### ', start + 1));
+  return ['First', 'Second'].map((which) => {
+    const found = task.match(new RegExp(`^ {2}- ${which} paragraph: "(.*)"$`, 'm'));
+    assert.ok(found, `Task 28 holds the ${which.toLowerCase()} paragraph between quotation marks`);
+    return found[1];
+  });
+}
+
+// Added in Task 28, try 2. Words in the page's code as a visitor reads
+// them: one space for a line break, &apos; as an apostrophe and &quot;
+// as a quotation mark.
+const asVisitorReads = (text) =>
+  oneLine(text).trim().replaceAll('&apos;', "'").replaceAll('&quot;', '"');
+
 const buttons = read('app/AccountButtons.tsx');
 const page = read('app/page.tsx');
 const layout = read('app/layout.tsx');
@@ -156,7 +177,23 @@ test('no code in lib/ and no other code in app/ but the saved-copy route names C
   assert.deepEqual(routeCode.match(/\bauth\b\s*\([^)]*\)/g), ['auth()', 'auth()', 'auth()']);
   assert.equal(routeCode.split(/\bauth\b/).length - 1, 4, 'auth: one import and three calls');
   // app/page.tsx names Clerk only in the privacy text, never in code.
-  const pageCode = withoutNotes(page).replace(/<p className="mt-2 text-sm">[\s\S]*?<\/p>/, '');
+  // Changed in Task 28, try 2. Before, these two lines were:
+  //   const pageCode = withoutNotes(page).replace(/<p className="mt-2 text-sm">[\s\S]*?<\/p>/, '');
+  //   assert.doesNotMatch(pageCode, /clerk/i);
+  // They took the first paragraph out, whatever it said. The owner
+  // approved two paragraphs, and the second one names Clerk in its
+  // words. Now the two paragraphs are taken out only when each one is
+  // exactly the approved words of Task 28, in order. A paragraph with
+  // any other words stays in and is searched, and so is everything else.
+  let taken = 0;
+  const pageCode = withoutNotes(page).replace(/<p className="mt-2 text-sm">([\s\S]*?)<\/p>/g, (whole, words) => {
+    if (taken < 2 && asVisitorReads(words) === approvedWords28()[taken]) {
+      taken += 1;
+      return '';
+    }
+    return whole;
+  });
+  assert.equal(taken, 2, 'both approved paragraphs of Task 28 are on the page, in order');
   assert.doesNotMatch(pageCode, /clerk/i);
 });
 
@@ -208,7 +245,14 @@ test('the page has a section headed "Signing in and your privacy"', () => {
   );
 });
 
-test('the privacy text names Clerk and says the children, items and checkmarks never go to it', () => {
+// Changed in Task 28, try 2. Before, the name was "the privacy text
+// names Clerk and says the children, items and checkmarks never go to
+// it", and the last line was:
+//   assert.match(words, /Your children, your items and your checkmarks stay on this device\. They never go to Clerk\./);
+// The owner replaced those two sentences. The last two lines now want
+// the owner's two new sentences, whole, in the second paragraph. The
+// first three checks are as they were.
+test('the privacy text names Clerk and says the app never hands the children, items or checkmarks to it', () => {
   const text = oneLine(page).match(/<p className="mt-2 text-sm">(.*?)<\/p>/);
   assert.ok(text, 'the privacy text exists');
   const words = text[1].trim();
@@ -216,7 +260,11 @@ test('the privacy text names Clerk and says the children, items and checkmarks n
   // Changed in Task 24, try 1. Before: /Clerk, the service that runs the sign-in/,
   // the old words. The owner's approved words say it this way.
   assert.match(words, /A service called Clerk runs the sign-in\./);
-  assert.match(words, /Your children, your items and your checkmarks stay on this device\. They never go to Clerk\./);
+  const both = [...oneLine(page).matchAll(/<p className="mt-2 text-sm">(.*?)<\/p>/g)];
+  assert.equal(both.length, 2, 'the privacy text is two paragraphs');
+  const second = both[1][1].trim();
+  assert.match(second, /^If you do not sign in, your children, your items and your checkmarks stay on this device\. /);
+  assert.match(second, /\. This app never hands your children, your items or your checkmarks to Clerk\. /);
 });
 
 // ---------- Task 24: the new words of the privacy text ----------
@@ -245,8 +293,18 @@ test('Task 24: the approved words in work/tasks.md are eleven sentences that sta
   assert.equal(words.split(/(?<=\.) /).length, 11);
 });
 
-test('Task 24: the paragraph under "Signing in and your privacy" is exactly the approved words', () => {
-  assert.equal(paragraphOnThePage(), approvedWords());
+// Changed in Task 28, try 2. Before, the name was "Task 24: the
+// paragraph under "Signing in and your privacy" is exactly the approved
+// words", and the one line was:
+//   assert.equal(paragraphOnThePage(), approvedWords());
+// The owner replaced the Task 24 words with the two paragraphs of Task
+// 28. The check is as strict as before: the text under the heading
+// must be exactly the approved words, now the two of Task 28, and
+// nothing more. The same is checked in tests/privacy-words.test.mjs.
+test('Task 28 replaced the Task 24 words: the two paragraphs under "Signing in and your privacy" are exactly the approved words of Task 28', () => {
+  const both = [...oneLine(page).matchAll(/<p className="mt-2 text-sm">(.*?)<\/p>/g)].map((m) => asVisitorReads(m[1]));
+  assert.deepEqual(both, approvedWords28());
+  assert.equal(paragraphOnThePage(), approvedWords28()[0]);
 });
 
 test('Task 24: the paragraph holds the owner\'s own first-visit sentence, and not the earlier wording of it', () => {

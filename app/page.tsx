@@ -31,16 +31,28 @@ export default function Home() {
           Signing in and your privacy
         </h2>
         <p className="mt-2 text-sm">
-          Signing in is optional, and for now it changes nothing in the app. A service called
-          Clerk runs the sign-in. Opening this page contacts Clerk, even if you never sign in.
-          Clerk gets details about your browser and device, such as the browser type, the
-          operating system and your language. On a first visit, your browser is sent to
-          Clerk&apos;s address for a moment and then back to this page. Clerk sets cookies and
-          saves a few small entries in your browser&apos;s storage. One of the cookies marks this browser and can stay for about a year.
-          Clerk&apos;s code also runs on this app&apos;s server each time a page is opened. If
-          you sign up, Clerk&apos;s window asks for an email address and a password, and what
-          you type there goes to Clerk. Your children, your items and your checkmarks stay on
-          this device. They never go to Clerk.
+          Signing in is optional. Everything except the saved copy works without an account. A
+          service called Clerk runs the sign-in. Opening this page contacts Clerk, even if you
+          never sign in. Clerk gets details about your browser and device, such as the browser
+          type, the operating system and your language. On a first visit, your browser is sent
+          to Clerk&apos;s address for a moment and then back to this page. Clerk sets cookies
+          and saves a few small entries in your browser&apos;s storage. One of the cookies marks
+          this browser and can stay for about a year. Clerk&apos;s code also runs on this
+          app&apos;s server each time a page is opened. If you sign up, Clerk&apos;s window asks
+          for an email address and a password, and what you type there goes to Clerk.
+        </p>
+        <p className="mt-2 text-sm">
+          If you do not sign in, your children, your items and your checkmarks stay on this
+          device. If you sign in, three buttons appear under &quot;Your saved copy&quot;. This
+          app does not send your family list, your district names, your items or your checkmarks
+          anywhere until you click &quot;Save to my account&quot;. That click sends them to this
+          app&apos;s server, which keeps one copy for you in a database run by a service called
+          Neon. The copy is kept under the id Clerk gives your account, with the time of the
+          save. A new save replaces the old copy. &quot;Load my saved copy&quot; brings that copy
+          back to this device. &quot;Delete my saved copy&quot; removes it from the database;
+          what is on this device stays. Signing out does not delete the saved copy. This app
+          never hands your children, your items or your checkmarks to Clerk. Use made-up names
+          only.
         </p>
       </section>
     </main>

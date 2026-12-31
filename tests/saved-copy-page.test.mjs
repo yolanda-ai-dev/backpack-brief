@@ -1360,15 +1360,55 @@ test('SignedInOnly holds the saved-copy section and nothing else, and Suspense h
   assert.equal(suspense.props.fallback, null);
 });
 
-test('the three buttons, the heading and the note are written in the section file only, so they are on the page only through that one place', () => {
+// Added in Task 28, try 2. The privacy text the owner approved for Task
+// 28 names the saved copy and its three buttons, as words to read. This
+// gives app/page.tsx with those words taken out: a paragraph is taken
+// out only when it is exactly the first or the second approved
+// paragraph of Task 28 (read from work/tasks.md, not typed again), in
+// that order. A paragraph with any other words stays in, and so does
+// everything else in the file, so it is still searched.
+function pageWithoutThePrivacyWords(pageText) {
+  const tasks = read('work/tasks.md');
+  const start = tasks.indexOf('### Task 28:');
+  const task = tasks.slice(start, tasks.indexOf('\n### ', start + 1));
+  const approvedParagraphs = ['First', 'Second'].map((which) => {
+    const found = task.match(new RegExp(`^ {2}- ${which} paragraph: "(.*)"$`, 'm'));
+    assert.ok(found, `Task 28 holds the ${which.toLowerCase()} paragraph between quotation marks`);
+    return found[1];
+  });
+  let taken = 0;
+  const left = pageText.replace(/<p className="mt-2 text-sm">([\s\S]*?)<\/p>/g, (whole, words) => {
+    const asRead = oneLine(words).replaceAll('&apos;', "'").replaceAll('&quot;', '"');
+    if (taken < 2 && asRead === approvedParagraphs[taken]) {
+      taken += 1;
+      return '';
+    }
+    return whole;
+  });
+  return { left, taken };
+}
+
+// Changed in Task 28, try 2. Before, every file but the section file was
+// searched whole, and the name ended "... so they are on the page only
+// through that one place". The approved privacy text in app/page.tsx
+// names the three buttons in its words. Now, for app/page.tsx only, the
+// two approved paragraphs are taken out first (see the helper above);
+// the rest of that file and every other file are searched as before.
+// Two lines are new at the end: app/page.tsx holds no button and no
+// click handler at all, so the names in its text cannot be buttons.
+test('the three buttons, the heading and the note are written in the section file only, and as words to read in the approved privacy text of app/page.tsx, so they are buttons on the page only through that one place', () => {
   for (const file of appAndLibFiles()) {
     if (file === sectionFile) continue;
-    const text = oneLine(read(file).replace(/^\s*\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, ''));
+    const whole = file === 'app/page.tsx' ? pageWithoutThePrivacyWords(read(file)).left : read(file);
+    const text = oneLine(whole.replace(/^\s*\/\/.*$/gm, '').replace(/\{\/\*[\s\S]*?\*\/\}/g, ''));
     for (const words of [APPROVED.saveButton, APPROVED.loadButton, APPROVED.deleteButton, APPROVED.note]) {
       assert.ok(!text.includes(words), `${file} holds "${words}"`);
     }
     assert.ok(!text.includes(`>${APPROVED.heading}<`) && !text.includes(`> ${APPROVED.heading} <`), file);
   }
+  const pageText = read('app/page.tsx');
+  assert.ok(!/<button|onClick|onSubmit|<form|<input/.test(pageText), 'app/page.tsx holds no button, no form and no click handler');
+  assert.ok(!/fetch\s*\(|XMLHttpRequest|sendBeacon/.test(pageText), 'app/page.tsx sends nothing');
 });
 
 test('the app part of the page itself draws no saved-copy button: outside the section its buttons are the sample button only', () => {
@@ -1949,9 +1989,21 @@ test('every button in the section file carries disabled={working}: seven buttons
 // 12. Nothing else of the app changed
 // =====================================================================
 
-test('app/page.tsx does not name the saved copy: its privacy text is for Task 28', () => {
+// Changed in Task 28, try 2. Before, the name was "app/page.tsx does
+// not name the saved copy: its privacy text is for Task 28", and the
+// test was these two lines:
+//   const pageText = read('app/page.tsx');
+//   assert.ok(!/SavedCopy|saved copy|SignedInOnly/.test(pageText));
+// Task 28 is that privacy text, and it names the saved copy. Now the
+// two approved paragraphs must both be there, and outside them the
+// file still does not name the saved copy. The code names SavedCopy and
+// SignedInOnly are still refused anywhere in the file, the text included.
+test('app/page.tsx names the saved copy only in the two approved paragraphs of its privacy text (Task 28), nowhere else', () => {
   const pageText = read('app/page.tsx');
-  assert.ok(!/SavedCopy|saved copy|SignedInOnly/.test(pageText));
+  assert.ok(!/SavedCopy|SignedInOnly/.test(pageText));
+  const { left, taken } = pageWithoutThePrivacyWords(pageText);
+  assert.equal(taken, 2, 'both approved paragraphs of Task 28 are on the page, in order');
+  assert.ok(!/SavedCopy|saved copy|SignedInOnly/i.test(left));
 });
 
 test('the account buttons at the top are as they were: "Sign in" and "Sign up" signed out, the profile button signed in', () => {

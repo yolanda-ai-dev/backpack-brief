@@ -27,7 +27,7 @@ Backpack Brief turns school and district newsletters into one weekly view with d
 - **Reminders.** Items with no date sit in their own section.
 - **"Only if" and "Not applicable" labels.** A conditional date is marked "Only if". An item for a grade or school no child is in is greyed out.
 - **Family setup.** Add, change, and remove children, each with a name, grade, school, and color.
-- **Saved on the device.** Everything is kept in the browser. There is no database, and you do not need an account.
+- **Saved on the device.** Everything is kept in the browser, and you do not need an account. On the branch `neon-save`, a signed-in person can also save one copy to a database.
 
 ## What version 1.0 is
 
@@ -35,7 +35,7 @@ Version 1.0 shows saved results. The results come from real AI runs on three mad
 
 ## Optional sign-in (on the branch `clerk-sign-in`)
 
-This branch adds "Sign in" and "Sign up" buttons. A service called Clerk runs the sign-in. Signing in is optional, and for now it changes nothing else: every part of the app works without an account.
+This branch adds "Sign in" and "Sign up" buttons. A service called Clerk runs the sign-in. Signing in is optional, and for now it changes nothing else on that branch: every part of the app works without an account.
 
 What Clerk receives, as checked on a test setup:
 
@@ -44,17 +44,33 @@ What Clerk receives, as checked on a test setup:
 - Clerk's code runs on the app's server each time a page is opened.
 - If you sign up, what you type into Clerk's window goes to Clerk.
 
-Your children, your items and your checkmarks stay on your device and never go to Clerk.
+On the branch `clerk-sign-in`, your children, your items and your checkmarks stay on your device. This app never hands your children, your items or your checkmarks to Clerk.
 
 This branch is not part of version 1.0 and is not on the live site. It was added outside the agent team's loop and then checked by the Tester.
 
 This was checked with test keys on one computer. A live site may behave differently.
 
+## Saving to an account (on the branch `neon-save`)
+
+This branch starts from `clerk-sign-in`. Everything except the saved copy works without an account.
+
+If you do not sign in, your children, your items and your checkmarks stay on this device. If you sign in, three buttons appear under "Your saved copy". This app does not send your family list, your district names, your items or your checkmarks anywhere until you click "Save to my account". That click sends them to this app's server, which keeps one copy for you in a database run by a service called Neon. The copy is kept under the id Clerk gives your account, with the time of the save. A new save replaces the old copy. "Load my saved copy" brings that copy back to this device. "Delete my saved copy" removes it from the database; what is on this device stays. Signing out does not delete the saved copy. This app never hands your children, your items or your checkmarks to Clerk. Use made-up names only.
+
+To run this branch you need a Neon database address of your own in `.env.local`, as `DATABASE_URL`. One command creates the table. Running it a second time deletes nothing:
+
+```
+node --env-file=.env.local scripts/setup-database.mjs
+```
+
+How this was checked: the server's rules were checked with stand-ins for Clerk and for the database. A real save, load and delete were checked by the owner, signed in, with test keys on one computer. A live site may behave differently.
+
+This branch is not part of version 1.0 and is not on the live site.
+
 ## How to run it
 
 You need Node.js on your computer. The project was built with Node.js 24. No key and no passcode are needed.
 
-On the branch `clerk-sign-in`, the sign-in buttons need two Clerk test keys of your own in `.env.local`. Running that branch without keys has not been checked.
+On the branches `clerk-sign-in` and `neon-save`, the sign-in buttons need two Clerk test keys of your own in `.env.local`. Running those branches without keys has not been checked.
 
 1. Download or clone this repository.
 2. Open a terminal in the `backpack-brief` folder.
