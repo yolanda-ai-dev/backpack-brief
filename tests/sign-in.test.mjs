@@ -226,7 +226,7 @@ test('the look handed to Clerk holds a color and a font only', () => {
   assert.ok(look, 'the look exists');
   assert.equal(
     look[1].trim(),
-    'variables: { colorPrimary: "#292929", fontFamily: "inherit" }',
+    'variables: { colorPrimary: "#4f46e5", fontFamily: "inherit" }',
   );
 });
 

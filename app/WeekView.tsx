@@ -89,7 +89,7 @@ export default function WeekView({
               const dayItems = itemsOnDay(items, day);
               return (
                 <li key={day} className="rounded-xl bg-tile p-4">
-                  <h3 className="text-lg font-semibold">{dayLabel(day)}</h3>
+                  <h3 className="text-lg font-semibold text-accent">{dayLabel(day)}</h3>
                   {dayItems.length === 0 ? (
                     <p className="mt-1 text-sm">Nothing on this day.</p>
                   ) : (

@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
-/* The colors of the app: a calm black-and-white look with soft gray tiles. */
+/* The colors of the app: a clean white card, soft tiles, and an indigo
+   accent. The teal and the purple of the sample children show up in the
+   mark and the title. */
 :root {
-  --background: #f4f4f4;
+  --background: #f3f4fb;
   --foreground: #242424;
   --surface: #ffffff;
   --tile: #f3f4f6;
   --line: #dcdfe4;
   --muted: #5b6270;
-  --accent: #292929;
-  --button: #292929;
+  --accent: #4338ca;
+  --button: #4f46e5;
   --button-text: #ffffff;
 }
 
@@ -33,14 +35,16 @@
     --tile: #262626;
     --line: #3a3a3a;
     --muted: #a8a8a8;
-    --accent: #ededed;
-    --button: #ededed;
-    --button-text: #171717;
+    --accent: #a5b4fc;
+    --button: #4f46e5;
+    --button-text: #ffffff;
   }
 }
 
 body {
   background: var(--background);
+  background-image: linear-gradient(135deg, rgb(13 148 136 / 0.1), rgb(124 58 237 / 0.1));
+  background-attachment: fixed;
   color: var(--foreground);
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }

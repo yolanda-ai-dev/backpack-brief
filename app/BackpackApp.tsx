@@ -193,14 +193,14 @@ function LoadedApp() {
       {(data.items.length > 0 || data.children.length > 0) && (
         <dl aria-label="At a glance" className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
-            { label: "Children", value: data.children.length },
-            { label: "Items", value: data.items.length },
-            { label: "To-dos left", value: todosLeft },
-            { label: "Conflict flags", value: conflictFlags },
+            { label: "Children", value: data.children.length, look: "bg-violet-50 dark:bg-violet-950", ink: "text-violet-700 dark:text-violet-300" },
+            { label: "Items", value: data.items.length, look: "bg-sky-50 dark:bg-sky-950", ink: "text-sky-700 dark:text-sky-300" },
+            { label: "To-dos left", value: todosLeft, look: "bg-teal-50 dark:bg-teal-950", ink: "text-teal-700 dark:text-teal-300" },
+            { label: "Conflict flags", value: conflictFlags, look: "bg-rose-50 dark:bg-rose-950", ink: "text-red-700 dark:text-red-300" },
           ].map((fact) => (
-            <div key={fact.label} className="rounded-2xl bg-tile p-4">
+            <div key={fact.label} className={`rounded-2xl p-4 ${fact.look}`}>
               <dt className="text-sm text-muted">{fact.label}</dt>
-              <dd className="mt-1 text-3xl font-extrabold tracking-tight">{fact.value}</dd>
+              <dd className={`mt-1 text-3xl font-extrabold tracking-tight ${fact.ink}`}>{fact.value}</dd>
             </div>
           ))}
         </dl>

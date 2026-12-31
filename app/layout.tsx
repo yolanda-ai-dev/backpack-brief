@@ -17,7 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             and its windows use the app's own color and font. */}
         <ClerkProvider
           telemetry={false}
-          appearance={{ variables: { colorPrimary: "#292929", fontFamily: "inherit" } }}
+          appearance={{ variables: { colorPrimary: "#4f46e5", fontFamily: "inherit" } }}
         >
           {children}
         </ClerkProvider>

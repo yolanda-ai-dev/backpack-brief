@@ -17,7 +17,7 @@ export default function Home() {
             {/* The app's mark: a small backpack. It is decoration only. */}
             <span
               aria-hidden="true"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-button text-button-text"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-linear-to-br from-teal-600 to-violet-600 text-white shadow-sm"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -44,11 +44,14 @@ export default function Home() {
 
           <div className="mt-10 lg:mt-14 lg:grid lg:grid-cols-5 lg:items-end lg:gap-12">
             <div className="lg:col-span-3">
-              <p className="inline-block rounded-full border border-line px-3 py-1 text-sm font-medium shadow-sm">
+              <p className="inline-block rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-sm font-medium text-indigo-800 dark:border-indigo-800 dark:bg-indigo-950 dark:text-indigo-200">
                 Version 1.0
               </p>
               <h1 className="mt-5 text-5xl leading-none font-extrabold tracking-tighter sm:text-7xl lg:text-8xl">
-                Backpack Brief
+                Backpack{" "}
+                <span className="bg-linear-to-r from-teal-600 to-violet-600 bg-clip-text text-transparent dark:from-teal-400 dark:to-violet-400">
+                  Brief
+                </span>
               </h1>
               <p className="mt-5 max-w-xl text-lg text-muted sm:text-xl">
                 School newsletters, turned into one clear week for every child.
@@ -57,23 +60,77 @@ export default function Home() {
 
             {/* Three short lines on what the app does. */}
             <ul aria-label="What the app does" className="mt-8 space-y-3 lg:col-span-2 lg:mt-0">
-              <li className="rounded-2xl bg-tile p-4">
-                <p className="font-semibold">One week for every child</p>
-                <p className="mt-1 text-sm text-muted">
+              <li className="flex gap-3 rounded-2xl bg-teal-50 dark:bg-teal-950 p-4">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18" /><path d="M8 3v4" /><path d="M16 3v4" />
+                  </svg>
+                </span>
+                <div className="min-w-0">
+                  <p className="font-semibold">One week for every child</p>
+                  <p className="mt-1 text-sm text-muted">
                   Items from every newsletter, sorted by day and tagged with the child they are for.
                 </p>
+                </div>
               </li>
-              <li className="rounded-2xl bg-tile p-4">
-                <p className="font-semibold">Clashes get a red flag</p>
-                <p className="mt-1 text-sm text-muted">
+              <li className="flex gap-3 rounded-2xl bg-rose-50 dark:bg-rose-950 p-4">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-700 text-white"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M5 21V4" /><path d="M5 4h12l-2 4 2 4H5" />
+                  </svg>
+                </span>
+                <div className="min-w-0">
+                  <p className="font-semibold">Clashes get a red flag</p>
+                  <p className="mt-1 text-sm text-muted">
                   Two schools at the same time on the same day are marked on both items.
                 </p>
+                </div>
               </li>
-              <li className="rounded-2xl bg-tile p-4">
-                <p className="font-semibold">A to-do list that remembers</p>
-                <p className="mt-1 text-sm text-muted">
+              <li className="flex gap-3 rounded-2xl bg-violet-50 dark:bg-violet-950 p-4">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <rect x="4" y="4" width="16" height="16" rx="4" /><path d="m8.5 12 2.5 2.5 4.5-5" />
+                  </svg>
+                </span>
+                <div className="min-w-0">
+                  <p className="font-semibold">A to-do list that remembers</p>
+                  <p className="mt-1 text-sm text-muted">
                   Check off what is done. The checkmarks are kept on this device.
                 </p>
+                </div>
               </li>
             </ul>
           </div>
