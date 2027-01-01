@@ -2,6 +2,10 @@
 
 Backpack Brief turns school and district newsletters into one weekly view with deadlines and a to-do list, for any parent of a school-age child.
 
+## Demo video
+
+[Watch the 55-second demo](docs/backpack-brief-demo.mp4). It shows the app with the sample newsletters, then the agent team that built it. The video has captions and no sound.
+
 ## Screenshots
 
 ![The week of January 11 with the conflict flag](docs/images/week-conflict.png)
