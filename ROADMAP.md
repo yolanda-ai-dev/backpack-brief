@@ -1,6 +1,6 @@
 # Backpack Brief roadmap
 
-Version 1.0 shows saved results for three made-up newsletters. This page lists what comes next. Nothing here is built yet.
+Version 1.0 shows saved results for three made-up newsletters. This page lists what comes next. Nothing here is built yet, with one exception: optional sign-in and one saved copy for each account were built early and are live.
 
 ## Two rules for everything below
 

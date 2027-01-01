@@ -33,6 +33,10 @@ Backpack Brief turns school and district newsletters into one weekly view with d
 
 Version 1.0 shows saved results. The results come from real AI runs on three made-up newsletters: Maple Grove Elementary, Ridgeview Middle School, and the Cedar Valley School District. The app is live at https://backpack-brief.vercel.app/ with the made-up samples. It also runs on your own computer. Pasting your own newsletter and the "Clear the app" button are planned for the next version. The full plan is in the [roadmap](ROADMAP.md).
 
+## What is live today
+
+On December 30, 2026 the branches `clerk-sign-in` and `neon-save` were combined into `main`. The live site now has the optional sign-in and the saved copy. The two sections below were written while each was still a branch. They are kept as the record of what each one does and how it was checked. Where they say "not on the live site", that was true on the day they were written. `main` now holds the same code, so the note about keys under "How to run it" goes for `main` too.
+
 ## Optional sign-in (on the branch `clerk-sign-in`)
 
 This branch adds "Sign in" and "Sign up" buttons. A service called Clerk runs the sign-in. Signing in is optional, and for now it changes nothing else on that branch: every part of the app works without an account.
@@ -99,7 +103,7 @@ npm test
 
 ## How it was built
 
-This project was built by an AI agent team in Claude Code. A human owner approved the plan, answered every open question, approved every commit, and made every upload. No agent uploaded anything.
+This project was built by an AI agent team in Claude Code. A human owner approved the plan, answered every open question, and approved every commit. Inside the team's loop no agent uploads: a hook blocks every `git push` by an agent, and the owner uploads. After version 1.0, a few uploads were made by a coaching assistant outside the team, each at the owner's direct request.
 
 ### The agent graph
 
@@ -177,5 +181,8 @@ Hooks:
 | Free tests | 1356, all passing |
 | Lines checked in a real browser | 147, all passing |
 | Paid AI calls | 12, all made by the owner |
+| Tasks done as of January 1, 2027, with sign-in and saving | 22 |
+| Free tests as of January 1, 2027 | 2064, all passing |
+| Lines checked in a real browser as of December 30, 2026 | 178, all passing |
 
 The three second tries: one after a "revise" from the Tester, one after an escalation, and one that the Tester passed but the owner sent back for three changes.
